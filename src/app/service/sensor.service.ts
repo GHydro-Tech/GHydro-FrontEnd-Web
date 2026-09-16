@@ -11,11 +11,15 @@ export class SensorService {
   // Ajuste a URL caso o seu backend esteja usando /api/sensor
   private readonly API_URL = 'http://localhost:8080/sensor'; 
 
-  listarTodos(): Observable<Sensor[]> {
+  buscarPorId(id: number): Observable<Sensor> {
+          return this.http.get<Sensor> (`${this.API_URL}/${id}`);
+  }
+
+  listar(): Observable<Sensor[]> {
     return this.http.get<Sensor[]>(this.API_URL);
   }
 
-  salvar(sensor: Sensor): Observable<Sensor> {
+  criar(sensor: Sensor): Observable<Sensor> {
     return this.http.post<Sensor>(this.API_URL, sensor);
   }
 

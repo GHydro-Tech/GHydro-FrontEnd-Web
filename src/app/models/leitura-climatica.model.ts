@@ -1,5 +1,5 @@
 export interface LeituraClimatica {
-    id: number;
+    id?: number;
     estacaoMeteorologica_id: number;
     dataHora: Date | string; // DateTime
     temperaturaMinima: number;

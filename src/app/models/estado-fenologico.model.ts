@@ -1,5 +1,5 @@
 export interface EstadoFenologico {
-    id: number;
+    id?: number;
     cultura_id: number;
     ordemSequencia: number;
     nomeFase: string;

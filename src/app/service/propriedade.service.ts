@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Propriedade } from '../models/propriedade';
+import { Propriedade } from '../models/propriedade.model';
 
 @Injectable({
     providedIn: 'root'
@@ -11,7 +11,7 @@ export class PropriedadeService {
     private http = inject(HttpClient);
     private readonly API_URL = 'http://localhost:8080/api/propriedades';
 
-    listar(): Observable<Propriedade[]>{
+    listarTodos(): Observable<Propriedade[]>{
         return this.http.get<Propriedade[]>(this.API_URL);
     }
 
@@ -20,7 +20,7 @@ export class PropriedadeService {
     }
     
     // Omite o ID, pois será gerado pelo BD)
-    criar(propriedade: Omit<Propriedade, 'id'>): Observable<Propriedade> {
+    salvar(propriedade: Propriedade): Observable<Propriedade> {
         return this.http.post<Propriedade>(this.API_URL, propriedade);
     }
 

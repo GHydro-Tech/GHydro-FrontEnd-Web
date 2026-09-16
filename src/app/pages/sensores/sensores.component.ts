@@ -62,7 +62,7 @@ export class SensoresComponent implements OnInit {
   }
 
   carregarSensores() {
-    this.sensorService.listarTodos().subscribe({
+    this.sensorService.listar().subscribe({
       next: (dados) => {
         // 1. Nosso espião para ver no F12 o que chegou do backend
         console.log('🔍 Dados que chegaram da API:', dados); 
@@ -111,7 +111,7 @@ export class SensoresComponent implements OnInit {
 
     const requisicao = this.sensorSelecionadoId
       ? this.sensorService.atualizar(this.sensorSelecionadoId, payload)
-      : this.sensorService.salvar(payload);
+      : this.sensorService.criar(payload);
 
     requisicao.subscribe({
       next: () => {
