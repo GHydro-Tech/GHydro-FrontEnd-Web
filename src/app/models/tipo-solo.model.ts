@@ -1,5 +1,5 @@
 export interface TipoSolo {
-    id: number;
+    id?: number;
     descricao: string;
     capacidadeCampo: number;
     pontoMurcha: number;

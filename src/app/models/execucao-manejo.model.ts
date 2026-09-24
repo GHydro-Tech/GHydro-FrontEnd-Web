@@ -1,7 +1,7 @@
 import { Origem } from './enums/origem.enum';
 
 export interface ExecucaoManejo {
-    id: number;
+    id?: number;
     plantio_id: number;
     dispositivoIrrigacao_id: number;
     recomendacao_id: number;

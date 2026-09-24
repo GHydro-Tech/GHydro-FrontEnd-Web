@@ -1,7 +1,7 @@
 import { TipoEstacao } from './enums/tipo-estacao.enum';
 
 export interface EstacaoMeteorologica {
-    id: number;
+    id?: number;
     propriedade_id: number;
     tipo: TipoEstacao;
     latitude: number;

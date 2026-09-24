@@ -1,5 +1,5 @@
 export interface Proprietario {
-  id: number;
+  id?: number;
   nome: string;
   cpf: string;
 }

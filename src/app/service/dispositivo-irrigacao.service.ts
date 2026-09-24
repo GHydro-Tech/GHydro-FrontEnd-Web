@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { DispositivoIrrigacao } from '../models/dispositivo-irrigacao';
+import { DispositivoIrrigacao } from '../models/dispositivo-irrigacao.model';
 
 @Injectable({
     providedIn: 'root'
@@ -11,7 +11,7 @@ export class DispositivoIrrigacaoService {
     private http = inject(HttpClient);
     private readonly API_URL = 'http://localhost:8080/api/dispositivos-irrigacao';
 
-    listar(): Observable<DispositivoIrrigacao[]>{
+    listarTodos(): Observable<DispositivoIrrigacao[]>{
         return this.http.get<DispositivoIrrigacao[]>(this.API_URL);
     }
 
@@ -19,8 +19,7 @@ export class DispositivoIrrigacaoService {
         return this.http.get<DispositivoIrrigacao>(`${this.API_URL}/${id}`);
     }
     
-    // Omite o ID, pois será gerado pelo BD)
-    criar(dispositivoIrrigacao: Omit<DispositivoIrrigacao, 'id'>): Observable<DispositivoIrrigacao> {
+    salvar(dispositivoIrrigacao: DispositivoIrrigacao): Observable<DispositivoIrrigacao> {
         return this.http.post<DispositivoIrrigacao>(this.API_URL, dispositivoIrrigacao);
     }
 

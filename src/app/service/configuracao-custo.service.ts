@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ConfiguracaoCusto } from '../models/configuracao-custo';
+import { ConfiguracaoCusto } from '../models/configuracao-custo.model';
 
 @Injectable({
     providedIn: 'root'
@@ -11,7 +11,7 @@ export class ConfiguracaoCustoService {
     private http = inject(HttpClient);
     private readonly API_URL = 'http://localhost:8080/api/configuracao-custo';
 
-    listar(): Observable<ConfiguracaoCusto[]>{
+    listarTodos(): Observable<ConfiguracaoCusto[]>{
         return this.http.get<ConfiguracaoCusto[]>(this.API_URL);
     }
 
@@ -19,8 +19,7 @@ export class ConfiguracaoCustoService {
         return this.http.get<ConfiguracaoCusto>(`${this.API_URL}/${id}`);
     }
     
-    // Omite o ID, pois será gerado pelo BD)
-    criar(configuracaoCusto: Omit<ConfiguracaoCusto, 'id'>): Observable<ConfiguracaoCusto> {
+    salvar(configuracaoCusto: ConfiguracaoCusto): Observable<ConfiguracaoCusto> {
         return this.http.post<ConfiguracaoCusto>(this.API_URL, configuracaoCusto);
     }
 

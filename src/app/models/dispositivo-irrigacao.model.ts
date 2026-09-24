@@ -1,5 +1,5 @@
 export interface DispositivoIrrigacao {
-    id: number;
+    id?: number;
     setor_id: number;
     nome: string;
     vazaoNominal: number;

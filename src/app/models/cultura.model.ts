@@ -1,5 +1,5 @@
 export interface Cultura {
-    id: number;
+    id?: number;
     nomeCientifico: string;
     variedade: string;
 }

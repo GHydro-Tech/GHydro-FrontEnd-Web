@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { LeituraSensor } from '../models/leitura-sensor';
+import { LeituraSensor } from '../models/leitura-sensor.model';
 
 @Injectable({
     providedIn: 'root'
@@ -11,7 +11,7 @@ export class LeituraSensorService {
     private http = inject(HttpClient);
     private readonly API_URL = 'http://localhost:8080/api/leitura-sensores';
 
-    listar(): Observable<LeituraSensor[]> {
+    listarTodos(): Observable<LeituraSensor[]> {
         return this.http.get<LeituraSensor[]>(this.API_URL);
     }
 
@@ -20,7 +20,7 @@ export class LeituraSensorService {
     }
 
     // Omite o ID, pois será gerado pelo BD
-    criar(leituraSensor: Omit<LeituraSensor, 'id'>): Observable<LeituraSensor> {
+    salvar(leituraSensor: LeituraSensor): Observable<LeituraSensor> {
         return this.http.post<LeituraSensor>(this.API_URL, leituraSensor);
     }
 
