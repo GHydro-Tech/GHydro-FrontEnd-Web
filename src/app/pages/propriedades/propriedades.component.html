@@ -1,4 +1,5 @@
 <div class="surface-card p-4 shadow-2 border-round">
+  <!-- Cabeçalho Original (Mantido) -->
   <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-4">
     <div class="mb-3 md:mb-0">
       <h2 class="m-0 text-900 font-semibold text-2xl">Gerenciar Propriedades</h2>
@@ -7,37 +8,53 @@
     <p-button label="Nova Propriedade" icon="pi pi-plus" severity="primary"></p-button>
   </div>
 
-  <!-- Tabela -->
-  <p-table [value]="propriedades" [paginator]="true" [rows]="5" responsiveLayout="scroll" styleClass="p-datatable-sm">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>ID</th>
-        <th>Nome da Propriedade</th>
-        <th>Localização</th>
-        <th>Tamanho (Hectares)</th>
-        <th>Status do Solo</th>
-        <th class="text-center">Ações</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-propriedade>
-      <tr>
-        <td>{{ propriedade.id }}</td>
-        <td class="font-medium text-900">{{ propriedade.nome }}</td>
-        <td>{{ propriedade.localizacao }}</td>
-        <td>{{ propriedade.hectares }} ha</td>
-        <td>
-          <p-tag [severity]="propriedade.status === 'Ideal' ? 'success' : 'warn'" [value]="propriedade.status"></p-tag>
-        </td>
-        <td class="flex justify-content-center gap-2">
-          <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar"></p-button>
-          <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Excluir"></p-button>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="6" class="text-center p-4 text-600">Nenhuma propriedade cadastrada ainda.</td>
-      </tr>
-    </ng-template>
-  </p-table>
+  <!-- Nova Visualização em Quadros (Cards) -->
+  <div class="grid">
+    <div class="col-12 md:col-6 xl:col-4 p-2" *ngFor="let propriedade of propriedades">
+
+      <!-- Card Clicável -->
+      <p-card styleClass="h-full shadow-1 hover:shadow-3 transition-all transition-duration-200 cursor-pointer" (click)="abrirDetalhes(propriedade.id)">
+
+        <ng-template pTemplate="title">
+          <div class="flex justify-content-between align-items-start">
+            <span class="text-xl font-bold text-900">{{ propriedade.nome }}</span>
+            <p-tag [severity]="propriedade.status === 'Ideal' ? 'success' : 'warn'" [value]="propriedade.status"></p-tag>
+          </div>
+        </ng-template>
+
+        <!-- Informações principais -->
+        <div class="text-700 flex flex-column gap-3 mt-2">
+          <div class="flex align-items-center">
+            <i class="pi pi-map-marker mr-2 text-primary"></i>
+            <span>{{ propriedade.localizacao }}</span>
+          </div>
+          <div class="flex align-items-center">
+            <i class="pi pi-th-large mr-2 text-primary"></i>
+            <span>{{ propriedade.hectares }} hectares</span>
+          </div>
+        </div>
+
+        <!-- Rodapé com ações e dica -->
+        <ng-template pTemplate="footer">
+          <div class="flex justify-content-between align-items-center mt-3 pt-3 border-top-1 surface-border">
+            <span class="text-500 text-sm">Acessar painel completo <i class="pi pi-arrow-right text-xs ml-1"></i></span>
+
+            <div class="flex gap-2">
+              <!-- StopPropagation impede que o clique no botão dispare a navegação do card -->
+              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar" (click)="$event.stopPropagation()"></p-button>
+              <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Excluir" (click)="$event.stopPropagation()"></p-button>
+            </div>
+          </div>
+        </ng-template>
+
+      </p-card>
+    </div>
+
+    <!-- Mensagem caso não haja propriedades (Equivalente ao emptymessage da tabela) -->
+    <div class="col-12" *ngIf="propriedades.length === 0">
+      <div class="text-center p-4 text-600 border-round surface-100 border-1 surface-border">
+        Nenhuma propriedade cadastrada ainda.
+      </div>
+    </div>
+  </div>
 </div>
