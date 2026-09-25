@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component.js'; // ajuste a extensão se necessário
-import { LayoutComponent } from './layout/layout.component'; // ou './pages/layout/layout.component' se você moveu
+import { LayoutComponent } from './layout/layout.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { SensoresComponent } from './pages/sensores/sensores.component'; // <-- NOVA IMPORTAÇÃO
+import { SensoresComponent } from './pages/sensores/sensores.component';
 import { PropriedadesComponent } from './pages/propriedades/propriedades.component';
+import { ProprietariosComponent } from './pages/proprietarios/proprietarios.component';
+import { UsuarioComponent } from './pages/usuario/usuario.component.js';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -18,7 +20,11 @@ export const routes: Routes = [
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
 
-      { path: 'propriedades', component: PropriedadesComponent }, // Nova rota aqui!
+      { path: 'propriedades', component: PropriedadesComponent },
+
+      {path: 'proprietarios', component: ProprietariosComponent},
+
+      {path: 'usuario', component: UsuarioComponent}
     ]
   },
 
