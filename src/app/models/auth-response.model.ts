@@ -1,7 +1,7 @@
-import { Perfil } from './enums/perfil.enum';
+import { UserRole } from './enums/userRole.enum';
 
 export interface AuthResponse {
   token: string;
-  perfil: Perfil;
+  role: UserRole;
   usuarioId: number;
 }
