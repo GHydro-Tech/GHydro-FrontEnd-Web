@@ -53,7 +53,7 @@
 
 <!-- Modal de Cadastro/Edição -->
 <p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Usuário' : 'Novo Usuário'" [modal]="true">
-    <form [formGroup]="usuarioForm" autocomplete="off" class="flex flex-column gap-3 mt-3">
+    <form [formGroup]="usuarioForm" class="flex flex-column gap-3 mt-3">
         
         <!-- E-mail -->
         <div class="flex flex-column gap-2">
@@ -66,14 +66,7 @@
             <label class="font-medium text-900">
                 Senha {{ isEdicao ? '(Deixe em branco para manter)' : '*' }}
             </label>
-            <p-password 
-                formControlName="senha" 
-                [feedback]="false" 
-                toggleMask 
-                autocomplete="new-password" 
-                class="w-full" 
-                [style]="{ width: '100%' }">
-            </p-password>
+            <p-password formControlName="senha" [feedback]="false" [toggleMask]="true" styleClass="w-full" [inputStyle]="{ width: '100%' }"></p-password>
         </div>
 
         <!-- Perfil / Role -->
