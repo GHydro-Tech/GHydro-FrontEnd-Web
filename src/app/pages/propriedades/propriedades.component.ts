@@ -14,7 +14,7 @@ import { ConfiguracaoCustoService } from '../../service/configuracao-custo.servi
 
 // Services
 import { PropriedadeService } from '../../service/propriedade.service';
-import { ProprietarioService } from '../../service/produtor.service'; // Lembre-se de checar o caminho do seu projeto
+import { ProprietarioService } from '../../service/proprietario.service'; // Lembre-se de checar o caminho do seu projeto
 import { Propriedade } from '../../models/propriedade.model';
 
 @Component({
