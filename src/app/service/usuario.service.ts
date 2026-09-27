@@ -9,7 +9,7 @@ import { Usuario } from '../models/usuario.model';
 export class UsuarioService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/usuarios';
+    private readonly API_URL = 'http://localhost:8080/usuario';
 
     listarTodos(): Observable<Usuario[]> {
         return this.http.get<Usuario[]>(this.API_URL);

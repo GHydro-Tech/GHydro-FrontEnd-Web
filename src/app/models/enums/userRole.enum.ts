@@ -1,5 +1,5 @@
 export enum UserRole {
-  ADMIN = 'ROLE_ADMIN',
-  TECNICO = 'ROLE_TECNICO',
-  PRODUTOR = 'ROLE_PRODUTOR',
+  ADMIN = 'ADMIN',
+  TECNICO = 'TECNICO',
+  PRODUTOR = 'PRODUTOR'
 }

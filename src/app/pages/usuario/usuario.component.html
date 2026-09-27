@@ -1,1 +1,108 @@
-<p>usuario.component works!</p>
+<p-toast position="top-right"></p-toast>
+
+<div class="surface-card p-4 shadow-2 border-round">
+    <div class="flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0 text-900 font-medium text-2xl">Gerenciar Usuários</h2>
+        <p-button label="Novo Usuário" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
+    </div>
+
+    <p-table [value]="usuarios" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
+        
+        <ng-template #header>
+            <tr>
+                <th>ID</th>
+                <th>E-mail</th>
+                <th>Perfil (Role)</th>
+                <th>Produtor Vinculado</th>
+                <th class="text-right">Ações</th>
+            </tr>
+        </ng-template>
+        
+        <ng-template #body let-usuario>
+            <tr>
+                <td>{{ usuario.id }}</td>
+                <td>{{ usuario.email }}</td>
+                <td>
+                    <!-- Comparação usando o enum carregado no TypeScript -->
+                    <span class="px-2 py-1 border-round text-sm font-medium" 
+                          [class.bg-purple-100]="usuario.role === userRole.ADMIN" [class.text-purple-700]="usuario.role === userRole.ADMIN"
+                          [class.bg-blue-100]="usuario.role === userRole.TECNICO" [class.text-blue-700]="usuario.role === userRole.TECNICO"
+                          [class.bg-green-100]="usuario.role === userRole.PRODUTOR" [class.text-green-700]="usuario.role === userRole.PRODUTOR">
+                        {{ usuario.role }}
+                    </span>
+                </td>
+                <td>
+                    @if (usuario.produtor) {
+                        <span>{{ usuario.produtor.nome }} <small class="text-600">({{ usuario.produtor.cpf }})</small></span>
+                    } @else {
+                        <span class="text-400 font-italic">N/A</span>
+                    }
+                </td>
+                <td class="text-right">
+                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarUsuario(usuario)"></p-button>
+                    <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(usuario.id)"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+        
+        <ng-template #emptymessage>
+            <tr><td colspan="5" class="text-center p-4">Nenhum usuário encontrado.</td></tr>
+        </ng-template>      
+    </p-table>
+</div>
+
+<!-- Modal de Cadastro/Edição -->
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Usuário' : 'Novo Usuário'" [modal]="true">
+    <form [formGroup]="usuarioForm" autocomplete="off" class="flex flex-column gap-3 mt-3">
+        
+        <!-- E-mail -->
+        <div class="flex flex-column gap-2">
+            <label class="font-medium text-900">E-mail *</label>
+            <input pInputText formControlName="email" placeholder="exemplo@ghydro.com" class="w-full" />
+        </div>
+
+        <!-- Senha -->
+        <div class="flex flex-column gap-2">
+            <label class="font-medium text-900">
+                Senha {{ isEdicao ? '(Deixe em branco para manter)' : '*' }}
+            </label>
+            <p-password 
+                formControlName="senha" 
+                [feedback]="false" 
+                toggleMask 
+                autocomplete="new-password" 
+                class="w-full" 
+                [style]="{ width: '100%' }">
+            </p-password>
+        </div>
+
+        <!-- Perfil / Role -->
+        <div class="flex flex-column gap-2">
+            <label class="font-medium text-900">Perfil de Acesso *</label>
+            <p-select [options]="opcoesRoles" formControlName="role" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"></p-select>
+        </div>
+
+        <!-- Bloco Condicional para Produtor utilizando enum seguro -->
+        @if (usuarioForm.get('role')?.value === userRole.PRODUTOR) {
+            <div formGroupName="produtor" class="p-3 border-round bg-gray-50 flex flex-column gap-3 border-1 surface-border">
+                <span class="font-medium text-900">Dados do Produtor</span>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium text-800">Nome Completo *</label>
+                    <input pInputText formControlName="nome" placeholder="Digite o nome" class="w-full" />
+                </div>
+
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium text-800">CPF *</label>
+                    <input pInputText formControlName="cpf" placeholder="000.000.000-00" class="w-full" />
+                </div>
+            </div>
+        }
+
+        <!-- Botões do Rodapé -->
+        <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+            <p-button label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="exibirDialog = false"></p-button>
+            <p-button label="Salvar" icon="pi pi-check" [disabled]="usuarioForm.invalid" (onClick)="salvar()"></p-button>
+        </div>
+    </form>
+</p-dialog>
