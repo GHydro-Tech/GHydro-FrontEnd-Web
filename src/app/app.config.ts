@@ -19,7 +19,7 @@ const GHydroBluePreset = definePreset(Aura, {
       200: '#bcddff',
       300: '#8ec8ff',
       400: '#59a9ff',
-      500: '#0284c7', // Cor principal
+      500: '#0284c7',
       600: '#0369a1',
       700: '#075985',
       800: '#0c4a6e',
@@ -41,7 +41,7 @@ export const appConfig: ApplicationConfig = {
         preset: GHydroBluePreset,
         options: {
           darkModeSelector: false,
-          license: undefined as any // Desabilita a checagem de licença do PrimeUI
+          license: undefined as any
         }
       }
     })

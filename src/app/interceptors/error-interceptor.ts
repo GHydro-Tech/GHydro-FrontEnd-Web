@@ -4,41 +4,28 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  // Injeta o Router para permitir redirecionamentos de tela
   const router = inject(Router);
 
-  // next(req) continua a requisição. O pipe "observa" a resposta.
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      
-      switch (error.status) {
-        case 401:
-          // Não Autorizado (Token ausente ou expirado)
-          // Limpa o token inválido e redireciona para o login
-          localStorage.removeItem('jwt_token');
-          router.navigate(['/login']);
-          break;
-          
-        case 403:
-          // Proibido (Usuário logado, mas sem permissão de acesso)
-          console.warn('Acesso negado: você não tem permissão para esta ação.');
-          // Futuramente, pode disparar um serviço de notificação visual (Toast/Snackbar)
-          break;
-          
-        case 404:
-          console.warn('Recurso não encontrado.');
-          break;
 
-        case 500:
-          // Erro interno no servidor Java Spring
-          console.error('Erro no servidor. Tente novamente mais tarde.');
-          break;
-          
-        default:
-          console.error('Ocorreu um erro desconhecido:', error.message);
+      // Se o Java disser que o Token expirou (401) ou que o acesso foi negado por token inválido (403)
+      if (error.status === 401 || error.status === 403) {
+        console.warn('Sessão expirada. Redirecionando para o login...');
+
+        // 1. Apaga o token vencido usando o NOME EXATO que vimos no seu F12
+        localStorage.removeItem('ghydro_access_token');
+
+        // 2. Chuta o usuário de volta para a tela de Login
+        router.navigate(['/login']);
+      }
+      else if (error.status === 404) {
+        console.warn('Recurso não encontrado (404).');
+      }
+      else if (error.status === 500) {
+        console.error('Erro interno no servidor Java Spring (500).');
       }
 
-      // Repassa o erro adiante para que o componente que fez a requisição também possa reagir, se necessário
       return throwError(() => error);
     })
   );

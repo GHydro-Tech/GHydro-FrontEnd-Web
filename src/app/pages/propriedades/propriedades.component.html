@@ -1,60 +1,163 @@
 <div class="surface-card p-4 shadow-2 border-round">
-  <!-- Cabeçalho Original (Mantido) -->
+
+  <!-- Cabeçalho -->
   <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-4">
     <div class="mb-3 md:mb-0">
       <h2 class="m-0 text-900 font-semibold text-2xl">Gerenciar Propriedades</h2>
       <span class="text-600">Visualize e gerencie as propriedades rurais cadastradas.</span>
     </div>
-    <p-button label="Nova Propriedade" icon="pi pi-plus" severity="primary"></p-button>
+    <p-button label="Nova Propriedade" icon="pi pi-plus" (click)="abrirModalNovaPropriedade()"></p-button>
   </div>
 
-  <!-- Nova Visualização em Quadros (Cards) -->
+  <!-- Container principal dos estados da tela -->
   <div class="grid">
-    <div class="col-12 md:col-6 xl:col-4 p-2" *ngFor="let propriedade of propriedades">
 
-      <!-- Card Clicável -->
-      <p-card styleClass="h-full shadow-1 hover:shadow-3 transition-all transition-duration-200 cursor-pointer" (click)="abrirDetalhes(propriedade.id)">
+    <!-- ESTADO 1: Carregando -->
+    @if (carregando) {
+    <div class="col-12">
+      <div class="text-center p-5 text-600 border-round surface-100 border-1 surface-border flex flex-column align-items-center justify-content-center gap-3">
+        <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+        <span class="text-xl">Carregando propriedades...</span>
+      </div>
+    </div>
 
-        <ng-template pTemplate="title">
-          <div class="flex justify-content-between align-items-start">
-            <span class="text-xl font-bold text-900">{{ propriedade.nome }}</span>
-            <p-tag [severity]="propriedade.status === 'Ideal' ? 'success' : 'warn'" [value]="propriedade.status"></p-tag>
-          </div>
-        </ng-template>
+    <!-- ESTADO 2: Com dados (Mostra as Fazendas) -->
+    } @else if (propriedades.length > 0) {
 
-        <!-- Informações principais -->
-        <div class="text-700 flex flex-column gap-3 mt-2">
-          <div class="flex align-items-center">
-            <i class="pi pi-map-marker mr-2 text-primary"></i>
-            <span>{{ propriedade.localizacao }}</span>
+    @for (prop of propriedades; track prop.id) {
+    <div class="col-12 md:col-6 xl:col-4 p-2">
+      <p-card styleClass="h-full shadow-1 hover:shadow-3 transition-all transition-duration-200 cursor-pointer" (click)="abrirDetalhes(prop.id)">
+
+        <!-- CONTEÚDO DO CARTÃO -->
+        <div class="flex flex-column mt-2">
+
+          <!-- NOME DA FAZENDA (Maior, em negrito e escuro) -->
+          <div class="text-2xl font-bold text-900 mb-2">
+            {{ prop.nome || 'Fazenda sem nome' }}
           </div>
-          <div class="flex align-items-center">
-            <i class="pi pi-th-large mr-2 text-primary"></i>
-            <span>{{ propriedade.hectares }} hectares</span>
+
+          <!-- NOME DO PROPRIETÁRIO (Menor, mais claro e com ícone) -->
+          <div class="flex align-items-center text-sm text-600">
+            <i class="pi pi-user mr-2 text-primary"></i>
+            <span>Proprietário: {{ prop.proprietario?.nome || 'Não atribuído' }}</span>
           </div>
+
         </div>
 
-        <!-- Rodapé com ações e dica -->
+        <!-- RODAPÉ DO CARTÃO -->
         <ng-template pTemplate="footer">
           <div class="flex justify-content-between align-items-center mt-3 pt-3 border-top-1 surface-border">
-            <span class="text-500 text-sm">Acessar painel completo <i class="pi pi-arrow-right text-xs ml-1"></i></span>
-
+            <span class="text-500 text-sm">Acessar painel <i class="pi pi-arrow-right text-xs ml-1"></i></span>
             <div class="flex gap-2">
-              <!-- StopPropagation impede que o clique no botão dispare a navegação do card -->
               <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar" (click)="$event.stopPropagation()"></p-button>
-              <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Excluir" (click)="$event.stopPropagation()"></p-button>
             </div>
           </div>
         </ng-template>
 
       </p-card>
     </div>
+    }
 
-    <!-- Mensagem caso não haja propriedades (Equivalente ao emptymessage da tabela) -->
-    <div class="col-12" *ngIf="propriedades.length === 0">
+    <!-- ESTADO 3: Lista vazia (Zero fazendas cadastradas) -->
+    } @else {
+    <div class="col-12">
       <div class="text-center p-4 text-600 border-round surface-100 border-1 surface-border">
-        Nenhuma propriedade cadastrada ainda.
+        Nenhuma propriedade cadastrada ou o backend está desligado.
       </div>
     </div>
+    }
+
+    <!-- MODAL WIZARD: CASCATA DE CADASTRO -->
+    <p-dialog header="Cadastro de Nova Propriedade" [(visible)]="mostrarModalNovaPropriedade" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+
+      <!-- Barra de Progresso Simples -->
+      <div class="flex justify-content-between mb-4 pb-2 border-bottom-1 surface-border text-500">
+        <span [class.text-primary]="etapaAtual === 1" [class.font-bold]="etapaAtual === 1">1. Fazenda</span>
+        <i class="pi pi-angle-right"></i>
+        <span [class.text-primary]="etapaAtual === 2" [class.font-bold]="etapaAtual === 2">2. Custos</span>
+        <i class="pi pi-angle-right"></i>
+        <span [class.text-primary]="etapaAtual === 3" [class.font-bold]="etapaAtual === 3">3. Setores</span>
+      </div>
+
+      <!-- ETAPA 1: DADOS DA PROPRIEDADE -->
+      @if (etapaAtual === 1) {
+      <div class="flex flex-column gap-3">
+        <p class="m-0 mb-3 text-600">Vamos começar criando a base da sua propriedade agrícola.</p>
+
+        <div class="flex flex-column gap-1">
+          <label for="nome">Nome da Fazenda</label>
+          <input pInputText id="nome" [(ngModel)]="novaPropriedade.nome" placeholder="Ex: Fazenda Boa Vista" />
+        </div>
+
+        <div class="flex flex-column gap-1">
+          <label for="localizacao">Localização</label>
+          <input pInputText id="localizacao" [(ngModel)]="novaPropriedade.localizacao" placeholder="Ex: Goiânia - GO" />
+        </div>
+
+        <!-- NOVO: Dropdown (Select) de Proprietário -->
+        <div class="flex flex-column gap-1">
+          <label for="proprietario">Proprietário (Produtor)</label>
+          <p-select id="proprietario" [options]="opcoesProprietario" [(ngModel)]="novaPropriedade.proprietario_id" optionLabel="nome" optionValue="id" placeholder="Selecione o Produtor" appendTo="body"></p-select>
+        </div>
+      </div>
+      }
+
+      <!-- ETAPA 2: Custos -->
+      @if (etapaAtual === 2) {
+      <div class="flex flex-column gap-4 mt-4">
+        <p class="m-0 text-secondary">Propriedade criada com sucesso! Agora, defina os custos base.</p>
+
+        <div class="flex flex-column gap-2">
+          <label class="font-semibold">Moeda Padrão</label>
+          <!-- O p-select funcionou perfeitamente na Etapa 1, então manteremos ele -->
+          <p-select [options]="opcoesMoeda" [(ngModel)]="novoCusto.moeda" optionLabel="label" optionValue="value" placeholder="Selecione a Moeda" styleClass="w-full"></p-select>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label class="font-semibold">Custo da Energia (por kWh)</label>
+          <!-- Substituído pelo input nativo com estilo PrimeNG (À prova de falhas) -->
+          <input type="number" pInputText [(ngModel)]="novoCusto.energia" placeholder="Ex: 0.85" class="w-full" step="0.01" />
+        </div>
+
+        <div class="flex flex-column gap-2">
+          <label class="font-semibold">Custo da Água (por m³)</label>
+          <!-- Substituído pelo input nativo com estilo PrimeNG (À prova de falhas) -->
+          <input type="number" pInputText [(ngModel)]="novoCusto.agua" placeholder="Ex: 2.50" class="w-full" step="0.01" />
+        </div>
+      </div>
+      }
+      <!-- ETAPA 3: SETOR -->
+      @if (etapaAtual === 3) {
+      <div class="flex flex-column gap-3">
+        <p class="m-0 mb-3 text-600">Custos definidos! Para finalizar, cadastre o seu primeiro setor.</p>
+
+        <div class="flex flex-column gap-1">
+          <label for="nomeSetor">Nome do Setor</label>
+          <input pInputText id="nomeSetor" [(ngModel)]="novoSetor.nome" placeholder="Ex: Talhão 1, Estufa Norte..." />
+        </div>
+      </div>
+      }
+
+      <!-- RODAPÉ COM OS BOTÕES DE AÇÃO (Usando DIV normal à prova de falhas) -->
+      <div class="flex justify-content-between w-full mt-5 pt-4 border-top-1 surface-border">
+
+        <!-- Botão Voltar (Sempre visível, mas desativado na Etapa 1) -->
+        <p-button label="Voltar" icon="pi pi-arrow-left" severity="secondary" [text]="true" (click)="voltarEtapa()" [disabled]="etapaAtual === 1"></p-button>
+
+        <!-- Botões de Avançar (Mudam consoante a etapa) -->
+        @if (etapaAtual === 1) {
+        <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa1_Propriedade()"></p-button>
+        }
+        @if (etapaAtual === 2) {
+        <p-button label="Salvar Custos" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa2_Custos()"></p-button>
+        }
+        @if (etapaAtual === 3) {
+        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa3_Setor()"></p-button>
+        }
+
+      </div>
+
+    </p-dialog>
+
   </div>
 </div>
