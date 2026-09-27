@@ -9,7 +9,7 @@ import { ConfiguracaoCusto } from '../models/configuracao-custo.model';
 export class ConfiguracaoCustoService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/configuracao-custo';
+    private readonly API_URL = 'http://localhost:8080/configuracaoCusto';
 
     listarTodos(): Observable<ConfiguracaoCusto[]>{
         return this.http.get<ConfiguracaoCusto[]>(this.API_URL);
@@ -18,7 +18,7 @@ export class ConfiguracaoCustoService {
     buscarPorId(id: number): Observable<ConfiguracaoCusto>{
         return this.http.get<ConfiguracaoCusto>(`${this.API_URL}/${id}`);
     }
-    
+
     salvar(configuracaoCusto: ConfiguracaoCusto): Observable<ConfiguracaoCusto> {
         return this.http.post<ConfiguracaoCusto>(this.API_URL, configuracaoCusto);
     }

@@ -9,7 +9,7 @@ import { Proprietario } from '../models/proprietario.model';
 export class ProprietarioService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/proprietarios';
+    private readonly API_URL = 'http://localhost:8080/proprietario';
 
     listarTodos(): Observable<Proprietario[]>{
         return this.http.get<Proprietario[]>(this.API_URL);
@@ -18,7 +18,7 @@ export class ProprietarioService {
     buscarPorId(id: number): Observable<Proprietario>{
         return this.http.get<Proprietario>(`${this.API_URL}/${id}`);
     }
-    
+
     salvar(proprietario: Proprietario): Observable<Proprietario> {
         return this.http.post<Proprietario>(this.API_URL, proprietario);
     }
