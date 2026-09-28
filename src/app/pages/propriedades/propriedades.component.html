@@ -70,13 +70,18 @@
     <!-- MODAL WIZARD: CASCATA DE CADASTRO -->
     <p-dialog header="Cadastro de Nova Propriedade" [(visible)]="mostrarModalNovaPropriedade" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
 
-      <!-- Barra de Progresso Simples -->
-      <div class="flex justify-content-between mb-4 pb-2 border-bottom-1 surface-border text-500">
-        <span [class.text-primary]="etapaAtual === 1" [class.font-bold]="etapaAtual === 1">1. Fazenda</span>
-        <i class="pi pi-angle-right"></i>
-        <span [class.text-primary]="etapaAtual === 2" [class.font-bold]="etapaAtual === 2">2. Custos</span>
-        <i class="pi pi-angle-right"></i>
-        <span [class.text-primary]="etapaAtual === 3" [class.font-bold]="etapaAtual === 3">3. Setores</span>
+      <!-- CABEÇALHO DO WIZARD (Indicador de Passos) -->
+      <div class="flex justify-content-between align-items-center mb-4 pb-3 border-bottom-1 surface-border text-color-secondary">
+        <span [ngClass]="{'text-primary font-bold': etapaAtual === 1}">1. Fazenda</span>
+        <i class="pi pi-chevron-right text-xs"></i>
+
+        <span [ngClass]="{'text-primary font-bold': etapaAtual === 2}">2. Custos</span>
+        <i class="pi pi-chevron-right text-xs"></i>
+
+        <span [ngClass]="{'text-primary font-bold': etapaAtual === 3}">3. Setores</span>
+        <i class="pi pi-chevron-right text-xs"></i>
+
+        <span [ngClass]="{'text-primary font-bold': etapaAtual === 4}">4. Clima</span>
       </div>
 
       <!-- ETAPA 1: DADOS DA PROPRIEDADE -->
@@ -126,25 +131,108 @@
         </div>
       </div>
       }
-      <!-- ETAPA 3: SETOR -->
+      <!-- ETAPA 3: Setores -->
       @if (etapaAtual === 3) {
-      <div class="flex flex-column gap-3">
-        <p class="m-0 mb-3 text-600">Custos definidos! Para finalizar, cadastre o seu primeiro setor.</p>
+      <div class="flex flex-column gap-4 mt-4">
+        <p class="m-0 text-secondary">Quase lá! Adicione os setores (áreas de plantio/irrigação) da propriedade.</p>
 
-        <div class="flex flex-column gap-1">
-          <label for="nomeSetor">Nome do Setor</label>
-          <input pInputText id="nomeSetor" [(ngModel)]="novoSetor.nome" placeholder="Ex: Talhão 1, Estufa Norte..." />
+        <div class="flex gap-3">
+          <div class="flex flex-column gap-2 flex-1">
+            <label class="font-semibold">Nome do Setor</label>
+            <input type="text" pInputText [(ngModel)]="novoSetor.nome" placeholder="Ex: Estufa Norte" class="w-full" />
+          </div>
+
+          <div class="flex flex-column gap-2 flex-1">
+            <label class="font-semibold">Tipo de Solo</label>
+            <!-- Trocado de p-dropdown para p-select -->
+            <p-select
+              [options]="opcoesTipoSolo"
+              [(ngModel)]="novoSetor.tipoSolo_id"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Selecione o Solo"
+              appendTo="body"
+              styleClass="w-full"
+              [style]="{'width': '100%', 'align-items': 'center'}">
+            </p-select>
+          </div>
         </div>
+
+        <div class="flex flex-column gap-2">
+          <label class="font-semibold">Polígono Geográfico (Coordenadas)</label>
+          <!-- Usando textarea nativa com estilo PrimeNG para evitar quebras -->
+          <textarea pInputText [(ngModel)]="novoSetor.poligonoGeografico" placeholder="Ex: -16.686, -49.264" rows="2" class="w-full"></textarea>
+        </div>
+
+        <!-- Botão para gravar este setor -->
+        <div class="flex justify-content-end">
+          <p-button label="Adicionar Setor à Fazenda" icon="pi pi-plus" size="small" severity="info" (click)="adicionarSetor()"></p-button>
+        </div>
+
+        <!-- Lista de setores que já foram gravados no Java -->
+        @if (setoresAdicionados.length > 0) {
+        <div class="mt-3 border-top-1 surface-border pt-3">
+          <h5 class="m-0 mb-2 text-primary">Setores já gravados:</h5>
+          <ul class="list-none p-0 m-0">
+            @for (setor of setoresAdicionados; track setor.id) {
+            <li class="flex align-items-center justify-content-between p-2 border-bottom-1 surface-border">
+              <span><i class="pi pi-map-marker mr-2 text-secondary"></i> {{ setor.nome }}</span>
+              <p-tag severity="success" value="Salvo"></p-tag>
+            </li>
+            }
+          </ul>
+        </div>
+        }
       </div>
       }
 
-      <!-- RODAPÉ COM OS BOTÕES DE AÇÃO (Usando DIV normal à prova de falhas) -->
+      <!-- ETAPA 4: Clima / Estação Meteorológica -->
+      @if (etapaAtual === 4) {
+      <div class="flex flex-column gap-4 mt-4">
+        <p class="m-0 text-secondary">Último passo! Configure a fonte de dados climáticos para esta fazenda.</p>
+
+        <!-- Pergunta principal -->
+        <div class="flex align-items-center gap-2 surface-100 p-3 border-round">
+          <p-checkbox [(ngModel)]="possuiEstacaoFisica" [binary]="true" inputId="estacaoFisica"></p-checkbox>
+          <label for="estacaoFisica" class="font-semibold cursor-pointer mb-0">O produtor possui estação meteorológica física (própria)?</label>
+        </div>
+
+        <!-- Aviso dinâmico -->
+        <div class="text-sm">
+          @if (possuiEstacaoFisica) {
+          <span class="text-blue-600"><i class="pi pi-info-circle mr-1"></i> Você está configurando uma estação <b>FÍSICA</b>. Os dados serão lidos diretamente dos sensores locais.</span>
+          } @else {
+          <span class="text-orange-600"><i class="pi pi-cloud mr-1"></i> Você está configurando uma estação <b>VIRTUAL</b>. O GHydro usará a API gratuita Open-Meteo automaticamente com base nas coordenadas.</span>
+          }
+        </div>
+
+        <div class="flex gap-3">
+          <div class="flex flex-column gap-2 flex-1">
+            <label class="font-semibold">Latitude</label>
+            <input type="text" pInputText [(ngModel)]="novaEstacao.latitude" placeholder="Ex: -16.68689" class="w-full" />
+          </div>
+
+          <div class="flex flex-column gap-2 flex-1">
+            <label class="font-semibold">Longitude</label>
+            <input type="text" pInputText [(ngModel)]="novaEstacao.longitude" placeholder="Ex: -49.26479" class="w-full" />
+          </div>
+        </div>
+
+        <!-- APENAS PEDE API KEY SE FOR FÍSICA -->
+        @if (possuiEstacaoFisica) {
+        <div class="flex flex-column gap-2">
+          <label class="font-semibold">Chave de Acesso (API Key)</label>
+          <input type="text" pInputText [(ngModel)]="novaEstacao.api_Key" placeholder="Insira o token de comunicação do equipamento..." class="w-full" />
+        </div>
+        }
+      </div>
+      }
+
+      <!-- RODAPÉ COM OS BOTÕES DE AÇÃO -->
       <div class="flex justify-content-between w-full mt-5 pt-4 border-top-1 surface-border">
 
-        <!-- Botão Voltar (Sempre visível, mas desativado na Etapa 1) -->
         <p-button label="Voltar" icon="pi pi-arrow-left" severity="secondary" [text]="true" (click)="voltarEtapa()" [disabled]="etapaAtual === 1"></p-button>
 
-        <!-- Botões de Avançar (Mudam consoante a etapa) -->
         @if (etapaAtual === 1) {
         <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa1_Propriedade()"></p-button>
         }
@@ -152,7 +240,10 @@
         <p-button label="Salvar Custos" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa2_Custos()"></p-button>
         }
         @if (etapaAtual === 3) {
-        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa3_Setor()"></p-button>
+        <p-button label="Avançar para Clima" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa3_Setor()"></p-button>
+        }
+        @if (etapaAtual === 4) {
+        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa4_Estacao()"></p-button>
         }
 
       </div>
