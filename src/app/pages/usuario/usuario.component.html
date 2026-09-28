@@ -23,7 +23,6 @@
                 <td>{{ usuario.id }}</td>
                 <td>{{ usuario.email }}</td>
                 <td>
-                    <!-- Comparação usando o enum carregado no TypeScript -->
                     <span class="px-2 py-1 border-round text-sm font-medium" 
                           [class.bg-purple-100]="usuario.role === userRole.ADMIN" [class.text-purple-700]="usuario.role === userRole.ADMIN"
                           [class.bg-blue-100]="usuario.role === userRole.TECNICO" [class.text-blue-700]="usuario.role === userRole.TECNICO"
@@ -32,8 +31,8 @@
                     </span>
                 </td>
                 <td>
-                    @if (usuario.produtor) {
-                        <span>{{ usuario.produtor.nome }} <small class="text-600">({{ usuario.produtor.cpf }})</small></span>
+                    @if (usuario.proprietario) {
+                        <span>{{ usuario.proprietario.nome }} <small class="text-600">({{ usuario.proprietario.cpf }})</small></span>
                     } @else {
                         <span class="text-400 font-italic">N/A</span>
                     }
@@ -53,7 +52,7 @@
 
 <!-- Modal de Cadastro/Edição -->
 <p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Usuário' : 'Novo Usuário'" [modal]="true">
-    <form [formGroup]="usuarioForm" autocomplete="off" class="flex flex-column gap-3 mt-3">
+    <form [formGroup]="usuarioForm" class="flex flex-column gap-3 mt-3">
         
         <!-- E-mail -->
         <div class="flex flex-column gap-2">
@@ -66,14 +65,7 @@
             <label class="font-medium text-900">
                 Senha {{ isEdicao ? '(Deixe em branco para manter)' : '*' }}
             </label>
-            <p-password 
-                formControlName="senha" 
-                [feedback]="false" 
-                toggleMask 
-                autocomplete="new-password" 
-                class="w-full" 
-                [style]="{ width: '100%' }">
-            </p-password>
+            <p-password formControlName="senha" [feedback]="false" [toggleMask]="true" styleClass="w-full" [inputStyle]="{ width: '100%' }"></p-password>
         </div>
 
         <!-- Perfil / Role -->
@@ -84,7 +76,7 @@
 
         <!-- Bloco Condicional para Produtor utilizando enum seguro -->
         @if (usuarioForm.get('role')?.value === userRole.PRODUTOR) {
-            <div formGroupName="produtor" class="p-3 border-round bg-gray-50 flex flex-column gap-3 border-1 surface-border">
+            <div formGroupName="proprietario" class="p-3 border-round bg-gray-50 flex flex-column gap-3 border-1 surface-border">
                 <span class="font-medium text-900">Dados do Produtor</span>
 
                 <div class="flex flex-column gap-2">
