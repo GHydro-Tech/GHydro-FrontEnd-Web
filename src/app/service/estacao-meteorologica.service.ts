@@ -32,4 +32,8 @@ export class EstacaoMeteorologicaService {
     deletar(id: number): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/${id}`);
     }
+
+    buscarPorPropriedade(propriedadeId: number): Observable<EstacaoMeteorologica> {
+        return this.http.get<EstacaoMeteorologica>(`${this.API_URL}/propriedade/${propriedadeId}`);
+    }
 }
