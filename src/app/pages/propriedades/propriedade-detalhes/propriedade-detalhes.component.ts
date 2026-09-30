@@ -8,6 +8,11 @@ import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { TabsModule } from 'primeng/tabs';
 import { ChipModule } from 'primeng/chip';
+import { FormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
 
 // Componente Filha (Aba 2 - Setores)
 import { GerenciarSetoresComponent } from '../gerenciar-setores/gerenciar-setores.component';
@@ -17,6 +22,8 @@ import { ClimaService } from '../../../service/clima.service';
 import { PropriedadeService } from '../../../service/propriedade.service';
 import { ConfiguracaoCustoService } from '../../../service/configuracao-custo.service';
 import { EstacaoMeteorologicaService } from '../../../service/estacao-meteorologica.service';
+import { ProprietarioService } from '../../../service/proprietario.service';
+
 
 @Component({
   selector: 'app-propriedade-detalhes',
@@ -28,12 +35,18 @@ import { EstacaoMeteorologicaService } from '../../../service/estacao-meteorolog
     TagModule,
     TabsModule,
     ChipModule,
-    GerenciarSetoresComponent
+    GerenciarSetoresComponent,
+    FormsModule,
+    DialogModule,
+    InputNumberModule,
+    InputTextModule,
+    SelectModule
   ],
   templateUrl: './propriedade-detalhes.component.html',
   styleUrl: './propriedade-detalhes.component.css'
 })
 export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
+
 
   propriedadeId!: number;
   propriedade: any;
@@ -47,12 +60,25 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
   temporizadorRelogio: any;
   temporizadorClima: any;
 
-  // ... (outros serviços que já estão aí)
-  private climaService = inject(ClimaService);
+  // ==========================================================
+  // VARIÁVEIS DOS MODAIS DE EDIÇÃO
+  // ==========================================================
+  mostrarModalCustos: boolean = false;
+  custosEdit: any = {};
+  mostrarModalEstacao: boolean = false;
+  estacaoEdit: any = {};
 
+  // ==========================================================
+  // VARIÁVEIS
+  // ==========================================================
+  mostrarModalPropriedade: boolean = false;
+  propriedadeEdit: any = {};
+  proprietarios: any[] = [];
+
+  private proprietarioService = inject(ProprietarioService);
+  private climaService = inject(ClimaService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-
   private propriedadeService = inject(PropriedadeService);
   private configuracaoCustoService = inject(ConfiguracaoCustoService);
   private estacaoService = inject(EstacaoMeteorologicaService);
@@ -145,6 +171,71 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
           }, 0),
           error: () => setTimeout(() => { this.estacao = null; this.cdr.detectChanges(); }, 0)
         });
+      // BUSCAR LISTA DE PROPRIETÁRIOS PARA O DROPDOWN
+          this.proprietarioService.listarTodos().subscribe({ // Atenção: altere 'listarTodos' se o seu método no service tiver outro nome (ex: listar, buscarTodos)
+            next: (dados: any[]) => setTimeout(() => {
+              this.proprietarios = dados;
+              this.cdr.detectChanges();
+            }, 0),
+            error: (erro: any) => console.error('Erro ao buscar lista de proprietários:', erro)
+          });
+      }
+
+    // ==========================================================
+    // MÉTODOS PARA CUSTOS
+    // ==========================================================
+    abrirModalCustos() {
+      this.custosEdit = { ...this.custos }; // Faz uma cópia para não alterar a tela antes de salvar
+      this.mostrarModalCustos = true;
+    }
+
+    salvarCustos() {
+      // Usando a sua assinatura: atualizar(id, objeto)
+      this.configuracaoCustoService.atualizar(this.custos.id, this.custosEdit).subscribe({
+        next: () => {
+          this.mostrarModalCustos = false;
+          this.carregarTudo(); // Recarrega os dados e atualiza a tela
+        },
+        error: (erro) => console.error('Erro ao atualizar custos', erro)
+      });
+    }
+
+    // ==========================================================
+    // MÉTODOS PARA ESTAÇÃO
+    // ==========================================================
+    abrirModalEstacao() {
+      this.estacaoEdit = { ...this.estacao }; // Faz uma cópia
+      this.mostrarModalEstacao = true;
+    }
+
+    salvarEstacao() {
+      // Usando a sua assinatura: atualizar(id, objeto)
+      this.estacaoService.atualizar(this.estacao.id, this.estacaoEdit).subscribe({
+        next: () => {
+          this.mostrarModalEstacao = false;
+          this.carregarTudo(); // Recarrega a tela e já puxa o clima da nova coordenada!
+        },
+        error: (erro) => console.error('Erro ao atualizar estação', erro)
+      });
+    }
+
+  // ==========================================================
+  // MÉTODOS DA PROPRIEDADE
+  // ==========================================================
+  abrirModalPropriedade() {
+      this.propriedadeEdit = { ...this.propriedade }; // Faz a cópia segura
+      this.mostrarModalPropriedade = true;
+    }
+
+    salvarPropriedade() {
+      // Certifique-se de que o seu propriedadeService tem o método atualizar() criado igual aos outros!
+      this.propriedadeService.atualizar(this.propriedade.id, this.propriedadeEdit).subscribe({
+        next: () => {
+          this.mostrarModalPropriedade = false;
+          this.carregarTudo(); // Recarrega a tela com os novos dados
+        },
+        error: (erro) => console.error('Erro ao atualizar propriedade', erro)
+      });
     }
 
   voltar() {
