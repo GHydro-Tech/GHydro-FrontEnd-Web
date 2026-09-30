@@ -280,19 +280,15 @@ export class PropriedadesComponent implements OnInit {
   salvarEtapa4_Estacao() {
       // Montando o objeto "por debaixo dos panos"
       const payloadEstacao = {
-        propriedade: { id: this.novaPropriedade.id },
-        tipo: this.possuiEstacaoFisica ? 'FISICA' : 'VIRTUAL',
+        // Voltamos a enviar dentro da lista de propriedades!
+                propriedades: [{ id: this.novaPropriedade.id }],
 
-        // MÁGICA AQUI: Nomes definidos automaticamente sem o utilizador saber
-        nome: this.possuiEstacaoFisica ? 'Estação Física Local' : 'Estação Virtual (Open-Meteo)',
-
-        latitude: this.novaEstacao.latitude,
-        longitude: this.novaEstacao.longitude,
-
-        api_Key: this.possuiEstacaoFisica ? this.novaEstacao.api_Key : null,
-
-        // MÁGICA AQUI: Fonte definida automaticamente
-        api_source: this.possuiEstacaoFisica ? 'Sensores Locais GHydro' : 'Open-Meteo'
+                tipo: this.possuiEstacaoFisica ? 'FISICA' : 'VIRTUAL',
+                nome: this.possuiEstacaoFisica ? 'Estação Física Local' : 'Estação Virtual (Open-Meteo)',
+                latitude: String(this.novaEstacao.latitude),
+                longitude: String(this.novaEstacao.longitude),
+                apiKey: this.possuiEstacaoFisica ? this.novaEstacao.api_Key : null,
+                apiSource: this.possuiEstacaoFisica ? 'Sensores Locais GHydro' : 'Open-Meteo'
       };
 
       this.estacaoService.salvar(payloadEstacao as any).subscribe({
