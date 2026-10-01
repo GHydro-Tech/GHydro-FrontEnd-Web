@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { LayoutComponent } from './layout/layout.component';
-import { LoginComponent } from './pages/login/login.component.js';
+import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { SensoresComponent } from './pages/sensores/sensores.component';
 import { PropriedadesComponent } from './pages/propriedades/propriedades.component';
 import { PropriedadeDetalhesComponent } from './pages/propriedades/propriedade-detalhes/propriedade-detalhes.component';
 import { ProprietariosComponent } from './pages/proprietarios/proprietarios.component';
-import { UsuarioComponent } from './pages/usuario/usuario.component.js';
+import { UsuarioComponent } from './pages/usuario/usuario.component';
+import { TipoSoloComponent } from './pages/tipo-solo/tipo-solo.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -17,13 +18,14 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'sensores', component: SensoresComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'propriedades', component: PropriedadesComponent },
-      {path: 'proprietarios', component: ProprietariosComponent},
       {path: 'usuario', component: UsuarioComponent},
+      {path: 'tipo-solo', component: TipoSoloComponent},
+      {path: 'proprietarios', component: ProprietariosComponent},
       { path: 'propriedades', component: PropriedadesComponent },
       { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
   },
 
