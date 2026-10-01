@@ -31,7 +31,7 @@ import { UsuarioService } from '../../service/usuario.service';
     PasswordModule,
     SelectModule,
     ToastModule,
-    InputMaskModule
+    InputMaskModule,
   ],
   providers: [MessageService],
   templateUrl: './usuario.component.html'
@@ -65,21 +65,21 @@ export class UsuarioComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       senha: ['', [Validators.required, Validators.minLength(6)]],
       role: [UserRole.TECNICO, Validators.required],
-      produtor: this.fb.group({
+      proprietario: this.fb.group({
         nome: [''],
         cpf: ['']
       })
     });
 
     this.usuarioForm.get('role')?.valueChanges.subscribe((roleSelecionada: UserRole) => {
-      this.atualizarValidacaoProdutor(roleSelecionada);
+      this.atualizarValidacaoProprietario(roleSelecionada);
     });
   }
 
-  private atualizarValidacaoProdutor(role: UserRole): void {
-    const produtorGroup = this.usuarioForm.get('produtor');
-    const nomeControl = produtorGroup?.get('nome');
-    const cpfControl = produtorGroup?.get('cpf');
+  private atualizarValidacaoProprietario(role: UserRole): void {
+    const proprietarioGroup = this.usuarioForm.get('proprietario');
+    const nomeControl = proprietarioGroup?.get('nome');
+    const cpfControl = proprietarioGroup?.get('cpf');
 
     if (role === UserRole.PRODUTOR) {
       nomeControl?.setValidators([Validators.required]);
@@ -87,7 +87,7 @@ export class UsuarioComponent implements OnInit {
     } else {
       nomeControl?.clearValidators();
       cpfControl?.clearValidators();
-      produtorGroup?.reset();
+      proprietarioGroup?.reset();
     }
 
     nomeControl?.updateValueAndValidity();
