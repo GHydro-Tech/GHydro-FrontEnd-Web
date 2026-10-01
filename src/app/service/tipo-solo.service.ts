@@ -9,7 +9,7 @@ import { TipoSolo } from '../models/tipo-solo.model';
 export class TipoSoloService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/tipos-solo';
+    private readonly API_URL = 'http://localhost:8080/tipoSolo';
 
     listarTodos(): Observable<TipoSolo[]> {
         return this.http.get<TipoSolo[]>(this.API_URL);

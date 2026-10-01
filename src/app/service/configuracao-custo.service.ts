@@ -31,4 +31,8 @@ export class ConfiguracaoCustoService {
     deletar(id: number): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/${id}`);
     }
+
+    buscarPorPropriedade(propriedadeId: number): Observable<ConfiguracaoCusto> {
+      return this.http.get<ConfiguracaoCusto>(`${this.API_URL}/propriedade/${propriedadeId}`);
+    }
 }

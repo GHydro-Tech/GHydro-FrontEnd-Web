@@ -108,7 +108,7 @@ export class UsuarioComponent implements OnInit {
     this.isEdicao = false;
     this.usuarioEdicaoId = undefined;
     this.usuarioForm.reset({ role: UserRole.TECNICO });
-    
+
     this.usuarioForm.get('senha')?.setValidators([Validators.required, Validators.minLength(6)]);
     this.usuarioForm.get('senha')?.updateValueAndValidity();
 
@@ -126,7 +126,7 @@ export class UsuarioComponent implements OnInit {
       email: usuario.email,
       senha: '',
       role: usuario.role,
-      proprietario: {
+      produtor: {
         nome: usuario.proprietario?.nome || '',
         cpf: usuario.proprietario?.cpf || ''
       }
@@ -143,7 +143,7 @@ export class UsuarioComponent implements OnInit {
       email: formValue.email,
       role: formValue.role,
       ...(formValue.senha ? { senha: formValue.senha } : {}),
-      proprietario: formValue.role === UserRole.PRODUTOR ? formValue.proprietario : null
+      proprietario: formValue.role === UserRole.PRODUTOR ? formValue.produtor : null
     };
 
     if (this.isEdicao && this.usuarioEdicaoId) {
@@ -169,7 +169,7 @@ export class UsuarioComponent implements OnInit {
 
   deletar(id?: number): void {
     if (!id) return;
-    
+
     this.usuarioService.deletar(id).subscribe({
       next: () => {
         this.mostrarToast('success', 'Sucesso', 'Usuário removido.');

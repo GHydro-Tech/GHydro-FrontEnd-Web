@@ -9,7 +9,7 @@ import { EstacaoMeteorologica } from '../models/estacao-meteorologica.model';
 export class EstacaoMeteorologicaService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/estacao-meteorologica';
+    private readonly API_URL = 'http://localhost:8080/estacaoMetereologica';
 
     listarTodos(): Observable<EstacaoMeteorologica[]> {
         return this.http.get<EstacaoMeteorologica[]>(this.API_URL);
@@ -31,5 +31,9 @@ export class EstacaoMeteorologicaService {
 
     deletar(id: number): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/${id}`);
+    }
+
+    buscarPorPropriedade(propriedadeId: number): Observable<EstacaoMeteorologica> {
+        return this.http.get<EstacaoMeteorologica>(`${this.API_URL}/propriedade/${propriedadeId}`);
     }
 }
