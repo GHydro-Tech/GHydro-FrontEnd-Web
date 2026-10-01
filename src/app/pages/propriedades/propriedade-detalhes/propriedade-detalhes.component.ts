@@ -228,15 +228,26 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
     }
 
     salvarPropriedade() {
-      // Certifique-se de que o seu propriedadeService tem o método atualizar() criado igual aos outros!
-      this.propriedadeService.atualizar(this.propriedade.id, this.propriedadeEdit).subscribe({
-        next: () => {
-          this.mostrarModalPropriedade = false;
-          this.carregarTudo(); // Recarrega a tela com os novos dados
-        },
-        error: (erro) => console.error('Erro ao atualizar propriedade', erro)
-      });
-    }
+        // 1. Criamos um objeto "limpo" igual ao que você testou no Postman
+        const payloadLimpo = {
+          id: this.propriedadeEdit.id,
+          nome: this.propriedadeEdit.nome,
+          localizacao: this.propriedadeEdit.localizacao,
+          // Passamos apenas o ID do proprietário para o Java não se confundir
+          proprietario: this.propriedadeEdit.proprietario ? { id: this.propriedadeEdit.proprietario.id } : null
+        };
+
+        // 2. Enviamos o payloadLimpo no lugar do objeto completo
+        this.propriedadeService.atualizar(this.propriedade.id, payloadLimpo).subscribe({
+          next: () => {
+            this.mostrarModalPropriedade = false;
+            this.carregarTudo();
+          },
+          error: (erro) => {
+            console.error('Erro ao atualizar propriedade:', erro);
+          }
+        });
+      }
 
   voltar() {
     this.router.navigate(['/admin/propriedades']);
