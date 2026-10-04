@@ -31,12 +31,12 @@
         <!-- CONTEÚDO DO CARTÃO -->
         <div class="flex flex-column mt-2">
 
-          <!-- NOME DA FAZENDA (Maior, em negrito e escuro) -->
+          <!-- NOME DA FAZENDA -->
           <div class="text-2xl font-bold text-900 mb-2">
             {{ prop.nome || 'Fazenda sem nome' }}
           </div>
 
-          <!-- NOME DO PROPRIETÁRIO (Menor, mais claro e com ícone) -->
+          <!-- NOME DO PROPRIETÁRIO -->
           <div class="flex align-items-center text-sm text-600">
             <i class="pi pi-user mr-2 text-primary"></i>
             <span>Proprietário: {{ prop.proprietario?.nome || 'Não atribuído' }}</span>
@@ -58,7 +58,7 @@
     </div>
     }
 
-    <!-- ESTADO 3: Lista vazia (Zero fazendas cadastradas) -->
+    <!-- ESTADO 3: Lista vazia -->
     } @else {
     <div class="col-12">
       <div class="text-center p-4 text-600 border-round surface-100 border-1 surface-border">
@@ -67,7 +67,7 @@
     </div>
     }
 
-    <!-- MODAL WIZARD: CASCATA DE CADASTRO -->
+    <!-- MODAL WIZARD: CASCATA DE CADASTRO (Agora com 3 passos) -->
     <p-dialog header="Cadastro de Nova Propriedade" [(visible)]="mostrarModalNovaPropriedade" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
 
       <!-- CABEÇALHO DO WIZARD (Indicador de Passos) -->
@@ -78,10 +78,7 @@
         <span [ngClass]="{'text-primary font-bold': etapaAtual === 2}">2. Custos</span>
         <i class="pi pi-chevron-right text-xs"></i>
 
-        <span [ngClass]="{'text-primary font-bold': etapaAtual === 3}">3. Setores</span>
-        <i class="pi pi-chevron-right text-xs"></i>
-
-        <span [ngClass]="{'text-primary font-bold': etapaAtual === 4}">4. Clima</span>
+        <span [ngClass]="{'text-primary font-bold': etapaAtual === 3}">3. Clima</span>
       </div>
 
       <!-- ETAPA 1: DADOS DA PROPRIEDADE -->
@@ -99,7 +96,6 @@
           <input pInputText id="localizacao" [(ngModel)]="novaPropriedade.localizacao" placeholder="Ex: Goiânia - GO" />
         </div>
 
-        <!-- NOVO: Dropdown (Select) de Proprietário -->
         <div class="flex flex-column gap-1">
           <label for="proprietario">Proprietário (Produtor)</label>
           <p-select id="proprietario" [options]="opcoesProprietario" [(ngModel)]="novaPropriedade.proprietario_id" optionLabel="nome" optionValue="id" placeholder="Selecione o Produtor" appendTo="body"></p-select>
@@ -114,80 +110,23 @@
 
         <div class="flex flex-column gap-2">
           <label class="font-semibold">Moeda Padrão</label>
-          <!-- O p-select funcionou perfeitamente na Etapa 1, então manteremos ele -->
           <p-select [options]="opcoesMoeda" [(ngModel)]="novoCusto.moeda" optionLabel="label" optionValue="value" placeholder="Selecione a Moeda" styleClass="w-full"></p-select>
         </div>
 
         <div class="flex flex-column gap-2">
           <label class="font-semibold">Custo da Energia (por kWh)</label>
-          <!-- Substituído pelo input nativo com estilo PrimeNG (À prova de falhas) -->
           <input type="number" pInputText [(ngModel)]="novoCusto.energia" placeholder="Ex: 0.85" class="w-full" step="0.01" />
         </div>
 
         <div class="flex flex-column gap-2">
           <label class="font-semibold">Custo da Água (por m³)</label>
-          <!-- Substituído pelo input nativo com estilo PrimeNG (À prova de falhas) -->
           <input type="number" pInputText [(ngModel)]="novoCusto.agua" placeholder="Ex: 2.50" class="w-full" step="0.01" />
         </div>
       </div>
       }
-      <!-- ETAPA 3: Setores -->
+
+      <!-- ETAPA 3: Clima / Estação Meteorológica -->
       @if (etapaAtual === 3) {
-      <div class="flex flex-column gap-4 mt-4">
-        <p class="m-0 text-secondary">Quase lá! Adicione os setores (áreas de plantio/irrigação) da propriedade.</p>
-
-        <div class="flex gap-3">
-          <div class="flex flex-column gap-2 flex-1">
-            <label class="font-semibold">Nome do Setor</label>
-            <input type="text" pInputText [(ngModel)]="novoSetor.nome" placeholder="Ex: Estufa Norte" class="w-full" />
-          </div>
-
-          <div class="flex flex-column gap-2 flex-1">
-            <label class="font-semibold">Tipo de Solo</label>
-            <!-- Trocado de p-dropdown para p-select -->
-            <p-select
-              [options]="opcoesTipoSolo"
-              [(ngModel)]="novoSetor.tipoSolo_id"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Selecione o Solo"
-              appendTo="body"
-              styleClass="w-full"
-              [style]="{'width': '100%', 'align-items': 'center'}">
-            </p-select>
-          </div>
-        </div>
-
-        <div class="flex flex-column gap-2">
-          <label class="font-semibold">Polígono Geográfico (Coordenadas)</label>
-          <!-- Usando textarea nativa com estilo PrimeNG para evitar quebras -->
-          <textarea pInputText [(ngModel)]="novoSetor.poligonoGeografico" placeholder="Ex: -16.686, -49.264" rows="2" class="w-full"></textarea>
-        </div>
-
-        <!-- Botão para gravar este setor -->
-        <div class="flex justify-content-end">
-          <p-button label="Adicionar Setor à Fazenda" icon="pi pi-plus" size="small" severity="info" (click)="adicionarSetor()"></p-button>
-        </div>
-
-        <!-- Lista de setores que já foram gravados no Java -->
-        @if (setoresAdicionados.length > 0) {
-        <div class="mt-3 border-top-1 surface-border pt-3">
-          <h5 class="m-0 mb-2 text-primary">Setores já gravados:</h5>
-          <ul class="list-none p-0 m-0">
-            @for (setor of setoresAdicionados; track setor.id) {
-            <li class="flex align-items-center justify-content-between p-2 border-bottom-1 surface-border">
-              <span><i class="pi pi-map-marker mr-2 text-secondary"></i> {{ setor.nome }}</span>
-              <p-tag severity="success" value="Salvo"></p-tag>
-            </li>
-            }
-          </ul>
-        </div>
-        }
-      </div>
-      }
-
-      <!-- ETAPA 4: Clima / Estação Meteorológica -->
-      @if (etapaAtual === 4) {
       <div class="flex flex-column gap-4 mt-4">
         <p class="m-0 text-secondary">Último passo! Configure a fonte de dados climáticos para esta fazenda.</p>
 
@@ -237,13 +176,11 @@
         <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa1_Propriedade()"></p-button>
         }
         @if (etapaAtual === 2) {
-        <p-button label="Salvar Custos" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa2_Custos()"></p-button>
+        <!-- Agora o botão da Etapa 2 também chama Avançar visualmente -->
+        <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa2_Custos()"></p-button>
         }
         @if (etapaAtual === 3) {
-        <p-button label="Avançar para Clima" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa3_Setor()"></p-button>
-        }
-        @if (etapaAtual === 4) {
-        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa4_Estacao()"></p-button>
+        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa3_Estacao()"></p-button>
         }
 
       </div>

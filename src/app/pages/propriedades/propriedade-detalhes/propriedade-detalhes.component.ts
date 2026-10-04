@@ -15,7 +15,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 
 // Componente Filha (Aba 2 - Setores)
-import { GerenciarSetoresComponent } from '../gerenciar-setores/gerenciar-setores.component';
+import { GerenciarSetoresComponent } from '../../setores/gerenciar-setores/gerenciar-setores.component';
 import { ClimaService } from '../../../service/clima.service';
 
 // Serviços (Caminhos ajustados com 3 níveis para voltar à raiz do app)

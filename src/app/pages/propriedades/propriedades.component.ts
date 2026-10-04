@@ -10,11 +10,11 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
-import { ConfiguracaoCustoService } from '../../service/configuracao-custo.service';
-import { SetorService } from '../../service/setor.service';
-import { HttpClient } from '@angular/common/http';
-import { EstacaoMeteorologicaService } from '../../service/estacao-meteorologica.service';
 import { CheckboxModule } from 'primeng/checkbox';
+
+// Serviços
+import { ConfiguracaoCustoService } from '../../service/configuracao-custo.service';
+import { EstacaoMeteorologicaService } from '../../service/estacao-meteorologica.service';
 import { PropriedadeService } from '../../service/propriedade.service';
 import { ProprietarioService } from '../../service/proprietario.service';
 import { Propriedade } from '../../models/propriedade.model';
@@ -48,16 +48,11 @@ export class PropriedadesComponent implements OnInit {
   novaPropriedade: any = {};
   novoCusto: any = {};
 
-  // OPÇÕES PARA OS DROPDOWNS E VARIÁVEIS DA ETAPA 3
+  // OPÇÕES PARA OS DROPDOWNS
   opcoesProprietario: any[] = [];
   opcoesMoeda: any[] = [];
-  opcoesTipoSolo: any[] = [];
 
-  // Declaração única e corrigida!
-  novoSetor: any = { nome: '', poligonoGeografico: '', tipoSolo_id: null };
-  setoresAdicionados: any[] = [];
-
-  // Variáveis da Etapa 4
+  // Variáveis da Etapa 3 (Clima)
   possuiEstacaoFisica: boolean = false;
   novaEstacao: any = { nome: '', latitude: null, longitude: null, api_Key: '', api_source: '' };
 
@@ -66,11 +61,7 @@ export class PropriedadesComponent implements OnInit {
   private proprietarioService = inject(ProprietarioService);
   private configuracaoCustoService = inject(ConfiguracaoCustoService);
   private cdr = inject(ChangeDetectorRef);
-  private setorService = inject(SetorService);
-  private http = inject(HttpClient);
   private estacaoService = inject(EstacaoMeteorologicaService);
-
-
 
   ngOnInit(): void {
     this.carregando = true;
@@ -122,23 +113,6 @@ export class PropriedadesComponent implements OnInit {
         },
         error: (erro) => console.error('Erro ao buscar moedas', erro)
       });
-
-      // 4. Busca os Tipos de Solo no Java para a Etapa 3
-            this.http.get<any>('http://localhost:8080/tipoSolo').subscribe({
-              next: (resposta) => {
-                // Garante que pegamos o array, quer ele venha direto ou dentro de um "content" (paginado)
-                const tipos = Array.isArray(resposta) ? resposta : (resposta.content || []);
-
-                // A MÁGICA AQUI: Trocámos ts.nome por ts.descricao!
-                this.opcoesTipoSolo = tipos.map((ts: any) => ({
-                  label: ts.descricao,
-                  value: ts.id
-                }));
-
-                console.log('Tipos de solo carregados:', this.opcoesTipoSolo);
-              },
-              error: (err) => console.error('Erro ao carregar Tipos de Solo', err)
-            });
   }
 
   abrirDetalhes(id: number | undefined) {
@@ -151,8 +125,6 @@ export class PropriedadesComponent implements OnInit {
     this.etapaAtual = 1;
     this.novaPropriedade = {};
     this.novoCusto = { moeda: null, energia: null, agua: null };
-    this.novoSetor = { nome: '', poligonoGeografico: '', tipoSolo_id: null };
-    this.setoresAdicionados = []; // Limpa a lista caso o modal seja reaberto
     this.mostrarModalNovaPropriedade = true;
   }
 
@@ -235,49 +207,8 @@ export class PropriedadesComponent implements OnInit {
       });
     }
 
-  // Novo método para gravar cada setor no banco de dados e adicioná-lo à lista
-  adicionarSetor() {
-      if (!this.novoSetor.nome || !this.novoSetor.tipoSolo_id) {
-        alert("Por favor, preencha o Nome e o Tipo de Solo.");
-        return;
-      }
-
-      const payloadSetor = {
-        nome: this.novoSetor.nome,
-        poligonoGeografico: this.novoSetor.poligonoGeografico,
-        propriedade: { id: this.novaPropriedade.id },
-        tipoSolo: { id: this.novoSetor.tipoSolo_id }
-      };
-
-      this.setorService.salvar(payloadSetor).subscribe({
-        next: (setorSalvo: any) => {
-          console.log('Setor gravado com sucesso:', setorSalvo);
-
-          // A SOLUÇÃO: Usamos o spread operator (...) para criar um NOVO array
-          // contendo tudo o que já existia + o setor recém-criado.
-          // Isto obriga o Angular a atualizar o HTML instantaneamente!
-          this.setoresAdicionados = [...this.setoresAdicionados, setorSalvo];
-
-          // Limpa os campos para a próxima inserção
-          this.novoSetor = { nome: '', poligonoGeografico: '', tipoSolo_id: null };
-
-          // Força a atualização visual por segurança
-          this.cdr.detectChanges();
-        },
-        error: (erro: any) => {
-          console.error('Erro ao salvar Setor:', erro);
-          alert('Falha ao salvar o setor.');
-        }
-      });
-    }
-
-  salvarEtapa3_Setor() {
-      // Agora não fecha mais o modal, apenas avança para a Etapa 4 (Clima)
-      this.etapaAtual = 4;
-      this.cdr.detectChanges(); // Força o Angular a atualizar a tela na hora
-    }
-
-  salvarEtapa4_Estacao() {
+  // Renomeado para refletir que agora é o Passo 3
+  salvarEtapa3_Estacao() {
       // Montando o objeto "por debaixo dos panos"
       const payloadEstacao = {
         // Voltamos a enviar dentro da lista de propriedades!
