@@ -9,7 +9,7 @@ import { Cultura } from '../models/cultura.model';
 export class CulturaService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/culturas';
+    private readonly API_URL = 'http://localhost:8080/cultura';
 
     listarTodos(): Observable<Cultura[]> {
         return this.http.get<Cultura[]>(this.API_URL);

@@ -9,7 +9,7 @@ import { Plantio } from '../models/plantio.model';
 export class PlantioService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/plantios';
+    private readonly API_URL = 'http://localhost:8080/plantio';
 
     listarTodos(): Observable<Plantio[]> {
         return this.http.get<Plantio[]>(this.API_URL);
