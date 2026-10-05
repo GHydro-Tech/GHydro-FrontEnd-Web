@@ -1,1 +1,76 @@
-<p>proprietario works!</p>
+<p-toast position="top-right"></p-toast>
+
+<div class="surface-card p-4 shadow-2 border-round">
+  <div class="flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0 text-900 font-medium text-2xl">Gerenciar Produtores</h2>
+    <p-button label="Novo Produtor" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
+  </div>
+
+  <p-table [value]="proprietarios" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
+    <ng-template #header>
+      <tr>
+        <th>ID</th>
+        <th>Nome Completo</th>
+        <th>CPF</th>
+        <th>E-mail</th>
+        <th>Perfil</th>
+        <th class="text-right">Ações</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-prop>
+      <tr>
+        <td>{{ prop.id }}</td>
+        <td>{{ prop.nome }}</td>
+        <td>{{ prop.cpf }}</td>
+        <td>{{ prop.email }}</td>
+        <td>
+          <span class="px-2 py-1 border-round text-sm font-medium bg-green-100 text-green-700">
+            PRODUTOR
+          </span>
+        </td>
+        <td class="text-right">
+          <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarProprietario(prop)"></p-button>
+          <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(prop.id)"></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr><td colspan="6" class="text-center p-4">Nenhum proprietário encontrado.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Modal de Cadastro/Edição de Proprietários -->
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Proprietário' : 'Novo Produtor'" [modal]="true">
+  <form [formGroup]="proprietarioForm" class="flex flex-column gap-3 mt-3">
+
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">Nome Completo *</label>
+      <input pInputText formControlName="nome" placeholder="Digite o nome do produtor" class="w-full" />
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">CPF *</label>
+      <input pInputText formControlName="cpf" placeholder="000.000.000-00" class="w-full" />
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">E-mail *</label>
+      <input pInputText formControlName="email" placeholder="produtor@ghydro.com" class="w-full" />
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">
+        Senha {{ isEdicao ? '(Deixe em branco para manter)' : '*' }}
+      </label>
+      <p-password formControlName="senha" [feedback]="false" [toggleMask]="true" styleClass="w-full" [inputStyle]="{ width: '100%' }"></p-password>
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+      <p-button label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="exibirDialog = false"></p-button>
+      <p-button label="Salvar" icon="pi pi-check" [disabled]="proprietarioForm.invalid" (onClick)="salvar()"></p-button>
+    </div>
+  </form>
+</p-dialog>

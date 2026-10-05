@@ -6,7 +6,7 @@ import { SensoresComponent } from './pages/sensores/sensores.component';
 import { PropriedadesComponent } from './pages/propriedades/propriedades.component';
 import { PropriedadeDetalhesComponent } from './pages/propriedades/propriedade-detalhes/propriedade-detalhes.component';
 import { ProprietariosComponent } from './pages/proprietarios/proprietarios.component';
-import { UsuarioComponent } from './pages/usuario/usuario.component';
+import { FuncionarioComponent } from './pages/funcionarios/funcionario.component';
 import { TipoSoloComponent } from './pages/tipo-solo/tipo-solo.component';
 
 export const routes: Routes = [
@@ -18,7 +18,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'sensores', component: SensoresComponent },
-      {path: 'usuario', component: UsuarioComponent},
+      {path: 'funcionarios', component: FuncionarioComponent},
       {path: 'tipo-solo', component: TipoSoloComponent},
       {path: 'proprietarios', component: ProprietariosComponent},
       { path: 'propriedades', component: PropriedadesComponent },
