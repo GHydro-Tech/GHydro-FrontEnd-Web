@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Usuario } from '../models/usuario.model';
+import { Usuario, UsuarioAtualizarSenhaDTO } from '../models/usuario.model';
 
 @Injectable({
     providedIn: 'root'
@@ -19,12 +19,8 @@ export class UsuarioService {
         return this.http.get<Usuario>(`${this.API_URL}/${id}`);
     }
 
-    salvar(usuario: Usuario): Observable<Usuario> {
-        return this.http.post<Usuario>(this.API_URL, usuario);
-    }
-
-    atualizar(id: number, usuario: Partial<Usuario>): Observable<Usuario> {
-        return this.http.put<Usuario>(`${this.API_URL}/${id}`, usuario);
+    atualizarSenha(id: number, dto: UsuarioAtualizarSenhaDTO): Observable<Usuario> {
+        return this.http.put<Usuario>(`${this.API_URL}/${id}/senha`, dto);
     }
 
     deletar(id: number): Observable<void> {
