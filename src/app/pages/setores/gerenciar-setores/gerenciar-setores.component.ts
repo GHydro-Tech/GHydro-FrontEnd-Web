@@ -42,6 +42,7 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
   setores: any[] = [];
   culturasDisponiveis: any[] = [];
   solosDisponiveis: any[] = [];
+  modoEdicao: boolean = false;
 
 
   constructor(
@@ -68,9 +69,10 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
     }
 
   abrirModalNovoSetor() {
-    this.novoSetor = {};
-    this.mostrarModalSetor = true;
-  }
+      this.modoEdicao = false;
+      this.novoSetor = { nome: '', poligono: '', tipoSolo: null, cultura: null, dataPlantio: null, dataColheita: null };
+      this.mostrarModalSetor = true;
+    }
 
   carregarCulturas() {
       this.culturaService.listarTodos().subscribe({
@@ -129,49 +131,109 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
       }
 
   salvarSetor() {
-      // 1. Monta o objeto do Setor
+      // 1. Monta o objeto do Setor com validação de segurança (usando o '?.' ou if ternário)
       const payloadSetor = {
+        id: this.novoSetor.id,
         nome: this.novoSetor.nome,
         propriedade: { id: this.propriedadeId },
-        tipoSolo: { id: this.novoSetor.tipoSolo.id },
-        poligonoGeografico: this.novoSetor.poligono
+        // Só manda o tipoSolo se o utilizador tiver selecionado algum
+        tipoSolo: this.novoSetor.tipoSolo ? { id: this.novoSetor.tipoSolo.id } : null,
+        poligonoGeografico: this.novoSetor.poligono || this.novoSetor.poligonoGeografico
       };
 
       // 2. Salva o Setor
       this.setorService.salvar(payloadSetor).subscribe({
         next: (setorSalvo: any) => {
 
-          // Formata a data (de Objeto JavaScript para 'YYYY-MM-DD')
-          const dataFormatada = this.novoSetor.dataPlantio.toISOString().split('T')[0];
+          // --- MODO EDIÇÃO ---
+          if (this.modoEdicao) {
+            this.mostrarModalSetor = false; // FECHA O MODAL AQUI
+            this.carregarSetores();         // ATUALIZA OS CARDS AQUI
+            alert('Setor atualizado com sucesso!');
+            return;
+          }
 
-          // Monta o objeto do Plantio
-          // (Coloquei "as any" para evitar conflito com a tipagem estrita do seu Model por enquanto)
-          const payloadPlantio: any = {
-            cultura: { id: this.novoSetor.cultura.id },
-            setor: { id: setorSalvo.id },
-            dataPlantio: dataFormatada,
-            statusPlantio: 'EM_ANDAMENTO'
-          };
+          // --- MODO CRIAÇÃO (Novo Setor) ---
+          // Verifica se o usuário preencheu uma cultura. Se sim, cria o plantio.
+          if (this.novoSetor.cultura && this.novoSetor.cultura.id) {
 
-          // 3. Salva o Plantio usando o seu PlantioService
-          this.plantioService.salvar(payloadPlantio).subscribe({
-            next: () => {
-              alert('Setor e Cultura registados com sucesso!');
-              this.mostrarModalSetor = false;
-              this.carregarSetores();
-            },
-            error: (errPlantio: any) => {
-              console.error('Erro ao salvar plantio', errPlantio);
-              alert('Setor criado, mas ocorreu um erro ao registar a cultura inicial.');
-            }
-          });
+            const dataPlantioFormatada = this.novoSetor.dataPlantio
+              ? this.novoSetor.dataPlantio.toISOString().split('T')[0]
+              : null;
+
+            const dataColheitaFormatada = this.novoSetor.dataColheita
+              ? this.novoSetor.dataColheita.toISOString().split('T')[0]
+              : null;
+
+            const payloadPlantio: any = {
+              cultura: { id: this.novoSetor.cultura.id },
+              setor: { id: setorSalvo.id },
+              dataPlantio: dataPlantioFormatada,
+              dataColheitaEstimada: dataColheitaFormatada,
+              statusPlantio: 'EM_ANDAMENTO'
+            };
+
+            // 3. Salva o Plantio vinculado ao Setor
+            this.plantioService.salvar(payloadPlantio).subscribe({
+              next: () => {
+                this.mostrarModalSetor = false; // FECHA O MODAL AQUI
+                this.carregarSetores();         // ATUALIZA OS CARDS AQUI
+                alert('Setor e Cultura registados com sucesso!');
+              },
+              error: (errPlantio: any) => {
+                console.error('Erro ao salvar plantio', errPlantio);
+                alert('Setor criado, mas ocorreu um erro ao registar a cultura.');
+
+                // Mesmo dando erro na cultura, o setor foi criado. Fecha o modal!
+                this.mostrarModalSetor = false;
+                this.carregarSetores();
+              }
+            });
+
+          } else {
+            // Cenário onde o utilizador criou o Setor, mas deixou a Cultura em branco (Setor em Pousio/Descanso)
+            this.mostrarModalSetor = false; // FECHA O MODAL AQUI
+            this.carregarSetores();         // ATUALIZA OS CARDS AQUI
+            alert('Setor criado com sucesso (Área em descanso)!');
+          }
 
         },
         error: (errSetor: any) => {
           console.error('Erro ao salvar setor', errSetor);
-          alert('Erro ao criar o Setor. Verifique o console.');
+          alert('Erro ao salvar o Setor. Verifique o console.');
         }
       });
+    }
+
+  abrirModalEdicaoSetor(setor: any) {
+      this.modoEdicao = true;
+      this.novoSetor = {
+        id: setor.id, // O ID é a chave para o Java saber que é um UPDATE (PUT)
+        nome: setor.nome,
+        poligono: setor.poligonoGeografico,
+        tipoSolo: this.solosDisponiveis.find(s => s.id === setor.tipoSolo?.id)
+      };
+      this.mostrarModalSetor = true;
+    }
+
+  excluirSetor(setor: any) {
+      // 1. Pede confirmação na tela
+      const confirmacao = confirm(`Tem certeza que deseja excluir o setor "${setor.nome}"?`);
+
+      // 2. Se o usuário clicar em "OK", dispara a exclusão
+      if (confirmacao) {
+        this.setorService.deletar(setor.id).subscribe({
+          next: () => {
+            alert('Setor excluído com sucesso!');
+            this.carregarSetores(); // Atualiza a tela automaticamente removendo o card
+          },
+          error: (err: any) => {
+            console.error('Erro ao excluir setor:', err);
+            // Aviso amigável caso o banco bloqueie a exclusão por ter plantios/sensores vinculados
+            alert('Não foi possível excluir o setor. Verifique se existem plantios ou sensores vinculados a ele.');
+          }
+        });
+      }
     }
 
   acessarDetalhesSetor(setor: any) {

@@ -15,6 +15,12 @@ export class SetorService {
     return this.http.get<Setor[]>(this.API_URL);
   }
 
+  listarPorPropriedade(propriedadeId: number): Observable<Setor[]> {
+    return this.http.get<Setor[]>(
+      `${this.API_URL}/propriedade/${propriedadeId}`
+    );
+  }
+
   buscarPorId(id: number): Observable<Setor>{
     return this.http.get<Setor>(`${this.API_URL}/${id}`);
   }

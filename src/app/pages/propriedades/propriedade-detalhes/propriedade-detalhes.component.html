@@ -5,7 +5,6 @@
     <div>
       <div class="font-medium text-3xl text-900 flex align-items-center gap-3">
         🌾 {{ propriedade?.nome || 'Carregando Fazenda...' }}
-        <!-- Botão de Edição Rápida da Propriedade -->
         <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" size="small" (onClick)="abrirModalPropriedade()"></p-button>
       </div>
       <div class="flex align-items-center text-700 flex-wrap mt-2">
@@ -24,7 +23,7 @@
     </div>
   </div>
 
-  <!-- Navegação por Abas (PrimeNG v18+) -->
+  <!-- Navegação por Abas -->
   <p-tabs value="0">
     <p-tablist>
       <p-tab value="0">
@@ -33,13 +32,16 @@
       <p-tab value="1">
         <i class="pi pi-map mr-2"></i> Setores de Irrigação
       </p-tab>
+      <p-tab value="2">
+        <span style="font-size: 13px; margin-right: 6px;">🌱</span>
+        Safras
+      </p-tab>
     </p-tablist>
 
     <p-tabpanels>
-      <!-- ABA 1: VISÃO GERAL -->
+      <!-- ABA 0: VISÃO GERAL -->
       <p-tabpanel value="0">
         <div class="grid mt-2">
-
           <!-- Card de Custos -->
           <div class="col-12 md:col-6">
             <p-card>
@@ -140,21 +142,28 @@
               </ng-template>
             </p-card>
           </div>
-
         </div>
       </p-tabpanel>
 
-      <!-- ABA 2: SETORES -->
+      <!-- ABA 1: SETORES -->
       <p-tabpanel value="1">
         <div class="mt-3">
-          <app-gerenciar-setores [propriedadeId]="propriedade?.id"></app-gerenciar-setores>
+          <app-gerenciar-setores [propriedadeId]="propriedadeId"></app-gerenciar-setores>
+        </div>
+      </p-tabpanel>
+
+      <!-- ABA 2: HISTÓRICO DE PLANTIOS -->
+      <p-tabpanel value="2">
+        <div class="mt-3">
+          <app-gerenciar-plantios [propriedadeId]="propriedadeId"></app-gerenciar-plantios>
         </div>
       </p-tabpanel>
     </p-tabpanels>
   </p-tabs>
 
   <!-- MODAL DE EDIÇÃO DA PROPRIEDADE -->
-  <p-dialog header="Editar Propriedade" [(visible)]="mostrarModalPropriedade" [modal]="true" [style]="{ width: '400px' }">
+  @if (mostrarModalPropriedade) {
+  <p-dialog header="Editar Propriedade" [visible]="true" (onHide)="mostrarModalPropriedade = false" [modal]="true" [style]="{ width: '400px' }">
     <div class="flex flex-column gap-3 mt-3">
       <div class="flex flex-column gap-2">
         <label class="font-medium text-700">Nome da Propriedade</label>
@@ -166,17 +175,7 @@
       </div>
       <div class="flex flex-column gap-2">
         <label class="font-medium text-700">Proprietário</label>
-
-        <!-- Componente oficial do PrimeNG 18 -->
-        <p-select
-          [options]="proprietarios"
-          [(ngModel)]="propriedadeEdit.proprietario"
-          optionLabel="nome"
-          placeholder="Selecione o proprietário"
-          appendTo="body"
-          styleClass="w-full">
-        </p-select>
-
+        <p-select [options]="proprietarios" [(ngModel)]="propriedadeEdit.proprietario" optionLabel="nome" placeholder="Selecione o proprietário" appendTo="body" styleClass="w-full"></p-select>
       </div>
     </div>
     <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
@@ -184,9 +183,11 @@
       <p-button label="Salvar" icon="pi pi-check" (onClick)="salvarPropriedade()"></p-button>
     </div>
   </p-dialog>
+  }
 
   <!-- MODAL DE EDIÇÃO DE CUSTOS -->
-  <p-dialog header="Editar Custos Operacionais" [(visible)]="mostrarModalCustos" [modal]="true" [style]="{ width: '400px' }">
+  @if (mostrarModalCustos) {
+  <p-dialog header="Editar Custos Operacionais" [visible]="true" (onHide)="mostrarModalCustos = false" [modal]="true" [style]="{ width: '400px' }">
     <div class="flex flex-column gap-3 mt-3">
       <div class="flex flex-column gap-2">
         <label class="font-medium text-700">Custo Energia (R$ / kWh)</label>
@@ -202,9 +203,11 @@
       <p-button label="Salvar" icon="pi pi-check" (onClick)="salvarCustos()"></p-button>
     </div>
   </p-dialog>
+  }
 
   <!-- MODAL DE EDIÇÃO DE ESTAÇÃO -->
-  <p-dialog header="Editar Coordenadas da Estação" [(visible)]="mostrarModalEstacao" [modal]="true" [style]="{ width: '400px' }">
+  @if (mostrarModalEstacao) {
+  <p-dialog header="Editar Coordenadas da Estação" [visible]="true" (onHide)="mostrarModalEstacao = false" [modal]="true" [style]="{ width: '400px' }">
     <div class="flex flex-column gap-3 mt-3">
       <div class="flex flex-column gap-2">
         <label class="font-medium text-700">Latitude</label>
@@ -220,5 +223,6 @@
       <p-button label="Salvar" icon="pi pi-check" (onClick)="salvarEstacao()"></p-button>
     </div>
   </p-dialog>
+  }
 
 </div>
