@@ -1,0 +1,433 @@
+
+<div class="p-3">
+
+  <!-- CABEÇALHO -->
+  <div class="flex justify-content-between align-items-center mb-4 border-bottom-1 surface-border pb-3">
+    <div>
+      <h2 class="m-0 text-900">
+        <i class="pi pi-seedling text-green-500 mr-2"></i>
+        Gestão de Safras e Plantios
+      </h2>
+      <span class="text-600 block mt-1">
+        Acompanhe a rotação de culturas e o histórico produtivo em cada setor.
+      </span>
+    </div>
+  </div>
+
+  <!-- CARREGAMENTO -->
+  @if (carregando) {
+  <div class="text-center p-5">
+    <i class="pi pi-spin pi-spinner text-4xl text-primary mb-3"></i>
+    <p>Sincronizando dados com o banco...</p>
+  </div>
+  } @else {
+
+  <div class="flex flex-column gap-4">
+
+    @for (setor of setoresProntos; track setor.id) {
+
+    <p-card styleClass="border-1 surface-border">
+
+      <!-- CABEÇALHO DO SETOR -->
+      <div class="flex align-items-center justify-content-between w-full border-bottom-1 surface-border pb-3 mb-4">
+
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-map-marker text-primary text-xl"></i>
+          <span class="font-bold text-xl text-800">
+                {{ setor.nome }}
+              </span>
+        </div>
+
+        @if (setor.plantioAtivo) {
+        <p-tag
+          severity="success"
+          value="Safra Ativa">
+        </p-tag>
+        } @else {
+        <p-tag
+          severity="secondary"
+          value="Em Descanso">
+        </p-tag>
+        }
+
+      </div>
+
+      <!-- SAFRA ATUAL -->
+      <div class="flex flex-column gap-4">
+
+        <div>
+          <h4 class="mt-0 mb-3 text-700 uppercase text-sm border-bottom-1 surface-border pb-2">
+            Safra Atual
+          </h4>
+
+          @if (setor.plantioAtivo) {
+
+          <div class="p-4 surface-50 border-round-xl border-1 surface-border flex flex-column md:flex-row justify-content-between align-items-center gap-4">
+
+            <div class="flex flex-wrap gap-5 w-full">
+
+              <!-- CULTURA -->
+              <div class="flex flex-column gap-1">
+                      <span class="text-xs font-semibold text-500 uppercase">
+                        Cultura
+                      </span>
+                <span class="font-bold text-xl text-900">
+                        {{ setor.plantioAtivo.cultura?.nomePopular || 'N/A' }}
+                      </span>
+              </div>
+
+              <!-- DATA PLANTIO -->
+              <div class="flex flex-column gap-1">
+                      <span class="text-xs font-semibold text-500 uppercase">
+                        Plantio
+                      </span>
+                <span class="font-medium text-800">
+                        <i class="pi pi-calendar mr-1"></i>
+                        {{ setor.plantioAtivo.dataPlantio | date:'dd/MM/yyyy' }}
+                      </span>
+              </div>
+
+              <!-- PREVISÃO -->
+              <div class="flex flex-column gap-1">
+                      <span class="text-xs font-semibold text-500 uppercase">
+                        Previsão
+                      </span>
+                <span class="font-medium text-800">
+                        <i class="pi pi-calendar-plus mr-1"></i>
+                        {{ setor.plantioAtivo.dataColheitaEstimada | date:'dd/MM/yyyy' }}
+                      </span>
+              </div>
+
+            </div>
+
+            <!-- REGISTRAR COLHEITA -->
+            <div class="flex-shrink-0">
+              <p-button
+                label="Registrar Colheita"
+                icon="pi pi-check-circle"
+                severity="success"
+                (onClick)="abrirColheita(setor.plantioAtivo, setor.id)">
+              </p-button>
+            </div>
+
+          </div>
+
+          } @else {
+
+          <!-- SETOR EM DESCANSO -->
+          <div class="text-center p-5 surface-100 border-round-xl border-1 surface-border border-dashed">
+
+            <i class="pi pi-compass text-4xl text-400 mb-3"></i>
+
+            <p class="text-600 m-0 mb-3 font-medium">
+              O solo deste setor está em descanso.
+            </p>
+
+            <p-button
+              label="Iniciar Novo Plantio"
+              icon="pi pi-plus"
+              (onClick)="abrirNovoPlantio(setor)">
+            </p-button>
+
+          </div>
+
+          }
+
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="text-right mt-2">
+          <p-button
+            label="Ver Histórico Produtivo"
+            icon="pi pi-history"
+            [text]="true"
+            severity="secondary"
+            (onClick)="abrirHistorico(setor)">
+          </p-button>
+        </div>
+
+      </div>
+
+    </p-card>
+
+    } @empty {
+    <div class="text-center p-5">
+      Nenhum setor cadastrado nesta propriedade.
+    </div>
+    }
+
+  </div>
+  }
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL HISTÓRICO -->
+<!-- ====================================== -->
+
+<p-dialog
+  [(visible)]="modalHistoricoAberto"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '950px', maxWidth: '95vw' }"
+  appendTo="body">
+
+  @if (setorHistoricoSelecionado) {
+
+  <div class="p-3">
+
+    <div class="mb-4">
+      <h3 class="m-0">
+        {{ setorHistoricoSelecionado.nome }}
+      </h3>
+
+      <span class="text-600 text-sm">
+          Total de plantios:
+          {{ setorHistoricoSelecionado.historico.length }}
+        </span>
+    </div>
+
+    <p-table
+      [value]="setorHistoricoSelecionado.historico"
+      [paginator]="true"
+      [rows]="linhasPorPagina"
+      [first]="primeiroRegistro"
+      [rowsPerPageOptions]="[5, 10]"
+      (onPage)="alterarPagina($event)"
+      [totalRecords]="setorHistoricoSelecionado.historico.length"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} a {last} de {totalRecords} plantios"
+      [stripedRows]="true"
+      [showGridlines]="true"
+      [scrollable]="true"
+      [tableStyle]="{ 'min-width': '750px' }"
+      size="small">
+
+      <!-- CABEÇALHO -->
+      <ng-template #header>
+        <tr>
+          <th>Cultura</th>
+          <th>Data do Plantio</th>
+          <th>Colheita Estimada</th>
+          <th>Colheita Real</th>
+          <th>Status</th>
+        </tr>
+      </ng-template>
+
+      <!-- LINHAS -->
+      <ng-template #body let-plantio>
+        <tr>
+
+          <td>
+            <strong>
+              {{ plantio.cultura?.nomePopular || 'Não informada' }}
+            </strong>
+          </td>
+
+          <td>
+            {{ plantio.dataPlantio | date:'dd/MM/yyyy' }}
+          </td>
+
+          <td>
+            @if (plantio.dataColheitaEstimada) {
+            {{ plantio.dataColheitaEstimada | date:'dd/MM/yyyy' }}
+            } @else {
+            <span class="text-500">—</span>
+            }
+          </td>
+
+          <td>
+            @if (plantio.dataColheitaReal) {
+            <span class="text-green-600 font-semibold">
+                  <i class="pi pi-check-circle mr-1"></i>
+                  {{ plantio.dataColheitaReal | date:'dd/MM/yyyy' }}
+                </span>
+            } @else {
+            <span class="text-500">—</span>
+            }
+          </td>
+
+          <td>
+            @if (plantio.statusPlantio === 'EM_ANDAMENTO') {
+            <p-tag
+              value="Em andamento"
+              severity="info">
+            </p-tag>
+            } @else if (plantio.statusPlantio === 'CONCLUIDO') {
+            <p-tag
+              value="Concluído"
+              severity="success">
+            </p-tag>
+            } @else if (plantio.statusPlantio === 'PLANEJADO') {
+            <p-tag
+              value="Planejado"
+              severity="warn">
+            </p-tag>
+            } @else {
+            <p-tag
+              [value]="plantio.statusPlantio || 'Desconhecido'"
+              severity="secondary">
+            </p-tag>
+            }
+          </td>
+
+        </tr>
+      </ng-template>
+
+      <!-- TABELA VAZIA -->
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="text-center p-5">
+            Nenhum plantio encontrado neste setor.
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
+  </div>
+
+  }
+
+</p-dialog>
+
+
+<!-- ====================================== -->
+<!-- MODAL NOVO PLANTIO -->
+<!-- ====================================== -->
+
+<p-dialog
+  header="Iniciar Novo Plantio"
+  [(visible)]="modalNovoPlantioAberto"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', maxWidth: '95vw' }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-4 mt-3">
+
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold text-800">
+        Cultura a ser plantada
+      </label>
+
+      <p-select
+        [options]="culturasDisponiveis"
+        [(ngModel)]="formNovoPlantio.cultura"
+        optionLabel="nomePopular"
+        placeholder="Selecione a cultura"
+        appendTo="body"
+        styleClass="w-full">
+      </p-select>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold text-800">
+        Data do Plantio
+      </label>
+
+      <p-datepicker
+        [(ngModel)]="formNovoPlantio.dataPlantio"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+        styleClass="w-full">
+      </p-datepicker>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold text-800">
+        Data Estimada de Colheita
+      </label>
+
+      <p-datepicker
+        [(ngModel)]="formNovoPlantio.dataColheitaEstimada"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+        styleClass="w-full">
+      </p-datepicker>
+    </div>
+
+  </div>
+
+  <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+
+    <p-button
+      label="Cancelar"
+      icon="pi pi-times"
+      [text]="true"
+      severity="secondary"
+      [disabled]="salvandoPlantio"
+      (onClick)="modalNovoPlantioAberto = false">
+    </p-button>
+
+    <p-button
+      label="Iniciar Safra"
+      icon="pi pi-check"
+      [loading]="salvandoPlantio"
+      [disabled]="salvandoPlantio"
+      (onClick)="confirmarNovoPlantio()">
+    </p-button>
+
+  </div>
+
+</p-dialog>
+
+
+<!-- ====================================== -->
+<!-- MODAL REGISTRAR COLHEITA -->
+<!-- ====================================== -->
+
+<p-dialog
+  header="Registrar Colheita"
+  [(visible)]="modalColheitaAberta"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '400px', maxWidth: '95vw' }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-3 mt-3">
+
+    <div class="flex flex-column gap-2">
+
+      <label class="font-semibold text-800">
+        Data exata da colheita
+      </label>
+
+      <p-datepicker
+        [(ngModel)]="formColheita.dataReal"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+        styleClass="w-full">
+      </p-datepicker>
+
+    </div>
+
+  </div>
+
+  <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+
+    <p-button
+      label="Cancelar"
+      icon="pi pi-times"
+      [text]="true"
+      severity="secondary"
+      [disabled]="salvandoColheita"
+      (onClick)="modalColheitaAberta = false">
+    </p-button>
+
+    <p-button
+      label="Confirmar Colheita"
+      icon="pi pi-check"
+      severity="success"
+      [loading]="salvandoColheita"
+      [disabled]="salvandoColheita"
+      (onClick)="confirmarColheita()">
+    </p-button>
+
+  </div>
+
+</p-dialog>

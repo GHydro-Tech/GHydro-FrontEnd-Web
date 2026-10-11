@@ -23,6 +23,9 @@ import { PropriedadeService } from '../../../service/propriedade.service';
 import { ConfiguracaoCustoService } from '../../../service/configuracao-custo.service';
 import { EstacaoMeteorologicaService } from '../../../service/estacao-meteorologica.service';
 import { ProprietarioService } from '../../../service/proprietario.service';
+import { GerenciarPlantiosComponent } from '../../plantios/gerenciar-plantios/gerenciar-plantios.component';
+
+
 
 
 @Component({
@@ -40,7 +43,9 @@ import { ProprietarioService } from '../../../service/proprietario.service';
     DialogModule,
     InputNumberModule,
     InputTextModule,
-    SelectModule
+    SelectModule,
+    GerenciarPlantiosComponent
+
   ],
   templateUrl: './propriedade-detalhes.component.html',
   styleUrl: './propriedade-detalhes.component.css'

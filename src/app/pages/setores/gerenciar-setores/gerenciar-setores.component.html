@@ -4,19 +4,28 @@
   <p-button label="Novo Setor" icon="pi pi-plus" (onClick)="abrirModalNovoSetor()"></p-button>
 </div>
 
-<!-- Grid de Cards dos Setores (Agora lendo do banco de dados) -->
+<!-- Grid de Cards dos Setores -->
 <div class="grid">
   <div class="col-12 md:col-6 lg:col-4" *ngFor="let setor of setores">
     <p-card [style]="{ 'margin-bottom': '1rem', 'border-top': '4px solid #22C55E' }">
 
-      <div class="flex flex-column gap-1 mb-3">
-        <div class="text-xl font-bold flex align-items-center gap-2">
-          <i class="pi pi-map-marker text-green-500"></i>
-          {{ setor.nome }}
+      <!-- NOVO CABEÇALHO DO CARD (Nome + Botões + Cultura) -->
+      <div class="flex flex-column mb-3">
+        <div class="flex justify-content-between align-items-start">
+
+          <!-- Ícone e Nome na esquerda -->
+          <div class="text-xl font-bold flex align-items-center gap-2">
+            <i class="pi pi-map-marker text-green-500"></i>
+            {{ setor.nome }}
+          </div>
+
+          <!-- Botões de Ação na direita -->
+          <div class="flex gap-1">
+            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar" (onClick)="abrirModalEdicaoSetor(setor)"></p-button>
+            <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Excluir" (onClick)="excluirSetor(setor)"></p-button>
+          </div>
         </div>
-        <div class="text-color-secondary">
-          Cultura: <strong class="text-color">{{ setor.culturaAtual }}</strong>
-        </div>
+
       </div>
 
       <div class="flex flex-column gap-2">
@@ -44,33 +53,41 @@
   </div>
 </div>
 
-<!-- Modal de Novo Setor -->
-<p-dialog header="Cadastrar Novo Setor" [(visible)]="mostrarModalSetor" [modal]="true" [style]="{ width: '450px' }" [draggable]="false" [resizable]="false">
+<!-- Modal de Novo/Editar Setor -->
+<!-- O título agora muda automaticamente baseado na variável modoEdicao -->
+<p-dialog [header]="modoEdicao ? 'Editar Setor' : 'Cadastrar Novo Setor'" [(visible)]="mostrarModalSetor" [modal]="true" [style]="{ width: '450px' }" [draggable]="false" [resizable]="false">
   <div class="flex flex-column gap-3 mt-3">
 
+    <!-- Campos de Edição Física (Sempre visíveis) -->
     <div class="flex flex-column gap-2">
-      <label for="nomeSetor" class="font-bold">Nome do Setor</label>
+      <label for="nomeSetor" class="font-bold">Nome do Setor*</label>
       <input pInputText id="nomeSetor" [(ngModel)]="novoSetor.nome" placeholder="Ex: Setor Leste" />
     </div>
 
     <div class="flex flex-column gap-2">
-      <label for="poligono" class="font-bold">Coordenadas (Lat, Long)</label>
+      <label for="poligono" class="font-bold">Coordenadas (Lat, Long)*</label>
       <input pInputText id="poligono" [(ngModel)]="novoSetor.poligono" placeholder="Ex: -16.6868, -49.2647" />
     </div>
 
     <div class="flex flex-column gap-2">
-      <label class="font-bold">Tipo de Solo</label>
+      <label class="font-bold">Tipo de Solo*</label>
       <p-select [options]="solosDisponiveis" [(ngModel)]="novoSetor.tipoSolo" optionLabel="descricao" placeholder="Selecione o solo" [style]="{'width':'100%'}"></p-select>
     </div>
 
-    <div class="flex flex-column gap-2">
+    <!-- Campos de Plantio (Ocultos no Modo de Edição) -->
+    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
       <label class="font-bold">Cultura Inicial</label>
       <p-select [options]="culturasDisponiveis" [(ngModel)]="novoSetor.cultura" optionLabel="nomePopular" placeholder="Selecione a cultura" [style]="{'width':'100%'}"></p-select>
     </div>
 
-    <div class="flex flex-column gap-2">
+    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
       <label class="font-bold">Data do Plantio</label>
       <p-datepicker [(ngModel)]="novoSetor.dataPlantio" dateFormat="dd/mm/yy" [style]="{'width':'100%'}" appendTo="body"></p-datepicker>
+    </div>
+
+    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
+      <label class="font-bold">Data Prevista para Colheita</label>
+      <p-datepicker [(ngModel)]="novoSetor.dataColheita" dateFormat="dd/mm/yy" [style]="{'width':'100%'}" appendTo="body"></p-datepicker>
     </div>
   </div>
 
