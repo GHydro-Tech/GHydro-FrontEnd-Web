@@ -1,0 +1,119 @@
+
+/* ========================================
+   LAYOUT PRINCIPAL
+======================================== */
+
+.gerenciar-sensores {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ========================================
+   CARDS DOS INDICADORES
+======================================== */
+
+:host ::ng-deep .indicador-card {
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+:host ::ng-deep .indicador-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+
+:host ::ng-deep .p-card {
+  border-radius: 12px;
+}
+
+/* ========================================
+   TABELA DE SENSORES
+======================================== */
+
+:host ::ng-deep .p-datatable-thead > tr > th {
+  font-weight: 600;
+  padding: 1rem;
+}
+
+:host ::ng-deep .p-datatable-tbody > tr > td {
+  padding: 0.9rem 1rem;
+}
+
+:host ::ng-deep .p-datatable-tbody > tr:hover {
+  background: var(--surface-hover);
+}
+
+/* ========================================
+   MENU DE AÇÕES
+======================================== */
+
+/*
+  O popover é anexado ao body pelo PrimeNG.
+  Assim, não fica preso ao overflow da tabela.
+*/
+
+.menu-opcoes {
+  min-width: 195px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 11px 12px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--text-color);
+
+  font-size: 14px;
+  font-family: inherit;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.menu-item:hover {
+  background: var(--surface-hover);
+}
+
+.menu-item i {
+  width: 18px;
+  font-size: 15px;
+}
+
+.menu-divisor {
+  height: 1px;
+  margin: 5px 0;
+  background: var(--surface-border);
+}
+
+.menu-item-excluir {
+  color: #ef4444;
+}
+
+.menu-item-excluir:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 768px) {
+  .gerenciar-sensores {
+    padding: 0.75rem;
+  }
+
+  .menu-opcoes {
+    min-width: 180px;
+  }
+}

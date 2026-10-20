@@ -1,191 +1,528 @@
+
 <div class="surface-card p-4 shadow-2 border-round">
 
-  <!-- Cabeçalho -->
+  <!-- CABEÇALHO -->
   <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-4">
+
     <div class="mb-3 md:mb-0">
-      <h2 class="m-0 text-900 font-semibold text-2xl">Gerenciar Propriedades</h2>
-      <span class="text-600">Visualize e gerencie as propriedades rurais cadastradas.</span>
+      <h2 class="m-0 text-900 font-semibold text-2xl">
+        Gerenciar Propriedades
+      </h2>
+
+      <span class="text-600">
+        Visualize e gerencie as propriedades rurais cadastradas.
+      </span>
     </div>
-    <p-button label="Nova Propriedade" icon="pi pi-plus" (click)="abrirModalNovaPropriedade()"></p-button>
+
+    <p-button
+      label="Nova Propriedade"
+      icon="pi pi-plus"
+      (onClick)="abrirModalNovaPropriedade()">
+    </p-button>
+
   </div>
 
-  <!-- Container principal dos estados da tela -->
+  <!-- ABAS ATIVAS / DESATIVADAS -->
+  <div class="flex flex-wrap gap-2 mb-4 pb-3 border-bottom-1 surface-border">
+
+    <p-button
+      label="Propriedades Ativas"
+      icon="pi pi-check-circle"
+      [outlined]="abaSelecionada !== 'ativas'"
+      (onClick)="selecionarAba('ativas')">
+    </p-button>
+
+    <p-button
+      label="Desativadas"
+      icon="pi pi-ban"
+      severity="secondary"
+      [outlined]="abaSelecionada !== 'desativadas'"
+      (onClick)="selecionarAba('desativadas')">
+    </p-button>
+
+  </div>
+
+  <!-- LISTAGEM -->
   <div class="grid">
 
-    <!-- ESTADO 1: Carregando -->
-    @if (carregando) {
+    @if (carregando && abaSelecionada === 'ativas') {
+
     <div class="col-12">
-      <div class="text-center p-5 text-600 border-round surface-100 border-1 surface-border flex flex-column align-items-center justify-content-center gap-3">
+      <div class="text-center p-5 surface-100 border-round">
         <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
-        <span class="text-xl">Carregando propriedades...</span>
+        <p>Carregando propriedades...</p>
       </div>
     </div>
 
-    <!-- ESTADO 2: Com dados (Mostra as Fazendas) -->
-    } @else if (propriedades.length > 0) {
+    } @else {
+
+    <!-- PROPRIEDADES ATIVAS -->
+    @if (abaSelecionada === 'ativas') {
+
+    @if (propriedades.length === 0) {
+
+    <div class="col-12">
+      <div class="text-center p-4 text-600 surface-100 border-round">
+        Nenhuma propriedade ativa encontrada.
+      </div>
+    </div>
+
+    } @else {
 
     @for (prop of propriedades; track prop.id) {
+
     <div class="col-12 md:col-6 xl:col-4 p-2">
-      <p-card styleClass="h-full shadow-1 hover:shadow-3 transition-all transition-duration-200 cursor-pointer" (click)="abrirDetalhes(prop.id)">
 
-        <!-- CONTEÚDO DO CARTÃO -->
-        <div class="flex flex-column mt-2">
+      <p-card styleClass="h-full shadow-1 hover:shadow-3 transition-all transition-duration-200">
 
-          <!-- NOME DA FAZENDA -->
-          <div class="text-2xl font-bold text-900 mb-2">
-            {{ prop.nome || 'Fazenda sem nome' }}
+        <div
+          class="flex flex-column mt-2 cursor-pointer"
+          (click)="abrirDetalhes(prop.id)">
+
+          <div class="flex justify-content-between align-items-center mb-2 gap-2">
+
+            <div class="text-2xl font-bold text-900">
+              {{ prop.nome || 'Fazenda sem nome' }}
+            </div>
+
+            <p-tag
+              value="Ativa"
+              severity="success">
+            </p-tag>
+
           </div>
 
-          <!-- NOME DO PROPRIETÁRIO -->
           <div class="flex align-items-center text-sm text-600">
             <i class="pi pi-user mr-2 text-primary"></i>
-            <span>Proprietário: {{ prop.proprietario?.nome || 'Não atribuído' }}</span>
+
+            <span>
+                      Proprietário:
+                      {{ prop.proprietario?.nome || 'Não atribuído' }}
+                    </span>
           </div>
 
         </div>
 
-        <!-- RODAPÉ DO CARTÃO -->
-        <ng-template pTemplate="footer">
-          <div class="flex justify-content-between align-items-center mt-3 pt-3 border-top-1 surface-border">
-            <span class="text-500 text-sm">Acessar painel <i class="pi pi-arrow-right text-xs ml-1"></i></span>
-            <div class="flex gap-2">
-              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar" (click)="$event.stopPropagation()"></p-button>
-            </div>
-          </div>
-        </ng-template>
+
+        <!-- RODAPÉ DO CARD -->
+        <div class="flex justify-content-between align-items-center mt-4 pt-3 border-top-1 surface-border gap-2">
+
+  <span
+    class="text-500 text-sm cursor-pointer"
+    (click)="abrirDetalhes(prop.id)">
+    Acessar painel
+    <i class="pi pi-arrow-right text-xs ml-1"></i>
+  </span>
+
+          <p-button
+            label="Desativar"
+            icon="pi pi-ban"
+            severity="danger"
+            [outlined]="true"
+            size="small"
+            [disabled]="processandoPropriedadeId === prop.id"
+            (onClick)="desativarPropriedade(prop.id!, prop.nome)">
+          </p-button>
+
+        </div>
+
 
       </p-card>
+
     </div>
+
     }
 
-    <!-- ESTADO 3: Lista vazia -->
-    } @else {
+    }
+
+    }
+
+    <!-- PROPRIEDADES DESATIVADAS -->
+    @if (abaSelecionada === 'desativadas') {
+
+    @if (propriedadesDesativadas.length === 0) {
+
     <div class="col-12">
-      <div class="text-center p-4 text-600 border-round surface-100 border-1 surface-border">
-        Nenhuma propriedade cadastrada ou o backend está desligado.
+      <div class="text-center p-4 text-600 surface-100 border-round">
+        Nenhuma propriedade desativada encontrada.
       </div>
     </div>
+
+    } @else {
+
+    @for (prop of propriedadesDesativadas; track prop.id) {
+
+    <div class="col-12 md:col-6 xl:col-4 p-2">
+
+      <p-card styleClass="h-full shadow-1">
+
+        <div class="flex flex-column mt-2">
+
+          <div class="flex justify-content-between align-items-center mb-2 gap-2">
+
+            <div class="text-2xl font-bold text-900">
+              {{ prop.nome || 'Fazenda sem nome' }}
+            </div>
+
+            <p-tag
+              value="Desativada"
+              severity="danger">
+            </p-tag>
+
+          </div>
+
+          <div class="flex align-items-center text-sm text-600">
+            <i class="pi pi-user mr-2 text-primary"></i>
+
+            <span>
+                      Proprietário:
+                      {{ prop.proprietario?.nome || 'Não atribuído' }}
+                    </span>
+          </div>
+
+        </div>
+
+
+        <!-- RODAPÉ DO CARD DESATIVADO -->
+        <div class="flex justify-content-between align-items-center mt-4 pt-3 border-top-1 surface-border gap-2">
+
+  <span class="text-500 text-sm">
+    <i class="pi pi-lock mr-1"></i>
+    Acesso suspenso
+  </span>
+
+          <p-button
+            label="Reativar"
+            icon="pi pi-refresh"
+            severity="success"
+            size="small"
+            [disabled]="processandoPropriedadeId === prop.id"
+            (onClick)="reativarPropriedade(prop.id!, prop.nome)">
+          </p-button>
+
+        </div>
+
+
+      </p-card>
+
+    </div>
+
     }
 
-    <!-- MODAL WIZARD: CASCATA DE CADASTRO (Agora com 3 passos) -->
-    <p-dialog header="Cadastro de Nova Propriedade" [(visible)]="mostrarModalNovaPropriedade" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+    }
 
-      <!-- CABEÇALHO DO WIZARD (Indicador de Passos) -->
-      <div class="flex justify-content-between align-items-center mb-4 pb-3 border-bottom-1 surface-border text-color-secondary">
-        <span [ngClass]="{'text-primary font-bold': etapaAtual === 1}">1. Fazenda</span>
-        <i class="pi pi-chevron-right text-xs"></i>
+    }
 
-        <span [ngClass]="{'text-primary font-bold': etapaAtual === 2}">2. Custos</span>
-        <i class="pi pi-chevron-right text-xs"></i>
-
-        <span [ngClass]="{'text-primary font-bold': etapaAtual === 3}">3. Clima</span>
-      </div>
-
-      <!-- ETAPA 1: DADOS DA PROPRIEDADE -->
-      @if (etapaAtual === 1) {
-      <div class="flex flex-column gap-3">
-        <p class="m-0 mb-3 text-600">Vamos começar criando a base da sua propriedade agrícola.</p>
-
-        <div class="flex flex-column gap-1">
-          <label for="nome">Nome da Fazenda</label>
-          <input pInputText id="nome" [(ngModel)]="novaPropriedade.nome" placeholder="Ex: Fazenda Boa Vista" />
-        </div>
-
-        <div class="flex flex-column gap-1">
-          <label for="localizacao">Município</label>
-          <input pInputText id="localizacao" [(ngModel)]="novaPropriedade.localizacao" placeholder="Ex: Goiânia - GO" />
-        </div>
-
-        <div class="flex flex-column gap-1">
-          <label for="proprietario">Proprietário (Produtor)</label>
-          <p-select id="proprietario" [options]="opcoesProprietario" [(ngModel)]="novaPropriedade.proprietario_id" optionLabel="nome" optionValue="id" placeholder="Selecione o Produtor" appendTo="body"></p-select>
-        </div>
-      </div>
-      }
-
-      <!-- ETAPA 2: Custos -->
-      @if (etapaAtual === 2) {
-      <div class="flex flex-column gap-4 mt-4">
-        <p class="m-0 text-secondary">Propriedade criada com sucesso! Agora, defina os custos base.</p>
-
-        <div class="flex flex-column gap-2">
-          <label class="font-semibold">Moeda Padrão</label>
-          <p-select [options]="opcoesMoeda" [(ngModel)]="novoCusto.moeda" optionLabel="label" optionValue="value" placeholder="Selecione a Moeda" styleClass="w-full"></p-select>
-        </div>
-
-        <div class="flex flex-column gap-2">
-          <label class="font-semibold">Custo da Energia (por kWh)</label>
-          <input type="number" pInputText [(ngModel)]="novoCusto.energia" placeholder="Ex: 0.85" class="w-full" step="0.01" />
-        </div>
-
-        <div class="flex flex-column gap-2">
-          <label class="font-semibold">Custo da Água (por m³)</label>
-          <input type="number" pInputText [(ngModel)]="novoCusto.agua" placeholder="Ex: 2.50" class="w-full" step="0.01" />
-        </div>
-      </div>
-      }
-
-      <!-- ETAPA 3: Clima / Estação Meteorológica -->
-      @if (etapaAtual === 3) {
-      <div class="flex flex-column gap-4 mt-4">
-        <p class="m-0 text-secondary">Último passo! Configure a fonte de dados climáticos para esta fazenda.</p>
-
-        <!-- Pergunta principal -->
-        <div class="flex align-items-center gap-2 surface-100 p-3 border-round">
-          <p-checkbox [(ngModel)]="possuiEstacaoFisica" [binary]="true" inputId="estacaoFisica"></p-checkbox>
-          <label for="estacaoFisica" class="font-semibold cursor-pointer mb-0">O produtor possui estação meteorológica física (própria)?</label>
-        </div>
-
-        <!-- Aviso dinâmico -->
-        <div class="text-sm">
-          @if (possuiEstacaoFisica) {
-          <span class="text-blue-600"><i class="pi pi-info-circle mr-1"></i> Você está configurando uma estação <b>FÍSICA</b>. Os dados serão lidos diretamente dos sensores locais.</span>
-          } @else {
-          <span class="text-orange-600"><i class="pi pi-cloud mr-1"></i> Você está configurando uma estação <b>VIRTUAL</b>. O GHydro usará a API gratuita Open-Meteo automaticamente com base nas coordenadas.</span>
-          }
-        </div>
-
-        <div class="flex gap-3">
-          <div class="flex flex-column gap-2 flex-1">
-            <label class="font-semibold">Latitude</label>
-            <input type="text" pInputText [(ngModel)]="novaEstacao.latitude" placeholder="Ex: -16.68689" class="w-full" />
-          </div>
-
-          <div class="flex flex-column gap-2 flex-1">
-            <label class="font-semibold">Longitude</label>
-            <input type="text" pInputText [(ngModel)]="novaEstacao.longitude" placeholder="Ex: -49.26479" class="w-full" />
-          </div>
-        </div>
-
-        <!-- APENAS PEDE API KEY SE FOR FÍSICA -->
-        @if (possuiEstacaoFisica) {
-        <div class="flex flex-column gap-2">
-          <label class="font-semibold">Chave de Acesso (API Key)</label>
-          <input type="text" pInputText [(ngModel)]="novaEstacao.api_Key" placeholder="Insira o token de comunicação do equipamento..." class="w-full" />
-        </div>
-        }
-      </div>
-      }
-
-      <!-- RODAPÉ COM OS BOTÕES DE AÇÃO -->
-      <div class="flex justify-content-between w-full mt-5 pt-4 border-top-1 surface-border">
-
-        <p-button label="Voltar" icon="pi pi-arrow-left" severity="secondary" [text]="true" (click)="voltarEtapa()" [disabled]="etapaAtual === 1"></p-button>
-
-        @if (etapaAtual === 1) {
-        <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa1_Propriedade()"></p-button>
-        }
-        @if (etapaAtual === 2) {
-        <!-- Agora o botão da Etapa 2 também chama Avançar visualmente -->
-        <p-button label="Salvar e Avançar" icon="pi pi-arrow-right" iconPos="right" (click)="salvarEtapa2_Custos()"></p-button>
-        }
-        @if (etapaAtual === 3) {
-        <p-button label="Finalizar Cadastro" icon="pi pi-check" severity="success" (click)="salvarEtapa3_Estacao()"></p-button>
-        }
-
-      </div>
-
-    </p-dialog>
+    }
 
   </div>
+
+  <!-- MODAL DE CADASTRO DE NOVA PROPRIEDADE -->
+  <p-dialog
+    header="Cadastro de Nova Propriedade"
+    [(visible)]="mostrarModalNovaPropriedade"
+    [modal]="true"
+    [style]="{ width: '50vw', maxWidth: '95vw' }"
+    [draggable]="false"
+    [resizable]="false">
+
+    <!-- INDICADOR DE ETAPAS -->
+    <div class="flex justify-content-between align-items-center mb-4 pb-3 border-bottom-1 surface-border text-color-secondary">
+
+      <span [ngClass]="{'text-primary font-bold': etapaAtual === 1}">
+        1. Fazenda
+      </span>
+
+      <i class="pi pi-chevron-right text-xs"></i>
+
+      <span [ngClass]="{'text-primary font-bold': etapaAtual === 2}">
+        2. Custos
+      </span>
+
+      <i class="pi pi-chevron-right text-xs"></i>
+
+      <span [ngClass]="{'text-primary font-bold': etapaAtual === 3}">
+        3. Clima
+      </span>
+
+    </div>
+
+    <!-- ETAPA 1: FAZENDA -->
+    @if (etapaAtual === 1) {
+
+    <div class="flex flex-column gap-3">
+
+      <p class="m-0 mb-3 text-600">
+        Vamos começar criando a base da sua propriedade agrícola.
+      </p>
+
+      <div class="flex flex-column gap-1">
+
+        <label for="nome">Nome da Fazenda</label>
+
+        <input
+          pInputText
+          id="nome"
+          [(ngModel)]="novaPropriedade.nome"
+          placeholder="Ex: Fazenda Boa Vista" />
+
+      </div>
+
+      <div class="flex flex-column gap-1">
+
+        <label for="localizacao">Município</label>
+
+        <input
+          pInputText
+          id="localizacao"
+          [(ngModel)]="novaPropriedade.localizacao"
+          placeholder="Ex: Goiânia - GO" />
+
+      </div>
+
+      <div class="flex flex-column gap-1">
+
+        <label for="proprietario">
+          Proprietário (Produtor)
+        </label>
+
+        <p-select
+          id="proprietario"
+          [options]="opcoesProprietario"
+          [(ngModel)]="novaPropriedade.proprietario_id"
+          optionLabel="nome"
+          optionValue="id"
+          placeholder="Selecione o Produtor"
+          appendTo="body">
+        </p-select>
+
+      </div>
+
+    </div>
+
+    }
+
+    <!-- ETAPA 2: CUSTOS -->
+    @if (etapaAtual === 2) {
+
+    <div class="flex flex-column gap-4 mt-4">
+
+      <p class="m-0 text-600">
+        Propriedade criada com sucesso! Agora, defina os custos base.
+      </p>
+
+      <div class="flex flex-column gap-2">
+
+        <label class="font-semibold">
+          Moeda Padrão
+        </label>
+
+        <p-select
+          [options]="opcoesMoeda"
+          [(ngModel)]="novoCusto.moeda"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione a Moeda"
+          styleClass="w-full">
+        </p-select>
+
+      </div>
+
+      <div class="flex flex-column gap-2">
+
+        <label class="font-semibold">
+          Custo da Energia (por kWh)
+        </label>
+
+        <input
+          type="number"
+          pInputText
+          [(ngModel)]="novoCusto.energia"
+          placeholder="Ex: 0.85"
+          class="w-full"
+          step="0.01" />
+
+      </div>
+
+      <div class="flex flex-column gap-2">
+
+        <label class="font-semibold">
+          Custo da Água (por m³)
+        </label>
+
+        <input
+          type="number"
+          pInputText
+          [(ngModel)]="novoCusto.agua"
+          placeholder="Ex: 2.50"
+          class="w-full"
+          step="0.01" />
+
+      </div>
+
+    </div>
+
+    }
+
+    <!-- ETAPA 3: ESTAÇÃO METEOROLÓGICA -->
+    @if (etapaAtual === 3) {
+
+    <div class="flex flex-column gap-4 mt-4">
+
+      <p class="m-0 text-600">
+        Último passo! Configure a fonte de dados climáticos para esta fazenda.
+      </p>
+
+      <div class="flex align-items-center gap-2 surface-100 p-3 border-round">
+
+        <p-checkbox
+          [(ngModel)]="possuiEstacaoFisica"
+          [binary]="true"
+          inputId="estacaoFisica">
+        </p-checkbox>
+
+        <label
+          for="estacaoFisica"
+          class="font-semibold cursor-pointer mb-0">
+
+          O produtor possui estação meteorológica física (própria)?
+
+        </label>
+
+      </div>
+
+      <!-- INFORMAÇÃO SOBRE A ESTAÇÃO -->
+      <div class="text-sm">
+
+        @if (possuiEstacaoFisica) {
+
+        <span class="text-blue-600">
+              <i class="pi pi-info-circle mr-1"></i>
+              Você está configurando uma estação
+              <b>FÍSICA</b>.
+              Os dados serão lidos diretamente dos sensores locais.
+            </span>
+
+        } @else {
+
+        <span class="text-orange-600">
+              <i class="pi pi-cloud mr-1"></i>
+              Você está configurando uma estação
+              <b>VIRTUAL</b>.
+              O GHydro usará a API gratuita Open-Meteo automaticamente
+              com base nas coordenadas.
+            </span>
+
+        }
+
+      </div>
+
+      <!-- COORDENADAS -->
+      <div class="flex gap-3">
+
+        <div class="flex flex-column gap-2 flex-1">
+
+          <label class="font-semibold">
+            Latitude
+          </label>
+
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="novaEstacao.latitude"
+            placeholder="Ex: -16.68689"
+            class="w-full" />
+
+        </div>
+
+        <div class="flex flex-column gap-2 flex-1">
+
+          <label class="font-semibold">
+            Longitude
+          </label>
+
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="novaEstacao.longitude"
+            placeholder="Ex: -49.26479"
+            class="w-full" />
+
+        </div>
+
+      </div>
+
+      <!-- API KEY SOMENTE PARA ESTAÇÃO FÍSICA -->
+      @if (possuiEstacaoFisica) {
+
+      <div class="flex flex-column gap-2">
+
+        <label class="font-semibold">
+          Chave de Acesso (API Key)
+        </label>
+
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="novaEstacao.api_Key"
+          placeholder="Insira o token de comunicação do equipamento..."
+          class="w-full" />
+
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+    <!-- BOTÕES DO WIZARD -->
+    <div class="flex justify-content-between w-full mt-5 pt-4 border-top-1 surface-border">
+
+      <p-button
+        label="Voltar"
+        icon="pi pi-arrow-left"
+        severity="secondary"
+        [text]="true"
+        [disabled]="etapaAtual === 1"
+        (onClick)="voltarEtapa()">
+      </p-button>
+
+      @if (etapaAtual === 1) {
+
+      <p-button
+        label="Salvar e Avançar"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        (onClick)="salvarEtapa1_Propriedade()">
+      </p-button>
+
+      }
+
+      @if (etapaAtual === 2) {
+
+      <p-button
+        label="Salvar e Avançar"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        (onClick)="salvarEtapa2_Custos()">
+      </p-button>
+
+      }
+
+      @if (etapaAtual === 3) {
+
+      <p-button
+        label="Finalizar Cadastro"
+        icon="pi pi-check"
+        severity="success"
+        (onClick)="salvarEtapa3_Estacao()">
+      </p-button>
+
+      }
+
+    </div>
+
+  </p-dialog>
+
 </div>

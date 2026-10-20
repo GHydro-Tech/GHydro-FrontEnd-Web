@@ -5,6 +5,7 @@ import { SetorService } from '../../../service/setor.service';
 import { PlantioService } from '../../../service/plantio.service';
 import { CulturaService } from '../../../service/cultura.service';
 import { TipoSoloService } from '../../../service/tipo-solo.service';
+import { Router } from '@angular/router';
 
 
 // Imports do PrimeNG
@@ -45,13 +46,16 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
   modoEdicao: boolean = false;
 
 
+
   constructor(
-    private setorService: SetorService,
-    private plantioService: PlantioService,
-    private cdr: ChangeDetectorRef,
-    private culturaService: CulturaService,
-    private tipoSoloService: TipoSoloService
-    ) { }
+  private setorService: SetorService,
+  private plantioService: PlantioService,
+  private cdr: ChangeDetectorRef,
+  private culturaService: CulturaService,
+  private tipoSoloService: TipoSoloService,
+  private router: Router
+  ) { }
+
 
   ngOnInit(): void {
     this.carregarSetores();
@@ -236,7 +240,28 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
       }
     }
 
-  acessarDetalhesSetor(setor: any) {
-    console.log('A ir para a tela de detalhes do setor:', setor);
+
+
+
+acessarDetalhesSetor(setor: any): void {
+  if (!setor?.id) {
+    console.error('Setor sem ID válido');
+    return;
   }
+
+  // Guarda a URL atual da propriedade
+  const urlOrigem = this.router.url;
+
+  this.router.navigate(
+    ['/admin/setores', setor.id, 'sensores'],
+    {
+      state: {
+        urlOrigem: urlOrigem
+      }
+    }
+  );
+}
+
+
+
 }

@@ -38,4 +38,26 @@ export class PropriedadeService {
       // Aponta para o novo DominioController do Java
       return this.http.get<string[]>('http://localhost:8080/dominios/moedas');
     }
+
+
+  listarDesativadas() {
+  return this.http.get<Propriedade[]>(
+    `${this.API_URL}/desativadas`
+  );
+  }
+
+  desativar(id: number) {
+  return this.http.patch<void>(
+    `${this.API_URL}/${id}/desativar`,
+    {}
+  );
+  }
+
+  reativar(id: number) {
+  return this.http.patch<void>(
+    `${this.API_URL}/${id}/reativar`,
+    {}
+  );
+  }
+
 }

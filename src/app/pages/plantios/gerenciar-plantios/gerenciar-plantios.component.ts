@@ -87,129 +87,94 @@ alterarPagina(evento: any): void {
   // BUSCA OTIMIZADA
   // ==========================================
 
-  iniciarBuscaDeDados(): void {
-    const inicioTotal = performance.now();
-    this.carregando = true;
 
-    const medirTempo = <T>(
-      nome: string,
-      observable: Observable<T>
-    ): Observable<T> => {
-      return defer(() => {
-        const inicio = performance.now();
+iniciarBuscaDeDados(): void {
+  this.carregando = true;
 
-        return observable.pipe(
-          finalize(() => {
-            console.log(
-              `[TEMPO ${nome}]: ${
-                (performance.now() - inicio).toFixed(0)
-              } ms`
-            );
-          })
+  forkJoin({
+    setores: this.setorService.listarPorPropriedade(
+      this.propriedadeId
+    ),
+    plantios: this.plantioService.listarTodos(),
+    culturas: this.culturaService.listarTodos()
+  }).subscribe({
+    next: resultado => {
+
+      this.culturasDisponiveis = resultado.culturas;
+
+      this.setoresProntos = resultado.setores.map(setor => {
+
+        const plantiosDesteSetor = resultado.plantios.filter(
+          (p: any) => {
+
+            const idSetor =
+              p.setor?.id ??
+              p.setorId ??
+              p.setor_id;
+
+            const naLista = (
+              (setor as any).plantios || []
+            ).some((sp: any) => sp.id === p.id);
+
+            return idSetor == setor.id || naLista;
+          }
         );
+
+        const obterStatus = (p: any): string =>
+          String(
+            p.statusPlantio ??
+            p.status_plantio ??
+            p.status ??
+            ''
+          ).toUpperCase();
+
+        const historico = [...plantiosDesteSetor]
+          .filter((p: any) =>
+            [
+              'CONCLUIDO',
+              'EM_ANDAMENTO',
+              'PLANEJADO'
+            ].includes(obterStatus(p))
+          )
+          .sort((a: any, b: any) => {
+            return Number(b.id ?? 0) - Number(a.id ?? 0);
+          });
+
+        const plantioAtivo = historico.find(
+          (p: any) =>
+            obterStatus(p) === 'EM_ANDAMENTO' ||
+            obterStatus(p) === 'PLANEJADO'
+        );
+
+        return {
+          id: setor.id,
+          nome: setor.nome,
+          plantioAtivo,
+          historico
+        };
       });
-    };
 
-    forkJoin({
-      setores: medirTempo(
-        'SETORES',
-        this.setorService.listarPorPropriedade(
-          this.propriedadeId
-        )
-      ),
-      plantios: medirTempo(
-        'PLANTIOS',
-        this.plantioService.listarTodos()
-      ),
-      culturas: medirTempo(
-        'CULTURAS',
-        this.culturaService.listarTodos()
-      )
-    }).subscribe({
-      next: resultado => {
-        this.culturasDisponiveis = resultado.culturas;
-
-        this.setoresProntos = resultado.setores.map(setor => {
-
-          const plantiosDesteSetor = resultado.plantios.filter(
-            (p: any) => {
-              const idSetor =
-                p.setor?.id ??
-                p.setorId ??
-                p.setor_id;
-
-              const naLista = (
-                (setor as any).plantios || []
-              ).some((sp: any) => sp.id === p.id);
-
-              return idSetor == setor.id || naLista;
-            }
-          );
-
-          const obterStatus = (p: any): string =>
-            String(
-              p.statusPlantio ??
-              p.status_plantio ??
-              p.status ??
-              ''
-            ).toUpperCase();
-
-          const historico = [...plantiosDesteSetor]
-            .filter((p: any) =>
-              [
-                'CONCLUIDO',
-                'EM_ANDAMENTO',
-                'PLANEJADO'
-              ].includes(obterStatus(p))
-            )
-            .sort((a: any, b: any) => {
-              return Number(b.id ?? 0) - Number(a.id ?? 0);
-            });
-
-          const plantioAtivo = historico.find(
-            (p: any) =>
-              obterStatus(p) === 'EM_ANDAMENTO' ||
-              obterStatus(p) === 'PLANEJADO'
-          );
-
-          return {
-            id: setor.id,
-            nome: setor.nome,
-            plantioAtivo,
-            historico
-          };
-        });
-
-        // Mantém a referência do histórico atualizada
-        if (this.setorHistoricoSelecionado) {
-          this.setorHistoricoSelecionado =
-            this.setoresProntos.find(
-              s => s.id === this.setorHistoricoSelecionado.id
-            ) ?? null;
-        }
-
-        this.carregando = false;
-        this.cdr.detectChanges();
-
-        console.log(
-          'Dados processados:',
-          this.setoresProntos
-        );
-
-        console.log(
-          'Tempo total:',
-          (performance.now() - inicioTotal).toFixed(0),
-          'ms'
-        );
-      },
-
-      error: erro => {
-        console.error('Erro ao buscar dados:', erro);
-        this.carregando = false;
-        this.cdr.detectChanges();
+      // Mantém o histórico atualizado após alterações
+      if (this.setorHistoricoSelecionado) {
+        this.setorHistoricoSelecionado =
+          this.setoresProntos.find(
+            s => s.id === this.setorHistoricoSelecionado.id
+          ) ?? null;
       }
-    });
-  }
+
+      this.carregando = false;
+      this.cdr.detectChanges();
+    },
+
+    error: erro => {
+      console.error('Erro ao buscar dados:', erro);
+
+      this.carregando = false;
+      this.cdr.detectChanges();
+    }
+  });
+}
+
 
   // ==========================================
   // CONTROLE DOS MODAIS
