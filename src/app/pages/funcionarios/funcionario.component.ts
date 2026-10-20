@@ -58,7 +58,7 @@ export class FuncionarioComponent implements OnInit {
     this.funcionarioForm = this.fb.group({
       nomeFuncionario: ['', Validators.required],
       cpfFuncionario: ['', Validators.required],
-      dataNascimentoFuncionario: ['', Validators.required],
+      telefoneFuncionario: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       senha: [''],
       role: [UserRole.TECNICO, Validators.required]
@@ -93,7 +93,7 @@ export class FuncionarioComponent implements OnInit {
     this.funcionarioForm.reset({
       nomeFuncionario: funcionario.nomeFuncionario,
       cpfFuncionario: funcionario.cpfFuncionario,
-      dataNascimentoFuncionario: funcionario.dataNascimentoFuncionario,
+      telefoneFuncionario: funcionario.telefoneFuncionario,
       email: funcionario.email,
       role: funcionario.role,
       senha: ''

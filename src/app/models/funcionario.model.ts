@@ -5,7 +5,7 @@ export interface Funcionario {
   id?: number;
   nomeFuncionario: string;
   cpfFuncionario: string;
-  dataNascimentoFuncionario: string; // YYYY-MM-DD
+  telefoneFuncionario: string;
   usuario?: Usuario;
 }
 
@@ -13,7 +13,7 @@ export interface Funcionario {
 export interface FuncionarioRequestDTO {
   nomeFuncionario: string;
   cpfFuncionario: string;
-  dataNascimentoFuncionario: string;
+  telefoneFuncionario: string;
   email: string;
   senha?: string; // Opcional na edição
   role: UserRole; // ADMIN ou TECNICO
@@ -24,7 +24,7 @@ export interface FuncionarioResponseDTO {
   id: number;
   nomeFuncionario: string;
   cpfFuncionario: string;
-  dataNascimentoFuncionario: string;
+  telefoneFuncionario: string;
   email: string;
   role: UserRole;
 }
