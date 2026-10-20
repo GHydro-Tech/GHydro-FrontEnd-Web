@@ -40,6 +40,13 @@ import { Propriedade } from '../../models/propriedade.model';
 })
 export class PropriedadesComponent implements OnInit {
   propriedades: Propriedade[] = [];
+
+  propriedadesDesativadas: Propriedade[] = [];
+
+  abaSelecionada: 'ativas' | 'desativadas' = 'ativas';
+
+  processandoPropriedadeId: number | null = null;
+
   carregando: boolean = true;
 
   // --- VARIÁVEIS DO WIZARD ---
@@ -67,6 +74,7 @@ export class PropriedadesComponent implements OnInit {
     this.carregando = true;
     console.log('--- INICIANDO BUSCA DE DADOS ---');
     this.carregarDadosIniciais();
+    this.carregarPropriedadesDesativadas();
   }
 
   carregarDadosIniciais() {
@@ -244,4 +252,94 @@ export class PropriedadesComponent implements OnInit {
       this.etapaAtual--;
     }
   }
+
+
+carregarPropriedadesDesativadas() {
+  this.propriedadeService.listarDesativadas().subscribe({
+    next: (dados) => {
+      this.propriedadesDesativadas = dados;
+      this.cdr.detectChanges();
+    },
+    error: (erro) => {
+      console.error('Erro ao carregar propriedades desativadas:', erro);
+      this.propriedadesDesativadas = [];
+      this.cdr.detectChanges();
+    }
+  });
+}
+
+selecionarAba(aba: 'ativas' | 'desativadas') {
+  this.abaSelecionada = aba;
+
+  if (aba === 'desativadas') {
+    this.carregarPropriedadesDesativadas();
+  }
+}
+
+desativarPropriedade(id: number, nome: string) {
+  const confirmou = confirm(
+    `Deseja desativar a propriedade "${nome}"?\n\n` +
+    'Os setores, sensores e plantios ficarão indisponíveis, ' +
+    'mas nenhum dado será apagado.'
+  );
+
+  if (!confirmou) return;
+
+  this.processandoPropriedadeId = id;
+
+  this.propriedadeService.desativar(id).subscribe({
+    next: () => {
+      this.processandoPropriedadeId = null;
+      this.propriedades = this.propriedades.filter(p => p.id !== id);
+      this.carregarPropriedadesDesativadas();
+      this.cdr.detectChanges();
+    },
+    error: (erro) => {
+      this.processandoPropriedadeId = null;
+      console.error('Erro ao desativar propriedade:', erro);
+      alert('Não foi possível desativar a propriedade.');
+      this.cdr.detectChanges();
+    }
+  });
+}
+
+reativarPropriedade(id: number, nome: string) {
+  const confirmou = confirm(
+    `Deseja reativar a propriedade "${nome}"?`
+  );
+
+  if (!confirmou) return;
+
+  this.processandoPropriedadeId = id;
+
+  this.propriedadeService.reativar(id).subscribe({
+    next: () => {
+      this.processandoPropriedadeId = null;
+      this.propriedadesDesativadas =
+        this.propriedadesDesativadas.filter(p => p.id !== id);
+
+      this.propriedadeService.listarTodos().subscribe({
+        next: (dados: any) => {
+          this.propriedades = Array.isArray(dados)
+            ? dados
+            : dados?.content ?? dados?.data ?? [];
+
+          this.abaSelecionada = 'ativas';
+          this.cdr.detectChanges();
+        },
+        error: (erro) => {
+          console.error('Erro ao atualizar lista:', erro);
+          this.cdr.detectChanges();
+        }
+      });
+    },
+    error: (erro) => {
+      this.processandoPropriedadeId = null;
+      console.error('Erro ao reativar propriedade:', erro);
+      alert('Não foi possível reativar a propriedade.');
+      this.cdr.detectChanges();
+    }
+  });
+}
+
 }

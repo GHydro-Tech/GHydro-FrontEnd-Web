@@ -1,0 +1,328 @@
+
+<div class="gerenciar-sensores p-3 md:p-4">
+
+  <!-- CABEÇALHO -->
+  <div
+    class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <h2 class="m-0 text-2xl font-bold">
+      <i class="pi pi-microchip text-green-500 mr-2"></i>
+      Gerenciar Sensores
+    </h2>
+
+    <p-button
+      label="Voltar"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="voltar()">
+    </p-button>
+
+  </div>
+
+  <!-- INDICADORES -->
+  <div class="grid mb-3">
+
+    <!-- INSTALADOS -->
+    <div class="col-12 sm:col-6 lg:col-3">
+      <p-card styleClass="indicador-card">
+        <div class="flex justify-content-between align-items-center">
+
+          <div>
+            <span class="text-color-secondary text-sm">
+              Sensores Instalados
+            </span>
+
+            <div class="text-3xl font-bold mt-2">
+              {{ totalSensores }}
+            </div>
+          </div>
+
+          <i class="pi pi-microchip text-3xl text-blue-500"></i>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- ATIVOS -->
+    <div class="col-12 sm:col-6 lg:col-3">
+      <p-card styleClass="indicador-card">
+        <div class="flex justify-content-between align-items-center">
+
+          <div>
+            <span class="text-color-secondary text-sm">
+              Sensores Ativos
+            </span>
+
+            <div class="text-3xl font-bold text-green-500 mt-2">
+              {{ sensoresAtivos }}
+            </div>
+          </div>
+
+          <i class="pi pi-check-circle text-3xl text-green-500"></i>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- INATIVOS -->
+    <div class="col-12 sm:col-6 lg:col-3">
+      <p-card styleClass="indicador-card">
+        <div class="flex justify-content-between align-items-center">
+
+          <div>
+            <span class="text-color-secondary text-sm">
+              Sensores Inativos
+            </span>
+
+            <div class="text-3xl font-bold text-red-500 mt-2">
+              {{ sensoresInativos }}
+            </div>
+          </div>
+
+          <i class="pi pi-times-circle text-3xl text-red-500"></i>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- BATERIA BAIXA -->
+    <div class="col-12 sm:col-6 lg:col-3">
+      <p-card styleClass="indicador-card">
+        <div class="flex justify-content-between align-items-center">
+
+          <div>
+            <span class="text-color-secondary text-sm">
+              Bateria Baixa
+            </span>
+
+            <div class="text-3xl font-bold text-orange-500 mt-2">
+              {{ sensoresBateriaBaixa }}
+            </div>
+          </div>
+
+          <i class="pi pi-bolt text-3xl text-orange-500"></i>
+        </div>
+      </p-card>
+    </div>
+
+  </div>
+
+  <!-- LISTAGEM -->
+  <p-card>
+
+    <div
+      class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+      <div>
+        <h3 class="m-0 mb-1">
+          Sensores do Setor
+        </h3>
+
+        <span class="text-color-secondary text-sm">
+          Gerencie os sensores instalados neste setor
+        </span>
+      </div>
+
+      <p-button
+        label="Novo Sensor"
+        icon="pi pi-plus"
+        (onClick)="novoSensor()">
+      </p-button>
+
+    </div>
+
+    <!-- FILTROS -->
+    <div class="flex flex-wrap gap-3 mb-4">
+
+      <div
+        class="flex-1"
+        style="min-width: 200px;">
+
+        <input
+          pInputText
+          type="text"
+          class="w-full"
+          placeholder="Buscar sensor pelo ID..."
+          [(ngModel)]="buscaId"
+          (ngModelChange)="aplicarFiltros()" />
+
+      </div>
+
+      <p-select
+        [options]="opcoesStatus"
+        [(ngModel)]="filtroStatus"
+        optionLabel="label"
+        optionValue="value"
+        (onChange)="aplicarFiltros()"
+        placeholder="Filtrar status"
+        styleClass="w-full"
+        [style]="{ 'min-width': '170px' }">
+      </p-select>
+
+      <p-button
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        pTooltip="Atualizar sensores"
+        (onClick)="carregarSensores()">
+      </p-button>
+
+    </div>
+
+    <!-- CARREGAMENTO -->
+    <div
+      *ngIf="carregando"
+      class="text-center p-5">
+
+      <i class="pi pi-spin pi-spinner text-3xl text-blue-500"></i>
+      <p>Carregando sensores...</p>
+
+    </div>
+
+    <!-- ERRO -->
+    <div
+      *ngIf="erroCarregamento && !carregando"
+      class="text-center p-4 text-red-500">
+
+      Não foi possível carregar os sensores deste setor.
+
+    </div>
+
+    <!-- TABELA -->
+    <p-table
+      *ngIf="!carregando && !erroCarregamento"
+      [value]="sensoresFiltrados"
+      [paginator]="true"
+      [rows]="5"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [tableStyle]="{ 'min-width': '650px' }"
+      responsiveLayout="scroll">
+
+      <!-- CABEÇALHO -->
+      <ng-template #header>
+        <tr>
+          <th>Sensor</th>
+          <th>Status</th>
+          <th>Bateria</th>
+          <th>Instalação</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </ng-template>
+
+      <!-- DADOS -->
+      <ng-template #body let-sensor>
+        <tr>
+
+          <!-- SENSOR -->
+          <td>
+            <div class="flex align-items-center gap-2">
+
+              <i class="pi pi-microchip text-green-500"></i>
+
+              <span class="font-semibold">
+                Sensor #{{ sensor.id }}
+              </span>
+
+            </div>
+          </td>
+
+          <!-- STATUS -->
+          <td>
+            <p-tag
+              [value]="sensor.status === 'ATIVO' ? 'Ativo' : 'Inativo'"
+              [severity]="sensor.status === 'ATIVO' ? 'success' : 'danger'">
+            </p-tag>
+          </td>
+
+          <!-- BATERIA -->
+          <td>
+            <span
+              [ngClass]="{
+                'text-red-500 font-bold': bateriaBaixa(sensor)
+              }">
+
+              {{ sensor.nivelBateria == null
+                  ? 'Sem informação'
+                  : sensor.nivelBateria + '%' }}
+
+            </span>
+          </td>
+
+          <!-- INSTALAÇÃO -->
+          <td>
+            {{ formatarData(sensor.dataInstalacao) }}
+          </td>
+
+          <!-- AÇÕES -->
+          <td class="text-center">
+
+            <p-button
+              icon="pi pi-ellipsis-v"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              pTooltip="Ações do sensor"
+              (onClick)="abrirAcoesSensor($event, sensor, menuAcoes)">
+            </p-button>
+
+          </td>
+
+        </tr>
+      </ng-template>
+
+      <!-- LISTA VAZIA -->
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="text-center p-4">
+            Nenhum sensor encontrado.
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
+  </p-card>
+
+  <!-- MENU DE AÇÕES FORA DA TABELA -->
+  <p-popover
+    #menuAcoes
+    appendTo="body"
+    styleClass="popover-acoes-sensor">
+
+    <div class="flex flex-column gap-1 menu-opcoes">
+
+      <button
+        type="button"
+        class="menu-item"
+        (click)="menuAcoes.hide(); editarSensor(sensorSelecionado)">
+
+        <i class="pi pi-pencil text-blue-500"></i>
+        <span>Editar Sensor</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="menu-item"
+        (click)="menuAcoes.hide(); abrirManutencoes(sensorSelecionado)">
+
+        <i class="pi pi-wrench text-orange-500"></i>
+        <span>Manutenções</span>
+
+      </button>
+
+      <div class="menu-divisor"></div>
+
+      <button
+        type="button"
+        class="menu-item menu-item-excluir"
+        (click)="menuAcoes.hide(); excluirSensor(sensorSelecionado)">
+
+        <i class="pi pi-trash"></i>
+        <span>Excluir Sensor</span>
+
+      </button>
+
+    </div>
+
+  </p-popover>
+
+</div>

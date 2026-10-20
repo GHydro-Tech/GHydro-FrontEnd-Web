@@ -65,6 +65,9 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
   temporizadorRelogio: any;
   temporizadorClima: any;
 
+  abaAtiva: string = '0';
+
+
   // ==========================================================
   // VARIÁVEIS DOS MODAIS DE EDIÇÃO
   // ==========================================================
@@ -118,18 +121,32 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
       });
     }
 
-  ngOnInit(): void {
-    // Captura o ID da propriedade clicada que vem na URL
-    const idParam = this.route.snapshot.paramMap.get('id');
 
-    if (idParam) {
-      this.propriedadeId = Number(idParam);
-      this.carregarTudo();
-    } else {
-      console.error('Nenhum ID de propriedade fornecido na URL.');
-      this.voltar();
-    }
+  ngOnInit(): void {
+
+  // Verifica se foi solicitada uma aba específica
+  const aba = this.route.snapshot.queryParamMap.get('aba');
+
+  if (aba === 'setores') {
+    this.abaAtiva = '1';
+  } else if (aba === 'safras') {
+    this.abaAtiva = '2';
+  } else {
+    this.abaAtiva = '0';
   }
+
+  // Captura o ID da propriedade clicada que vem na URL
+  const idParam = this.route.snapshot.paramMap.get('id');
+
+  if (idParam) {
+    this.propriedadeId = Number(idParam);
+    this.carregarTudo();
+  } else {
+    console.error('Nenhum ID de propriedade fornecido na URL.');
+    this.voltar();
+  }
+  }
+
 
   carregarTudo() {
       this.carregando = true;

@@ -8,6 +8,8 @@ import { PropriedadeDetalhesComponent } from './pages/propriedades/propriedade-d
 import { ProprietariosComponent } from './pages/proprietarios/proprietarios.component';
 import { FuncionarioComponent } from './pages/funcionarios/funcionario.component';
 import { TipoSoloComponent } from './pages/tipo-solo/tipo-solo.component';
+import { GerenciarSensores } from './pages/sensores/gerenciar-sensores/gerenciar-sensores';
+
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -24,6 +26,8 @@ export const routes: Routes = [
       { path: 'propriedades', component: PropriedadesComponent },
       { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'setores/:setorId/sensores', component: GerenciarSensores },
+
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
