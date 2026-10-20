@@ -12,7 +12,7 @@
         <th>ID</th>
         <th>Nome</th>
         <th>CPF</th>
-        <th>Data Nasc.</th>
+        <th>Telefone</th>
         <th>E-mail</th>
         <th>Perfil (Role)</th>
         <th class="text-right">Ações</th>
@@ -24,7 +24,7 @@
         <td>{{ func.id }}</td>
         <td>{{ func.nomeFuncionario }}</td>
         <td>{{ func.cpfFuncionario }}</td>
-        <td>{{ func.dataNascimentoFuncionario | date:'dd/MM/yyyy' }}</td>
+        <td>{{ func.telefoneFuncionario }}</td>
         <td>{{ func.email }}</td>
         <td>
           <span class="px-2 py-1 border-round text-sm font-medium"
@@ -61,8 +61,8 @@
     </div>
 
     <div class="flex flex-column gap-2">
-      <label class="font-medium text-900">Data de Nascimento *</label>
-      <input pInputText type="date" formControlName="dataNascimentoFuncionario" class="w-full" />
+      <label class="font-medium text-900">Telefone / WhatsApp *</label>
+      <input pInputText formControlName="telefoneFuncionario" placeholder="(00) 90000-0000" class="w-full" />
     </div>
 
     <div class="flex flex-column gap-2">
