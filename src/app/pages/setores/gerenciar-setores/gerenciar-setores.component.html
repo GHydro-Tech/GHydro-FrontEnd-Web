@@ -1,99 +1,330 @@
-<!-- Cabeçalho -->
+
+<!-- CABEÇALHO -->
 <div class="flex justify-content-between align-items-center mb-4">
+
   <h2 class="m-0">Gestão de Setores</h2>
-  <p-button label="Novo Setor" icon="pi pi-plus" (onClick)="abrirModalNovoSetor()"></p-button>
+
+  <p-button
+    label="Novo Setor"
+    icon="pi pi-plus"
+    (onClick)="abrirModalNovoSetor()">
+  </p-button>
+
 </div>
 
-<!-- Grid de Cards dos Setores -->
-<div class="grid">
-  <div class="col-12 md:col-6 lg:col-4" *ngFor="let setor of setores">
-    <p-card [style]="{ 'margin-bottom': '1rem', 'border-top': '4px solid #22C55E' }">
 
-      <!-- NOVO CABEÇALHO DO CARD (Nome + Botões + Cultura) -->
+<!-- GRID DE CARDS -->
+<div class="grid">
+
+  <div
+    class="col-12 md:col-6 lg:col-4"
+    *ngFor="let setor of setores">
+
+    <p-card
+      [style]="{
+        'margin-bottom': '1rem',
+        'border-top': '4px solid #22C55E'
+      }">
+
+      <!-- CABEÇALHO DO CARD -->
       <div class="flex flex-column mb-3">
+
         <div class="flex justify-content-between align-items-start">
 
-          <!-- Ícone e Nome na esquerda -->
           <div class="text-xl font-bold flex align-items-center gap-2">
             <i class="pi pi-map-marker text-green-500"></i>
             {{ setor.nome }}
           </div>
 
-          <!-- Botões de Ação na direita -->
           <div class="flex gap-1">
-            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar" (onClick)="abrirModalEdicaoSetor(setor)"></p-button>
-            <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Excluir" (onClick)="excluirSetor(setor)"></p-button>
+
+            <p-button
+              icon="pi pi-pencil"
+              [rounded]="true"
+              [text]="true"
+              severity="info"
+              pTooltip="Editar"
+              (onClick)="abrirModalEdicaoSetor(setor)">
+            </p-button>
+
+            <p-button
+              icon="pi pi-trash"
+              [rounded]="true"
+              [text]="true"
+              severity="danger"
+              pTooltip="Excluir"
+              (onClick)="excluirSetor(setor)">
+            </p-button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- INFORMAÇÕES DO SETOR -->
+      <div class="flex flex-column gap-3">
+
+        <!-- SOLO -->
+        <div>
+          <span class="text-secondary text-sm">
+            Tipo de Solo
+          </span>
+
+          <div class="font-medium">
+            {{ setor.tipoSoloDescricao }}
           </div>
         </div>
 
-      </div>
 
-      <div class="flex flex-column gap-2">
-        <div>
-          <span class="text-secondary text-sm">Tipo de Solo</span>
-          <div class="font-medium">{{ setor.tipoSoloDescricao }}</div>
-        </div>
-
+        <!-- SENSORES -->
         <div class="mt-2">
-          <span class="text-secondary text-sm block mb-1">Saúde dos Sensores ({{ setor.totalSensores }})</span>
 
-          <p-tag *ngIf="setor.sensoresOffline === 0"
-                 severity="success" value="Nenhum Sensor" icon="pi pi-check-circle"></p-tag>
+          <!-- CARREGANDO -->
+          <div
+            *ngIf="setor.carregandoSensores"
+            class="text-secondary text-sm">
 
-          <p-tag *ngIf="setor.sensoresOffline > 0"
-                 severity="danger" [value]="setor.sensoresOffline + ' Offline'" icon="pi pi-exclamation-triangle"></p-tag>
+            <i class="pi pi-spin pi-spinner mr-2"></i>
+            Carregando sensores...
+
+          </div>
+
+          <!-- ERRO -->
+          <div
+            *ngIf="!setor.carregandoSensores && setor.erroSensores"
+            class="text-red-500 text-sm">
+
+            <i class="pi pi-exclamation-triangle mr-2"></i>
+            Não foi possível carregar os sensores.
+
+          </div>
+
+          <!-- RESUMO -->
+          <div
+            *ngIf="!setor.carregandoSensores && !setor.erroSensores"
+            class="flex flex-column gap-3">
+
+            <!-- TOTAL -->
+            <div class="font-medium">
+              Sensores instalados: {{ setor.totalSensores }}
+            </div>
+
+            <!-- ATIVOS -->
+            <div
+              *ngIf="setor.sensoresAtivos > 0"
+              class="flex align-items-center gap-2 text-green-500 text-sm">
+
+              <i class="pi pi-check-circle"></i>
+
+              <span>
+                {{ setor.sensoresAtivos }}
+                {{ setor.sensoresAtivos === 1 ? 'ativo' : 'ativos' }}
+              </span>
+
+            </div>
+
+            <!-- INATIVOS -->
+            <div
+              *ngIf="setor.sensoresInativos > 0"
+              class="flex align-items-center gap-2 text-red-500 text-sm">
+
+              <i class="pi pi-times-circle"></i>
+
+              <span>
+                {{ setor.sensoresInativos }}
+                {{ setor.sensoresInativos === 1 ? 'inativo' : 'inativos' }}
+              </span>
+
+            </div>
+
+            <!-- EM MANUTENÇÃO -->
+            <div
+              *ngIf="setor.sensoresManutencao > 0"
+              class="flex align-items-center gap-2 text-orange-500 text-sm">
+
+              <i class="pi pi-wrench"></i>
+
+              <span>
+                {{ setor.sensoresManutencao }}
+                em manutenção
+              </span>
+
+            </div>
+
+          </div>
+
         </div>
+
       </div>
 
+
+      <!-- BOTÃO GERENCIAR -->
       <div class="mt-4 pt-3 border-top-1 surface-border">
-        <p-button label="Gerenciar Sensores" icon="pi pi-cog" styleClass="p-button-outlined w-full" (onClick)="acessarDetalhesSetor(setor)"></p-button>
+
+        <p-button
+          label="Gerenciar Sensores"
+          icon="pi pi-cog"
+          styleClass="p-button-outlined w-full"
+          (onClick)="acessarDetalhesSetor(setor)">
+        </p-button>
+
       </div>
 
     </p-card>
+
   </div>
+
 </div>
 
-<!-- Modal de Novo/Editar Setor -->
-<!-- O título agora muda automaticamente baseado na variável modoEdicao -->
-<p-dialog [header]="modoEdicao ? 'Editar Setor' : 'Cadastrar Novo Setor'" [(visible)]="mostrarModalSetor" [modal]="true" [style]="{ width: '450px' }" [draggable]="false" [resizable]="false">
+
+<!-- ======================================== -->
+<!-- MODAL NOVO / EDITAR SETOR -->
+<!-- ======================================== -->
+
+<p-dialog
+  [header]="modoEdicao ? 'Editar Setor' : 'Cadastrar Novo Setor'"
+  [(visible)]="mostrarModalSetor"
+  [modal]="true"
+  [style]="{ width: '95vw', maxWidth: '450px' }"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body">
+
   <div class="flex flex-column gap-3 mt-3">
 
-    <!-- Campos de Edição Física (Sempre visíveis) -->
+    <!-- NOME -->
     <div class="flex flex-column gap-2">
-      <label for="nomeSetor" class="font-bold">Nome do Setor*</label>
-      <input pInputText id="nomeSetor" [(ngModel)]="novoSetor.nome" placeholder="Ex: Setor Leste" />
+
+      <label for="nomeSetor" class="font-bold">
+        Nome do Setor*
+      </label>
+
+      <input
+        pInputText
+        id="nomeSetor"
+        [(ngModel)]="novoSetor.nome"
+        placeholder="Ex: Setor Leste" />
+
     </div>
 
+
+    <!-- COORDENADAS -->
     <div class="flex flex-column gap-2">
-      <label for="poligono" class="font-bold">Coordenadas (Lat, Long)*</label>
-      <input pInputText id="poligono" [(ngModel)]="novoSetor.poligono" placeholder="Ex: -16.6868, -49.2647" />
+
+      <label for="poligono" class="font-bold">
+        Coordenadas (Lat, Long)*
+      </label>
+
+      <input
+        pInputText
+        id="poligono"
+        [(ngModel)]="novoSetor.poligono"
+        placeholder="Ex: -16.6868, -49.2647" />
+
     </div>
 
+
+    <!-- TIPO DE SOLO -->
     <div class="flex flex-column gap-2">
-      <label class="font-bold">Tipo de Solo*</label>
-      <p-select [options]="solosDisponiveis" [(ngModel)]="novoSetor.tipoSolo" optionLabel="descricao" placeholder="Selecione o solo" [style]="{'width':'100%'}"></p-select>
+
+      <label class="font-bold">
+        Tipo de Solo*
+      </label>
+
+      <p-select
+        [options]="solosDisponiveis"
+        [(ngModel)]="novoSetor.tipoSolo"
+        optionLabel="descricao"
+        placeholder="Selecione o solo"
+        appendTo="body"
+        scrollHeight="200px"
+        [style]="{ width: '100%' }">
+      </p-select>
+
     </div>
 
-    <!-- Campos de Plantio (Ocultos no Modo de Edição) -->
-    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
-      <label class="font-bold">Cultura Inicial</label>
-      <p-select [options]="culturasDisponiveis" [(ngModel)]="novoSetor.cultura" optionLabel="nomePopular" placeholder="Selecione a cultura" [style]="{'width':'100%'}"></p-select>
+
+    <!-- CULTURA INICIAL -->
+    <div
+      class="flex flex-column gap-2"
+      *ngIf="!modoEdicao">
+
+      <label class="font-bold">
+        Cultura Inicial
+      </label>
+
+      <p-select
+        [options]="culturasDisponiveis"
+        [(ngModel)]="novoSetor.cultura"
+        optionLabel="nomePopular"
+        placeholder="Selecione a cultura"
+        appendTo="body"
+        scrollHeight="200px"
+        [style]="{ width: '100%' }">
+      </p-select>
+
     </div>
 
-    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
-      <label class="font-bold">Data do Plantio</label>
-      <p-datepicker [(ngModel)]="novoSetor.dataPlantio" dateFormat="dd/mm/yy" [style]="{'width':'100%'}" appendTo="body"></p-datepicker>
+
+    <!-- DATA DO PLANTIO -->
+    <div
+      class="flex flex-column gap-2"
+      *ngIf="!modoEdicao">
+
+      <label class="font-bold">
+        Data do Plantio
+      </label>
+
+      <p-datepicker
+        [(ngModel)]="novoSetor.dataPlantio"
+        dateFormat="dd/mm/yy"
+        [style]="{ width: '100%' }"
+        appendTo="body">
+      </p-datepicker>
+
     </div>
 
-    <div class="flex flex-column gap-2" *ngIf="!modoEdicao">
-      <label class="font-bold">Data Prevista para Colheita</label>
-      <p-datepicker [(ngModel)]="novoSetor.dataColheita" dateFormat="dd/mm/yy" [style]="{'width':'100%'}" appendTo="body"></p-datepicker>
+
+    <!-- DATA DA COLHEITA -->
+    <div
+      class="flex flex-column gap-2"
+      *ngIf="!modoEdicao">
+
+      <label class="font-bold">
+        Data Prevista para Colheita
+      </label>
+
+      <p-datepicker
+        [(ngModel)]="novoSetor.dataColheita"
+        dateFormat="dd/mm/yy"
+        [style]="{ width: '100%' }"
+        appendTo="body">
+      </p-datepicker>
+
     </div>
+
   </div>
 
-  <!-- Rodapé com Botões -->
+
+  <!-- RODAPÉ -->
   <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
-    <p-button label="Cancelar" icon="pi pi-times" styleClass="p-button-text" (onClick)="mostrarModalSetor = false"></p-button>
-    <p-button label="Salvar Setor" icon="pi pi-check" styleClass="p-button-success" (onClick)="salvarSetor()"></p-button>
+
+    <p-button
+      label="Cancelar"
+      icon="pi pi-times"
+      styleClass="p-button-text"
+      (onClick)="mostrarModalSetor = false">
+    </p-button>
+
+    <p-button
+      label="Salvar Setor"
+      icon="pi pi-check"
+      styleClass="p-button-success"
+      (onClick)="salvarSetor()">
+    </p-button>
+
   </div>
+
 </p-dialog>
