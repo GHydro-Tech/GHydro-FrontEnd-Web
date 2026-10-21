@@ -2,9 +2,7 @@
 <div class="gerenciar-sensores p-3 md:p-4">
 
   <!-- CABEÇALHO -->
-  <div
-    class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
+  <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h2 class="m-0 text-2xl font-bold">
       <i class="pi pi-microchip text-green-500 mr-2"></i>
       Gerenciar Sensores
@@ -17,88 +15,94 @@
       [outlined]="true"
       (onClick)="voltar()">
     </p-button>
+  </div>
 
+  <!-- MENSAGENS -->
+  <div
+    *ngIf="mensagemSucesso"
+    class="p-3 mb-3 border-round text-green-600"
+    style="background: rgba(34,197,94,0.09)">
+    <i class="pi pi-check-circle mr-2"></i>
+    {{ mensagemSucesso }}
+    <button type="button" class="ml-3" (click)="limparMensagens()">
+      Fechar
+    </button>
+  </div>
+
+  <div
+    *ngIf="erroAcao"
+    class="p-3 mb-3 border-round text-red-500"
+    style="background: rgba(239,68,68,0.09)">
+    <i class="pi pi-exclamation-triangle mr-2"></i>
+    {{ erroAcao }}
+    <button type="button" class="ml-3" (click)="limparMensagens()">
+      Fechar
+    </button>
   </div>
 
   <!-- INDICADORES -->
   <div class="grid mb-3">
 
-    <!-- INSTALADOS -->
     <div class="col-12 sm:col-6 lg:col-3">
       <p-card styleClass="indicador-card">
         <div class="flex justify-content-between align-items-center">
-
           <div>
             <span class="text-color-secondary text-sm">
               Sensores Instalados
             </span>
-
             <div class="text-3xl font-bold mt-2">
               {{ totalSensores }}
             </div>
           </div>
-
           <i class="pi pi-microchip text-3xl text-blue-500"></i>
         </div>
       </p-card>
     </div>
 
-    <!-- ATIVOS -->
     <div class="col-12 sm:col-6 lg:col-3">
       <p-card styleClass="indicador-card">
         <div class="flex justify-content-between align-items-center">
-
           <div>
             <span class="text-color-secondary text-sm">
               Sensores Ativos
             </span>
-
             <div class="text-3xl font-bold text-green-500 mt-2">
               {{ sensoresAtivos }}
             </div>
           </div>
-
           <i class="pi pi-check-circle text-3xl text-green-500"></i>
         </div>
       </p-card>
     </div>
 
-    <!-- INATIVOS -->
     <div class="col-12 sm:col-6 lg:col-3">
       <p-card styleClass="indicador-card">
         <div class="flex justify-content-between align-items-center">
-
           <div>
             <span class="text-color-secondary text-sm">
               Sensores Inativos
             </span>
-
             <div class="text-3xl font-bold text-red-500 mt-2">
               {{ sensoresInativos }}
             </div>
           </div>
-
           <i class="pi pi-times-circle text-3xl text-red-500"></i>
         </div>
       </p-card>
     </div>
 
-    <!-- BATERIA BAIXA -->
     <div class="col-12 sm:col-6 lg:col-3">
       <p-card styleClass="indicador-card">
         <div class="flex justify-content-between align-items-center">
-
           <div>
             <span class="text-color-secondary text-sm">
-              Bateria Baixa
+              Em Manutenção
             </span>
-
             <div class="text-3xl font-bold text-orange-500 mt-2">
-              {{ sensoresBateriaBaixa }}
+              {{ sensoresEmManutencao }}
             </div>
           </div>
-
-          <i class="pi pi-bolt text-3xl text-orange-500"></i>
+          <i class="pi pi-wrench text-3xl text-orange-500"></i>
         </div>
       </p-card>
     </div>
@@ -108,16 +112,11 @@
   <!-- LISTAGEM -->
   <p-card>
 
-    <div
-      class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
+    <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
-        <h3 class="m-0 mb-1">
-          Sensores do Setor
-        </h3>
-
+        <h3 class="m-0 mb-1">Sensores do Setor</h3>
         <span class="text-color-secondary text-sm">
-          Gerencie os sensores instalados neste setor
+          {{ nomeSetor || 'Gerencie os sensores instalados neste setor' }}
         </span>
       </div>
 
@@ -126,16 +125,12 @@
         icon="pi pi-plus"
         (onClick)="novoSensor()">
       </p-button>
-
     </div>
 
     <!-- FILTROS -->
     <div class="flex flex-wrap gap-3 mb-4">
 
-      <div
-        class="flex-1"
-        style="min-width: 200px;">
-
+      <div class="flex-1" style="min-width: 200px">
         <input
           pInputText
           type="text"
@@ -143,7 +138,6 @@
           placeholder="Buscar sensor pelo ID..."
           [(ngModel)]="buscaId"
           (ngModelChange)="aplicarFiltros()" />
-
       </div>
 
       <p-select
@@ -153,6 +147,8 @@
         optionValue="value"
         (onChange)="aplicarFiltros()"
         placeholder="Filtrar status"
+        appendTo="body"
+        scrollHeight="200px"
         styleClass="w-full"
         [style]="{ 'min-width': '170px' }">
       </p-select>
@@ -168,22 +164,15 @@
     </div>
 
     <!-- CARREGAMENTO -->
-    <div
-      *ngIf="carregando"
-      class="text-center p-5">
-
+    <div *ngIf="carregando" class="text-center p-5">
       <i class="pi pi-spin pi-spinner text-3xl text-blue-500"></i>
       <p>Carregando sensores...</p>
-
     </div>
 
-    <!-- ERRO -->
     <div
       *ngIf="erroCarregamento && !carregando"
       class="text-center p-4 text-red-500">
-
       Não foi possível carregar os sensores deste setor.
-
     </div>
 
     <!-- TABELA -->
@@ -192,11 +181,10 @@
       [value]="sensoresFiltrados"
       [paginator]="true"
       [rows]="5"
-      [rowsPerPageOptions]="[5, 10, 20]"
-      [tableStyle]="{ 'min-width': '650px' }"
+      [rowsPerPageOptions]="[5,10,20]"
+      [tableStyle]="{ 'min-width': '700px' }"
       responsiveLayout="scroll">
 
-      <!-- CABEÇALHO -->
       <ng-template #header>
         <tr>
           <th>Sensor</th>
@@ -207,68 +195,61 @@
         </tr>
       </ng-template>
 
-      <!-- DADOS -->
       <ng-template #body let-sensor>
         <tr>
 
-          <!-- SENSOR -->
           <td>
             <div class="flex align-items-center gap-2">
-
               <i class="pi pi-microchip text-green-500"></i>
-
               <span class="font-semibold">
                 Sensor #{{ sensor.id }}
               </span>
-
             </div>
           </td>
 
-          <!-- STATUS -->
           <td>
             <p-tag
-              [value]="sensor.status === 'ATIVO' ? 'Ativo' : 'Inativo'"
-              [severity]="sensor.status === 'ATIVO' ? 'success' : 'danger'">
+              [value]="formatarStatusSensor(sensor.status)"
+              [severity]="
+                sensor.status === 'ATIVO' ? 'success' :
+                sensor.status === 'INATIVO' ? 'danger' :
+                'warn'
+              ">
             </p-tag>
           </td>
 
-          <!-- BATERIA -->
           <td>
             <span
               [ngClass]="{
                 'text-red-500 font-bold': bateriaBaixa(sensor)
               }">
-
-              {{ sensor.nivelBateria == null
+              {{
+                sensor.nivelBateria == null
                   ? 'Sem informação'
-                  : sensor.nivelBateria + '%' }}
-
+                  : sensor.nivelBateria + '%'
+              }}
             </span>
           </td>
 
-          <!-- INSTALAÇÃO -->
           <td>
             {{ formatarData(sensor.dataInstalacao) }}
           </td>
 
-          <!-- AÇÕES -->
           <td class="text-center">
-
             <p-button
               icon="pi pi-ellipsis-v"
               severity="secondary"
               [text]="true"
               [rounded]="true"
+              [disabled]="alterandoStatusId !== null"
               pTooltip="Ações do sensor"
               (onClick)="abrirAcoesSensor($event, sensor, menuAcoes)">
             </p-button>
-
           </td>
 
         </tr>
       </ng-template>
 
-      <!-- LISTA VAZIA -->
       <ng-template #emptymessage>
         <tr>
           <td colspan="5" class="text-center p-4">
@@ -278,10 +259,9 @@
       </ng-template>
 
     </p-table>
-
   </p-card>
 
-  <!-- MENU DE AÇÕES FORA DA TABELA -->
+  <!-- MENU DE AÇÕES -->
   <p-popover
     #menuAcoes
     appendTo="body"
@@ -293,36 +273,689 @@
         type="button"
         class="menu-item"
         (click)="menuAcoes.hide(); editarSensor(sensorSelecionado)">
-
         <i class="pi pi-pencil text-blue-500"></i>
         <span>Editar Sensor</span>
-
       </button>
 
       <button
         type="button"
         class="menu-item"
         (click)="menuAcoes.hide(); abrirManutencoes(sensorSelecionado)">
-
         <i class="pi pi-wrench text-orange-500"></i>
-        <span>Manutenções</span>
+        <span>Registrar Manutenção</span>
+      </button>
 
+      <button
+        type="button"
+        class="menu-item"
+        (click)="menuAcoes.hide(); abrirHistoricoManutencoes(sensorSelecionado)">
+        <i class="pi pi-history text-blue-500"></i>
+        <span>Histórico de Manutenções</span>
       </button>
 
       <div class="menu-divisor"></div>
 
       <button
         type="button"
-        class="menu-item menu-item-excluir"
-        (click)="menuAcoes.hide(); excluirSensor(sensorSelecionado)">
+        class="menu-item"
+        (click)="menuAcoes.hide(); alterarStatusSensor(sensorSelecionado)">
 
-        <i class="pi pi-trash"></i>
-        <span>Excluir Sensor</span>
+        <i
+          class="pi"
+          [ngClass]="
+            sensorSelecionado?.status === 'ATIVO'
+              ? 'pi-ban text-red-500'
+              : 'pi-check-circle text-green-500'
+          ">
+        </i>
 
+        <span>
+          {{
+            sensorSelecionado?.status === 'ATIVO'
+              ? 'Desativar Sensor'
+              : 'Ativar Sensor'
+          }}
+        </span>
       </button>
 
     </div>
-
   </p-popover>
-
 </div>
+
+
+<!-- ====================================== -->
+<!-- MODAL: CADASTRAR SENSOR -->
+<!-- ====================================== -->
+
+<p-dialog
+  header="Cadastrar Novo Sensor"
+  [(visible)]="mostrarModalNovoSensor"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!salvandoSensor"
+  [style]="{
+    width: '95vw',
+    maxWidth: '600px',
+    maxHeight: '90vh'
+  }"
+  [contentStyle]="{
+    'overflow-y': 'auto'
+  }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-4 pt-2">
+
+    <!-- SETOR -->
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold">Setor vinculado</label>
+
+      <div class="surface-100 border-round p-3">
+        <i class="pi pi-map-marker text-green-500 mr-2"></i>
+        {{ nomeSetor || 'Nome do setor indisponível' }}
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="flex flex-column gap-2">
+      <label for="dataInstalacaoSensor" class="font-semibold">
+        Data de instalação *
+      </label>
+
+      <input
+        pInputText
+        id="dataInstalacaoSensor"
+        type="date"
+        class="w-full"
+        [(ngModel)]="dataInstalacaoNovoSensor" />
+
+      <small class="text-color-secondary">
+        Informe a data real da instalação.
+      </small>
+    </div>
+
+    <!-- STATUS -->
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold">Status inicial *</label>
+
+      <p-select
+        [options]="opcoesStatusCadastro"
+        [(ngModel)]="novoSensorDados.status"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione o status"
+        [disabled]="carregandoStatusSensor || erroStatusSensor"
+        appendTo="body"
+        scrollHeight="200px"
+        styleClass="w-full">
+      </p-select>
+    </div>
+
+    <!-- TIPOS -->
+    <div class="flex flex-column gap-3">
+      <label class="font-semibold">Tipos de Sensor *</label>
+
+      <div *ngIf="carregandoTiposSensor">
+        <i class="pi pi-spin pi-spinner mr-2"></i>
+        Carregando tipos...
+      </div>
+
+      <div
+        *ngFor="let tipo of tiposSensorDisponiveis"
+        class="flex align-items-center gap-3">
+
+        <p-checkbox
+          [inputId]="'novo-' + tipo.value"
+          [value]="tipo.value"
+          [(ngModel)]="novoSensorDados.tipos">
+        </p-checkbox>
+
+        <label [for]="'novo-' + tipo.value">
+          {{ tipo.label }}
+        </label>
+      </div>
+
+      <small *ngIf="erroTiposSensor" class="text-red-500">
+        Não foi possível carregar os tipos de sensores.
+      </small>
+    </div>
+
+    <!-- INFORMAÇÃO SOBRE BATERIA -->
+    <div class="surface-100 border-round p-3">
+      <i class="pi pi-info-circle text-blue-500 mr-2"></i>
+      <span class="text-sm text-color-secondary">
+        O nível da bateria será atualizado pelo sistema.
+      </span>
+    </div>
+
+    <!-- ERRO -->
+    <div
+      *ngIf="erroCadastro"
+      class="p-3 border-round text-red-500"
+      style="background: rgba(239,68,68,0.08)">
+      {{ erroCadastro }}
+    </div>
+
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="salvandoSensor"
+        (onClick)="fecharModalNovoSensor()">
+      </p-button>
+
+      <p-button
+        label="Cadastrar Sensor"
+        icon="pi pi-check"
+        [loading]="salvandoSensor"
+        [disabled]="
+          salvandoSensor ||
+          carregandoTiposSensor ||
+          carregandoStatusSensor ||
+          erroTiposSensor ||
+          erroStatusSensor ||
+          !dataInstalacaoNovoSensor ||
+          novoSensorDados.tipos.length === 0 ||
+          !novoSensorDados.status
+        "
+        (onClick)="salvarNovoSensor()">
+      </p-button>
+
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ====================================== -->
+<!-- MODAL: EDITAR SENSOR -->
+<!-- ====================================== -->
+
+<p-dialog
+  [header]="'Editar Sensor #' + sensorEmEdicao?.id"
+  [(visible)]="mostrarModalEditarSensor"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!salvandoEdicao"
+  [style]="{
+    width: '95vw',
+    maxWidth: '600px',
+    maxHeight: '90vh'
+  }"
+  [contentStyle]="{
+    'overflow-y': 'auto'
+  }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-4 pt-2">
+
+    <!-- SETOR -->
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold">Setor vinculado</label>
+
+      <div class="surface-100 border-round p-3">
+        <i class="pi pi-map-marker text-green-500 mr-2"></i>
+        {{ nomeSetor || 'Nome do setor indisponível' }}
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="flex flex-column gap-2">
+      <label for="dataEdicaoSensor" class="font-semibold">
+        Data de instalação *
+      </label>
+
+      <input
+        pInputText
+        id="dataEdicaoSensor"
+        type="date"
+        class="w-full"
+        [(ngModel)]="edicaoSensorDados.dataInstalacao" />
+    </div>
+
+    <!-- STATUS -->
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold">Status do sensor *</label>
+
+      <p-select
+        [options]="opcoesStatusCadastro"
+        [(ngModel)]="edicaoSensorDados.status"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione o status"
+        [disabled]="carregandoStatusSensor || erroStatusSensor"
+        appendTo="body"
+        scrollHeight="200px"
+        styleClass="w-full">
+      </p-select>
+
+      <small class="text-color-secondary">
+        Após a manutenção, o técnico poderá alterar o status
+        para Ativo quando o sensor estiver pronto para operar.
+      </small>
+    </div>
+
+    <!-- TIPOS -->
+    <div class="flex flex-column gap-3">
+      <label class="font-semibold">Tipos de Sensor *</label>
+
+      <div
+        *ngFor="let tipo of tiposSensorDisponiveis"
+        class="flex align-items-center gap-3">
+
+        <p-checkbox
+          [inputId]="'editar-' + tipo.value"
+          [value]="tipo.value"
+          [(ngModel)]="edicaoSensorDados.tipos">
+        </p-checkbox>
+
+        <label [for]="'editar-' + tipo.value">
+          {{ tipo.label }}
+        </label>
+      </div>
+    </div>
+
+    <!-- ERRO -->
+    <div
+      *ngIf="erroEdicao"
+      class="p-3 border-round text-red-500"
+      style="background: rgba(239,68,68,0.08)">
+      {{ erroEdicao }}
+    </div>
+
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="salvandoEdicao"
+        (onClick)="fecharModalEditarSensor()">
+      </p-button>
+
+      <p-button
+        label="Salvar Alterações"
+        icon="pi pi-check"
+        [loading]="salvandoEdicao"
+        [disabled]="
+          salvandoEdicao ||
+          carregandoTiposSensor ||
+          carregandoStatusSensor ||
+          erroTiposSensor ||
+          erroStatusSensor ||
+          edicaoSensorDados.tipos.length === 0 ||
+          !edicaoSensorDados.status ||
+          !edicaoSensorDados.dataInstalacao
+        "
+        (onClick)="salvarEdicaoSensor()">
+      </p-button>
+
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ====================================== -->
+<!-- MODAL: REGISTRAR MANUTENÇÃO -->
+<!-- ====================================== -->
+
+<p-dialog
+  [header]="'Registrar Manutenção - Sensor #' + sensorManutencao?.id"
+  [(visible)]="mostrarModalManutencao"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!salvandoManutencao"
+  [style]="{
+    width: '95vw',
+    maxWidth: '650px',
+    maxHeight: '90vh'
+  }"
+  [contentStyle]="{
+    'overflow-y': 'auto'
+  }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-4 pt-2">
+
+    <!-- SENSOR -->
+    <div class="surface-100 border-round p-3">
+      <div class="font-semibold">
+        <i class="pi pi-microchip text-green-500 mr-2"></i>
+        Sensor #{{ sensorManutencao?.id }}
+      </div>
+
+      <div class="text-color-secondary text-sm mt-2">
+        Setor: {{ nomeSetor || 'Não identificado' }}
+      </div>
+
+      <div class="text-color-secondary text-sm mt-1">
+        Status atual:
+        {{ formatarStatusSensor(sensorManutencao?.status || '') }}
+      </div>
+    </div>
+
+    <!-- TIPO DE MANUTENÇÃO -->
+    <div class="flex flex-column gap-2">
+      <label class="font-semibold">
+        Tipo de manutenção *
+      </label>
+
+      <p-select
+        [options]="opcoesTipoManutencao"
+        [(ngModel)]="manutencaoDados.tipoManutencao"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione o tipo"
+        [disabled]="carregandoTiposManutencao || erroTiposManutencao"
+        appendTo="body"
+        scrollHeight="200px"
+        styleClass="w-full">
+      </p-select>
+
+      <small *ngIf="carregandoTiposManutencao">
+        Carregando tipos de manutenção...
+      </small>
+
+      <small
+        *ngIf="erroTiposManutencao"
+        class="text-red-500">
+        Não foi possível carregar os tipos de manutenção.
+      </small>
+    </div>
+
+    <!-- DATA -->
+    <div class="flex flex-column gap-2">
+      <label for="dataManutencao" class="font-semibold">
+        Data da manutenção *
+      </label>
+
+      <input
+        pInputText
+        id="dataManutencao"
+        type="date"
+        class="w-full"
+        [(ngModel)]="manutencaoDados.dataManutencao" />
+    </div>
+
+    <!-- PROBLEMA -->
+    <div class="flex flex-column gap-2">
+      <label for="problemaManutencao" class="font-semibold">
+        Problema identificado / motivo *
+      </label>
+
+      <textarea
+        pTextarea
+        id="problemaManutencao"
+        rows="3"
+        class="w-full"
+        placeholder="Ex.: Sensor apresentando leituras incorretas..."
+        [(ngModel)]="manutencaoDados.descricaoProblema">
+      </textarea>
+    </div>
+
+    <!-- SOLUÇÃO -->
+    <div class="flex flex-column gap-2">
+      <label for="solucaoManutencao" class="font-semibold">
+        Serviço realizado / solução aplicada *
+      </label>
+
+      <textarea
+        pTextarea
+        id="solucaoManutencao"
+        rows="3"
+        class="w-full"
+        placeholder="Ex.: Realizada calibração e testes de leitura..."
+        [(ngModel)]="manutencaoDados.solucaoAplicada">
+      </textarea>
+    </div>
+
+    <!-- PEÇAS -->
+    <div class="flex flex-column gap-2">
+      <label for="pecasManutencao" class="font-semibold">
+        Peças substituídas ou utilizadas
+      </label>
+
+      <textarea
+        pTextarea
+        id="pecasManutencao"
+        rows="2"
+        class="w-full"
+        placeholder="Ex.: 1 bateria 18650, 1 conector..."
+        [(ngModel)]="manutencaoDados.pecasUtilizadas">
+      </textarea>
+
+      <small class="text-color-secondary">
+        As peças serão registradas junto à solução aplicada,
+        pois a entidade atual não possui campo separado.
+      </small>
+    </div>
+
+    <!-- TÉCNICO -->
+    <div class="flex flex-column gap-2">
+      <label for="tecnicoManutencao" class="font-semibold">
+        Técnico responsável *
+      </label>
+
+      <input
+        pInputText
+        id="tecnicoManutencao"
+        type="text"
+        class="w-full"
+        placeholder="Nome ou e-mail do técnico"
+        [(ngModel)]="manutencaoDados.tecnicoResponsavel" />
+    </div>
+
+    <!-- AVISO -->
+    <div class="surface-100 border-round p-3">
+      <i class="pi pi-info-circle text-blue-500 mr-2"></i>
+      <span class="text-sm text-color-secondary">
+        Registrar uma manutenção não reativa automaticamente o sensor.
+        Após verificar seu funcionamento, utilize Editar Sensor
+        para alterar o status para Ativo.
+      </span>
+    </div>
+
+    <!-- ERRO -->
+    <div
+      *ngIf="erroManutencao"
+      class="p-3 border-round text-red-500"
+      style="background: rgba(239,68,68,0.08)">
+      {{ erroManutencao }}
+    </div>
+
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="salvandoManutencao"
+        (onClick)="fecharModalManutencao()">
+      </p-button>
+
+      <p-button
+        label="Registrar Manutenção"
+        icon="pi pi-check"
+        [loading]="salvandoManutencao"
+        [disabled]="
+          salvandoManutencao ||
+          carregandoTiposManutencao ||
+          erroTiposManutencao ||
+          !manutencaoDados.tipoManutencao ||
+          !manutencaoDados.dataManutencao ||
+          !manutencaoDados.descricaoProblema.trim() ||
+          !manutencaoDados.solucaoAplicada.trim() ||
+          !manutencaoDados.tecnicoResponsavel.trim()
+        "
+        (onClick)="salvarManutencao()">
+      </p-button>
+
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<!-- ====================================== -->
+<!-- MODAL: HISTÓRICO DE MANUTENÇÕES -->
+<!-- ====================================== -->
+
+<p-dialog
+  [header]="'Histórico de Manutenções - Sensor #' + sensorHistorico?.id"
+  [(visible)]="mostrarModalHistorico"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{
+    width: '95vw',
+    maxWidth: '850px',
+    maxHeight: '90vh'
+  }"
+  [contentStyle]="{
+    'overflow-y': 'auto'
+  }"
+  appendTo="body">
+
+  <div class="flex flex-column gap-3 pt-2">
+
+    <!-- SENSOR -->
+    <div class="surface-100 border-round p-3">
+      <i class="pi pi-microchip text-green-500 mr-2"></i>
+
+      <span class="font-semibold">
+        Sensor #{{ sensorHistorico?.id }}
+      </span>
+
+      <span class="text-color-secondary ml-2">
+        {{ nomeSetor }}
+      </span>
+    </div>
+
+    <!-- CARREGAMENTO -->
+    <div *ngIf="carregandoHistorico" class="text-center p-5">
+      <i class="pi pi-spin pi-spinner text-3xl text-blue-500"></i>
+      <p>Carregando manutenções...</p>
+    </div>
+
+    <!-- ERRO -->
+    <div
+      *ngIf="erroHistorico && !carregandoHistorico"
+      class="p-3 text-red-500">
+      {{ erroHistorico }}
+    </div>
+
+    <!-- HISTÓRICO VAZIO -->
+    <div
+      *ngIf="
+        !carregandoHistorico &&
+        !erroHistorico &&
+        manutencoes.length === 0
+      "
+      class="text-center p-5 text-color-secondary">
+
+      <i class="pi pi-history text-3xl mb-3"></i>
+      <p>Nenhuma manutenção registrada para este sensor.</p>
+    </div>
+
+    <!-- TABELA DO HISTÓRICO -->
+    <p-table
+      *ngIf="
+        !carregandoHistorico &&
+        !erroHistorico &&
+        manutencoes.length > 0
+      "
+      [value]="manutencoes"
+      [paginator]="true"
+      [rows]="5"
+      [rowsPerPageOptions]="[5,10,20]"
+      [tableStyle]="{ 'min-width': '650px' }"
+      responsiveLayout="scroll">
+
+      <ng-template #header>
+        <tr>
+          <th>Data</th>
+          <th>Tipo</th>
+          <th>Técnico</th>
+          <th>Detalhes</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-manutencao>
+        <tr>
+
+          <td>
+            {{ formatarData(manutencao.dataManutencao) }}
+          </td>
+
+          <td>
+            <p-tag
+              [value]="formatarTipoManutencao(manutencao.tipoManutencao)"
+              severity="info">
+            </p-tag>
+          </td>
+
+          <td>
+            {{ manutencao.tecnicoResponsavel || 'Não informado' }}
+          </td>
+
+          <td>
+            <div class="flex flex-column gap-2">
+
+              <div>
+                <strong>Problema / motivo:</strong>
+                <div
+                  class="text-sm mt-1"
+                  style="white-space: pre-line">
+                  {{ manutencao.descricaoProblema || 'Não informado' }}
+                </div>
+              </div>
+
+              <div>
+                <strong>Solução e peças:</strong>
+                <div
+                  class="text-sm mt-1"
+                  style="white-space: pre-line">
+                  {{ manutencao.solucaoAplicada || 'Não informado' }}
+                </div>
+              </div>
+
+            </div>
+          </td>
+
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2">
+
+      <p-button
+        label="Atualizar"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="carregandoHistorico"
+        (onClick)="carregarHistoricoManutencoes()">
+      </p-button>
+
+      <p-button
+        label="Fechar"
+        (onClick)="fecharHistoricoManutencoes()">
+      </p-button>
+
+    </div>
+  </ng-template>
+</p-dialog>
