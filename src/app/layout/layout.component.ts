@@ -30,7 +30,6 @@ export class LayoutComponent {
     { label: 'Proprietários', icon: 'pi pi-users', route: '/admin/proprietarios' },
     { label: 'Sensores', icon: 'pi pi-wifi', route: '/admin/sensores' },
     { label: 'Tipos de Solo', icon: 'pi pi-globe', route: '/admin/tipo-solo' },
-    { label: 'Recomendações', icon: 'pi pi-chart-line', route: '/admin/recomendacoes' },
     { label: 'Propriedades', icon: 'pi pi-map', route: '/admin//propriedades' }
 
   ];
