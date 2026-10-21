@@ -6,6 +6,9 @@ import { PlantioService } from '../../../service/plantio.service';
 import { CulturaService } from '../../../service/cultura.service';
 import { TipoSoloService } from '../../../service/tipo-solo.service';
 import { Router } from '@angular/router';
+import { SensorService } from '../../../service/sensor.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 
 // Imports do PrimeNG
@@ -53,7 +56,8 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
   private cdr: ChangeDetectorRef,
   private culturaService: CulturaService,
   private tipoSoloService: TipoSoloService,
-  private router: Router
+  private router: Router,
+  private sensorService: SensorService,
   ) { }
 
 
@@ -90,37 +94,117 @@ export class GerenciarSetoresComponent implements OnInit, OnChanges {
       });
     }
 
-  carregarSetores() {
-      if (!this.propriedadeId) return; // Trava de segurança silenciosa
 
-      this.setorService.listarTodos().subscribe({
-        next: (dados: any[]) => {
+carregarSetores(): void {
+  if (!this.propriedadeId) return;
 
-          // Filtra silenciosamente (sem imprimir no console)
-          const setoresFiltrados = dados.filter(s => {
-            const idFazenda = s.propriedade?.id || s.propriedadeId;
-            return idFazenda == this.propriedadeId;
+  this.setorService.listarTodos().subscribe({
+    next: (dados: any[]) => {
+
+      // Filtra os setores pertencentes à propriedade
+      const setoresFiltrados = dados.filter(setor => {
+        const idFazenda =
+          setor.propriedade?.id || setor.propriedadeId;
+
+        return idFazenda == this.propriedadeId;
+      });
+
+      // Inicializa os cards
+      this.setores = setoresFiltrados.map(setor => ({
+        ...setor,
+
+        tipoSoloDescricao:
+          setor.tipoSolo?.descricao || 'Solo não definido',
+
+        culturaAtual:
+          setor.plantios && setor.plantios.length > 0
+            ? setor.plantios[0].cultura?.nomePopular
+            : 'Nenhuma cultura',
+
+        totalSensores: 0,
+        sensoresAtivos: 0,
+        sensoresInativos: 0,
+        sensoresManutencao: 0,
+
+        carregandoSensores: true,
+        erroSensores: false
+      }));
+
+      this.cdr.detectChanges();
+
+      if (this.setores.length === 0) return;
+
+      // Busca os sensores de todos os setores
+      const requisicoes = this.setores.map(setor =>
+        this.sensorService.listarPorSetor(setor.id).pipe(
+
+          map(sensores => ({
+            setorId: setor.id,
+            sensores,
+            erro: false
+          })),
+
+          catchError(erro => {
+            console.error(
+              `Erro ao carregar sensores do setor ${setor.id}`,
+              erro
+            );
+
+            return of({
+              setorId: setor.id,
+              sensores: [],
+              erro: true
+            });
+          })
+        )
+      );
+
+      forkJoin(requisicoes).subscribe({
+        next: resultados => {
+
+          this.setores = this.setores.map(setor => {
+
+            const resultado = resultados.find(
+              r => r.setorId === setor.id
+            );
+
+            if (!resultado) return setor;
+
+            const sensores = resultado.sensores;
+
+            return {
+              ...setor,
+
+              totalSensores: sensores.length,
+
+              sensoresAtivos: sensores.filter(
+                sensor => sensor.status === 'ATIVO'
+              ).length,
+
+              sensoresInativos: sensores.filter(
+                sensor => sensor.status === 'INATIVO'
+              ).length,
+
+              sensoresManutencao: sensores.filter(
+                sensor => sensor.status === 'MANUTENCAO'
+              ).length,
+
+              carregandoSensores: false,
+              erroSensores: resultado.erro
+            };
           });
 
-          // Monta os cards
-          this.setores = setoresFiltrados.map(setor => ({
-            ...setor,
-            tipoSoloDescricao: setor.tipoSolo?.descricao || 'Solo não definido',
-            culturaAtual: setor.plantios && setor.plantios.length > 0
-                          ? setor.plantios[0].cultura?.nomePopular
-                          : 'Nenhuma cultura',
-            totalSensores: 0,
-            sensoresOffline: 0
-          }));
-
-          // A MÁGICA ACONTECE AQUI: Obriga o Angular a desenhar os cards na tela!
           this.cdr.detectChanges();
-        },
-        error: (err: any) => {
-          console.error('Erro ao buscar setores', err);
         }
       });
+    },
+
+    error: err => {
+      console.error('Erro ao buscar setores', err);
     }
+  });
+}
+
 
     // 4. O método que busca os solos no banco
       carregarSolos() {
