@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { ProprietarioService } from '../../service/proprietario.service';
 import { ProprietarioRequestDTO, ProprietarioResponseDTO } from '../../models/proprietario.model';
+import { PopoverModule } from 'primeng/popover';
 
 @Component({
   selector: 'app-proprietario',
@@ -21,7 +22,8 @@ import { ProprietarioRequestDTO, ProprietarioResponseDTO } from '../../models/pr
     DialogModule,
     InputTextModule,
     PasswordModule,
-    ToastModule
+    ToastModule,
+    PopoverModule
   ],
   providers: [MessageService],
   templateUrl: './proprietarios.component.html',

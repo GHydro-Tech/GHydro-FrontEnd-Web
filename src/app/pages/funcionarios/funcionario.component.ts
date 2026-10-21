@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { FuncionarioRequestDTO, FuncionarioResponseDTO } from '../../models/funcionario.model';
 import { UserRole } from '../../models/enums/userRole.enum';
 import { FuncionarioService } from '../../service/funcionario.service';
+import { PopoverModule } from 'primeng/popover';  
 
 @Component({
   selector: 'app-funcionario.component',
@@ -24,7 +25,8 @@ import { FuncionarioService } from '../../service/funcionario.service';
     InputTextModule,
     PasswordModule,
     SelectModule,
-    ToastModule
+    ToastModule,
+    PopoverModule,
   ],
   providers: [MessageService],
   templateUrl: './funcionario.component.html',

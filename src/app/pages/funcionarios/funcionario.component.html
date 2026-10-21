@@ -9,7 +9,6 @@
   <p-table [value]="funcionarios" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
     <ng-template #header>
       <tr>
-        <th>ID</th>
         <th>Nome</th>
         <th>CPF</th>
         <th>Telefone</th>
@@ -21,7 +20,6 @@
 
     <ng-template #body let-func>
       <tr>
-        <td>{{ func.id }}</td>
         <td>{{ func.nomeFuncionario }}</td>
         <td>{{ func.cpfFuncionario }}</td>
         <td>{{ func.telefoneFuncionario }}</td>
@@ -34,14 +32,47 @@
           </span>
         </td>
         <td class="text-right">
-          <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarFuncionario(func)"></p-button>
-          <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(func.id)"></p-button>
+          <!-- Botão gatilho do Popover -->
+          <p-button 
+            icon="pi pi-ellipsis-v" 
+            [rounded]="true" 
+            [text]="true" 
+            severity="secondary" 
+            (onClick)="menuAcoes.toggle($event)">
+          </p-button>
+
+          <!-- Menu de Ações via Popover -->
+          <p-popover 
+            #menuAcoes 
+            appendTo="body">
+            <div class="menu-opcoes">
+              
+              <button 
+                type="button" 
+                class="menu-item"
+                (click)="menuAcoes.hide(); editarFuncionario(func)">
+                <i class="pi pi-pencil text-blue-500"></i>
+                <span>Editar Funcionário</span>
+              </button>
+
+              <div class="menu-divisor"></div>
+
+              <button 
+                type="button" 
+                class="menu-item menu-item-excluir"
+                (click)="menuAcoes.hide(); deletar(func.id)">
+                <i class="pi pi-trash"></i>
+                <span>Excluir Funcionário</span>
+              </button>
+
+            </div>
+          </p-popover>
         </td>
       </tr>
     </ng-template>
 
     <ng-template #emptymessage>
-      <tr><td colspan="7" class="text-center p-4">Nenhum funcionário encontrado.</td></tr>
+      <tr><td colspan="6" class="text-center p-4">Nenhum funcionário encontrado.</td></tr>
     </ng-template>
   </p-table>
 </div>
