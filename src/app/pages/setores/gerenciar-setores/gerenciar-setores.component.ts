@@ -218,80 +218,87 @@ carregarSetores(): void {
         });
       }
 
-  salvarSetor() {
-      // 1. Monta o objeto do Setor com validação de segurança (usando o '?.' ou if ternário)
-      const payloadSetor = {
-        id: this.novoSetor.id,
-        nome: this.novoSetor.nome,
-        propriedade: { id: this.propriedadeId },
-        // Só manda o tipoSolo se o utilizador tiver selecionado algum
-        tipoSolo: this.novoSetor.tipoSolo ? { id: this.novoSetor.tipoSolo.id } : null,
-        poligonoGeografico: this.novoSetor.poligono || this.novoSetor.poligonoGeografico
-      };
 
-      // 2. Salva o Setor
-      this.setorService.salvar(payloadSetor).subscribe({
-        next: (setorSalvo: any) => {
+salvarSetor(): void {
+  const payloadSetor = {
+    id: this.novoSetor.id,
+    nome: this.novoSetor.nome,
+    propriedade: { id: this.propriedadeId },
+    tipoSolo: this.novoSetor.tipoSolo
+      ? { id: this.novoSetor.tipoSolo.id }
+      : null,
+    poligonoGeografico:
+      this.novoSetor.poligono || this.novoSetor.poligonoGeografico
+  };
 
-          // --- MODO EDIÇÃO ---
-          if (this.modoEdicao) {
-            this.mostrarModalSetor = false; // FECHA O MODAL AQUI
-            this.carregarSetores();         // ATUALIZA OS CARDS AQUI
-            alert('Setor atualizado com sucesso!');
-            return;
+  const requisicao = this.modoEdicao
+    ? this.setorService.atualizar(this.novoSetor.id, payloadSetor)
+    : this.setorService.salvar(payloadSetor);
+
+  requisicao.subscribe({
+    next: (setorSalvo: any) => {
+
+      // EDIÇÃO
+      if (this.modoEdicao) {
+        this.mostrarModalSetor = false;
+        this.carregarSetores();
+        alert('Setor atualizado com sucesso!');
+        return;
+      }
+
+      // CADASTRO COM CULTURA
+      if (this.novoSetor.cultura?.id) {
+
+        const dataPlantioFormatada = this.novoSetor.dataPlantio
+          ? this.novoSetor.dataPlantio.toISOString().split('T')[0]
+          : null;
+
+        const dataColheitaFormatada = this.novoSetor.dataColheita
+          ? this.novoSetor.dataColheita.toISOString().split('T')[0]
+          : null;
+
+        const payloadPlantio: any = {
+          cultura_id: this.novoSetor.cultura.id,
+          setor_id: setorSalvo.id,
+          cultura: { id: this.novoSetor.cultura.id },
+          setor: { id: setorSalvo.id },
+          dataPlantio: dataPlantioFormatada,
+          dataColheitaEstimada: dataColheitaFormatada,
+          statusPlantio: 'EM_ANDAMENTO'
+        };
+
+        this.plantioService.salvar(payloadPlantio).subscribe({
+          next: () => {
+            this.mostrarModalSetor = false;
+            this.carregarSetores();
+            alert('Setor e cultura registrados com sucesso!');
+          },
+
+          error: (errPlantio: any) => {
+            console.error('Erro ao salvar plantio', errPlantio);
+            this.mostrarModalSetor = false;
+            this.carregarSetores();
+            alert('Setor criado, mas ocorreu um erro ao registrar a cultura.');
           }
+        });
 
-          // --- MODO CRIAÇÃO (Novo Setor) ---
-          // Verifica se o usuário preencheu uma cultura. Se sim, cria o plantio.
-          if (this.novoSetor.cultura && this.novoSetor.cultura.id) {
+      } else {
 
-            const dataPlantioFormatada = this.novoSetor.dataPlantio
-              ? this.novoSetor.dataPlantio.toISOString().split('T')[0]
-              : null;
+        // CADASTRO SEM CULTURA
+        this.mostrarModalSetor = false;
+        this.carregarSetores();
+        alert('Setor criado com sucesso (área em descanso)!');
 
-            const dataColheitaFormatada = this.novoSetor.dataColheita
-              ? this.novoSetor.dataColheita.toISOString().split('T')[0]
-              : null;
+      }
+    },
 
-            const payloadPlantio: any = {
-              cultura: { id: this.novoSetor.cultura.id },
-              setor: { id: setorSalvo.id },
-              dataPlantio: dataPlantioFormatada,
-              dataColheitaEstimada: dataColheitaFormatada,
-              statusPlantio: 'EM_ANDAMENTO'
-            };
-
-            // 3. Salva o Plantio vinculado ao Setor
-            this.plantioService.salvar(payloadPlantio).subscribe({
-              next: () => {
-                this.mostrarModalSetor = false; // FECHA O MODAL AQUI
-                this.carregarSetores();         // ATUALIZA OS CARDS AQUI
-                alert('Setor e Cultura registados com sucesso!');
-              },
-              error: (errPlantio: any) => {
-                console.error('Erro ao salvar plantio', errPlantio);
-                alert('Setor criado, mas ocorreu um erro ao registar a cultura.');
-
-                // Mesmo dando erro na cultura, o setor foi criado. Fecha o modal!
-                this.mostrarModalSetor = false;
-                this.carregarSetores();
-              }
-            });
-
-          } else {
-            // Cenário onde o utilizador criou o Setor, mas deixou a Cultura em branco (Setor em Pousio/Descanso)
-            this.mostrarModalSetor = false; // FECHA O MODAL AQUI
-            this.carregarSetores();         // ATUALIZA OS CARDS AQUI
-            alert('Setor criado com sucesso (Área em descanso)!');
-          }
-
-        },
-        error: (errSetor: any) => {
-          console.error('Erro ao salvar setor', errSetor);
-          alert('Erro ao salvar o Setor. Verifique o console.');
-        }
-      });
+    error: (errSetor: any) => {
+      console.error('Erro ao salvar setor', errSetor);
+      alert('Erro ao salvar o setor. Verifique o console.');
     }
+  });
+}
+
 
   abrirModalEdicaoSetor(setor: any) {
       this.modoEdicao = true;
