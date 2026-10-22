@@ -1,35 +1,61 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { LeituraSensor } from '../models/leitura-sensor.model';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class LeituraSensorService {
 
-    private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/leitura-sensores';
+  private http = inject(HttpClient);
 
-    listarTodos(): Observable<LeituraSensor[]> {
-        return this.http.get<LeituraSensor[]>(this.API_URL);
-    }
+  private readonly API_URL =
+    'http://localhost:8080/leituraSensor';
 
-    buscarPorId(id: number): Observable<LeituraSensor> {
-        return this.http.get<LeituraSensor>(`${this.API_URL}/${id}`);
-    }
+  // Lista todas as leituras
+  listarTodos(): Observable<LeituraSensor[]> {
+    return this.http.get<LeituraSensor[]>(this.API_URL);
+  }
 
-    // Omite o ID, pois será gerado pelo BD
-    salvar(leituraSensor: LeituraSensor): Observable<LeituraSensor> {
-        return this.http.post<LeituraSensor>(this.API_URL, leituraSensor);
-    }
+  // Busca uma leitura pelo ID
+  buscarPorId(id: number): Observable<LeituraSensor> {
+    return this.http.get<LeituraSensor>(
+      `${this.API_URL}/${id}`
+    );
+  }
 
-    atualizar(id: number, leituraSensor: Partial<LeituraSensor>): Observable<LeituraSensor> {
-        // Partial pois em um PUT/PATCH podemos não querer enviar o objeto completo
-        return this.http.put<LeituraSensor>(`${this.API_URL}/${id}`, leituraSensor);
-    }
+  // Busca o histórico de leituras de um sensor
+  listarPorSensor(sensorId: number): Observable<LeituraSensor[]> {
+    return this.http.get<LeituraSensor[]>(
+      `${this.API_URL}/sensor/${sensorId}`
+    );
+  }
 
-    deletar(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.API_URL}/${id}`);
-    }
+  // Cadastra uma leitura
+  salvar(leituraSensor: LeituraSensor): Observable<LeituraSensor> {
+    return this.http.post<LeituraSensor>(
+      this.API_URL,
+      leituraSensor
+    );
+  }
+
+  // Atualiza uma leitura
+  atualizar(
+    id: number,
+    leituraSensor: Partial<LeituraSensor>
+  ): Observable<LeituraSensor> {
+    return this.http.put<LeituraSensor>(
+      `${this.API_URL}/${id}`,
+      leituraSensor
+    );
+  }
+
+  // Exclui uma leitura
+  deletar(id: number): Observable<void> {
+    return this.http.delete<void>(
+      `${this.API_URL}/${id}/`
+    );
+  }
 }

@@ -1,0 +1,517 @@
+
+<div class="dashboard">
+
+  <!-- CABEÇALHO -->
+  <div class="dashboard-header">
+    <div>
+      <h1>Visão Geral</h1>
+    </div>
+
+    <div class="dashboard-actions">
+      <p-select
+        [options]="opcoesPropriedades"
+        [(ngModel)]="filtroPropriedade"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Todas as propriedades"
+        [filter]="true"
+        filterBy="label"
+        appendTo="body"
+        (onChange)="aplicarFiltro()"
+        styleClass="filtro-propriedade">
+      </p-select>
+
+      <p-button
+        icon="pi pi-refresh"
+        label="Atualizar"
+        severity="secondary"
+        [outlined]="true"
+        [loading]="atualizando"
+        (onClick)="carregarDashboard()">
+      </p-button>
+    </div>
+  </div>
+
+  <div class="dashboard-atualizacao" *ngIf="ultimaAtualizacao">
+    <i class="pi pi-clock"></i>
+    Última atualização:
+    {{ ultimaAtualizacao | date:'dd/MM/yyyy HH:mm:ss' }}
+    <span>· Atualização automática a cada 60 segundos</span>
+  </div>
+
+  <!-- ERROS -->
+  <div *ngIf="erro" class="mensagem-erro">
+    <i class="pi pi-exclamation-triangle"></i>
+    {{ erro }}
+  </div>
+
+  <div *ngIf="avisos.length" class="mensagem-aviso">
+    <i class="pi pi-info-circle"></i>
+    <span>
+      Alguns dados podem estar desatualizados:
+      {{ avisos.join(' ') }}
+    </span>
+  </div>
+
+  <div *ngIf="carregando" class="dashboard-loading">
+    <i class="pi pi-spin pi-spinner"></i>
+    Carregando informações do GHydro...
+  </div>
+
+  <ng-container *ngIf="!carregando">
+
+    <!-- INDICADORES GERAIS -->
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Monitoramento Geral</h2>
+          <p>Resumo das operações e dos equipamentos</p>
+        </div>
+      </div>
+
+      <div class="indicadores-grid">
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Propriedades</span>
+            <i class="pi pi-map-marker azul"></i>
+          </div>
+          <strong>{{ indicadores.propriedades }}</strong>
+          <small>Propriedades cadastradas</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Setores</span>
+            <i class="pi pi-th-large azul"></i>
+          </div>
+          <strong>{{ indicadores.setores }}</strong>
+          <small>Setores cadastrados</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Plantios ativos</span>
+            <i class="pi pi-sun verde"></i>
+          </div>
+          <strong class="verde">
+            {{ indicadores.plantiosAtivos }}
+          </strong>
+          <small>Plantios em andamento</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Safras concluídas</span>
+            <i class="pi pi-check-circle verde"></i>
+          </div>
+          <strong>{{ indicadores.safrasConcluidas }}</strong>
+          <small>Plantios concluídos</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Sensores ativos</span>
+            <i class="pi pi-wifi verde"></i>
+          </div>
+          <strong class="verde">
+            {{ indicadores.sensoresAtivos }}
+          </strong>
+          <small>Funcionando normalmente</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Sem resposta</span>
+            <i class="pi pi-exclamation-circle laranja"></i>
+          </div>
+          <strong class="laranja">
+            {{ indicadores.sensoresSemResposta }}
+          </strong>
+          <small>Sensores sem comunicação</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Bateria baixa</span>
+            <i class="pi pi-bolt vermelho"></i>
+          </div>
+          <strong class="vermelho">
+            {{ indicadores.bateriasBaixas }}
+          </strong>
+          <small>Bateria igual ou inferior a 20%</small>
+        </div>
+
+        <div class="indicador-card">
+          <div class="indicador-topo">
+            <span>Em manutenção</span>
+            <i class="pi pi-wrench laranja"></i>
+          </div>
+          <strong>{{ indicadores.sensoresManutencao }}</strong>
+          <small>Sensores em manutenção</small>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CENTRAL DE ALERTAS -->
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>
+            <i class="pi pi-exclamation-triangle titulo-icone"></i>
+            Central de Alertas
+          </h2>
+          <p>Ocorrências que precisam de acompanhamento</p>
+        </div>
+
+        <span class="contador-alertas">
+          {{ totalAlertas }} ocorrências
+        </span>
+      </div>
+
+      <div class="painel">
+
+        <div *ngIf="alertas.length === 0" class="estado-vazio">
+          <i class="pi pi-check-circle verde"></i>
+          <h3>Nenhum alerta identificado</h3>
+          <p>
+            Não há sensores sem resposta, em manutenção
+            ou com bateria baixa nos dados disponíveis.
+          </p>
+        </div>
+
+        <div
+          *ngFor="let alerta of alertas; trackBy: trackById"
+          class="alerta-item"
+          [ngClass]="alerta.severidade">
+
+          <div class="alerta-icone">
+            <i class="pi" [ngClass]="alerta.icone"></i>
+          </div>
+
+          <div class="alerta-conteudo">
+            <strong>{{ alerta.titulo }}</strong>
+            <p>{{ alerta.descricao }}</p>
+
+            <div class="alerta-local">
+              <i class="pi pi-map-marker"></i>
+              {{ alerta.propriedade }}
+              <span>·</span>
+              {{ alerta.setor }}
+            </div>
+          </div>
+
+          <div class="alerta-acoes">
+            <p-tag
+              [value]="
+                alerta.severidade === 'danger' ? 'Crítico' :
+                alerta.severidade === 'warn' ? 'Atenção' :
+                'Informativo'
+              "
+              [severity]="alerta.severidade">
+            </p-tag>
+
+            <p-button
+              label="Ver sensor"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              [text]="true"
+              size="small"
+              (onClick)="abrirSensor(alerta.sensorId)">
+            </p-button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PLANTIOS E SAFRAS -->
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>
+            <i class="pi pi-sun titulo-icone"></i>
+            Plantios e Safras
+          </h2>
+          <p>Panorama da produção agrícola</p>
+        </div>
+      </div>
+
+      <div class="plantios-indicadores">
+
+        <div class="plantio-card">
+          <i class="pi pi-sun verde"></i>
+          <div>
+            <strong>{{ indicadores.plantiosAtivos }}</strong>
+            <span>Em andamento</span>
+          </div>
+        </div>
+
+
+        <div class="plantio-card">
+          <i class="pi pi-map-marker azul"></i>
+          <div>
+            <strong>{{ indicadores.setoresComPlantio }}</strong>
+            <span>Setores com plantio ativo</span>
+          </div>
+        </div>
+
+
+        <div class="plantio-card">
+          <i class="pi pi-check-circle verde"></i>
+          <div>
+            <strong>{{ indicadores.safrasConcluidas }}</strong>
+            <span>Concluídos</span>
+          </div>
+        </div>
+
+        <div class="plantio-card">
+          <i class="pi pi-pause-circle laranja"></i>
+          <div>
+            <strong>{{ indicadores.setoresDescanso }}</strong>
+            <span>Setores sem plantio ativo</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="dashboard-duas-colunas">
+
+        <!-- PRÓXIMAS COLHEITAS -->
+        <div class="painel">
+          <div class="painel-header">
+            <h3>Próximas Colheitas</h3>
+            <span>Previsões cadastradas</span>
+          </div>
+
+          <p-table
+            [value]="colheitas"
+            [scrollable]="true"
+            scrollHeight="320px">
+
+            <ng-template #header>
+              <tr>
+                <th>Propriedade / Setor</th>
+                <th>Cultura</th>
+                <th>Previsão</th>
+              </tr>
+            </ng-template>
+
+            <ng-template #body let-colheita>
+              <tr>
+                <td>
+                  <strong>{{ colheita.propriedade }}</strong>
+                  <div class="tabela-subtexto">
+                    {{ colheita.setor }}
+                  </div>
+                </td>
+
+                <td>{{ colheita.cultura }}</td>
+
+                <td>
+                  <div>
+                    {{ colheita.data | date:'dd/MM/yyyy' }}
+                  </div>
+
+                  <p-tag
+                    *ngIf="colheita.atrasada"
+                    value="Previsão vencida"
+                    severity="warn">
+                  </p-tag>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="3" class="tabela-vazia">
+                  Nenhuma colheita prevista cadastrada.
+                </td>
+              </tr>
+            </ng-template>
+
+          </p-table>
+        </div>
+
+        <!-- CULTURAS MAIS PLANTADAS -->
+        <div class="painel">
+          <div class="painel-header">
+            <h3>Culturas Mais Plantadas</h3>
+            <span>Quantidade de registros</span>
+          </div>
+
+          <div
+            *ngIf="culturasMaisPlantadas.length === 0"
+            class="estado-vazio compacto">
+            <i class="pi pi-sun"></i>
+            <p>Nenhum plantio registrado.</p>
+          </div>
+
+          <div
+            *ngFor="let cultura of culturasMaisPlantadas"
+            class="cultura-item">
+
+            <div class="cultura-info">
+              <span>{{ nomeCulturaPorId(cultura.id) }}</span>
+              <strong>{{ cultura.quantidade }}</strong>
+            </div>
+
+            <div class="barra-fundo">
+              <div
+                class="barra-preenchimento"
+                [style.width.%]="
+                  culturasMaisPlantadas[0].quantidade > 0
+                    ? cultura.quantidade /
+                      culturasMaisPlantadas[0].quantidade * 100
+                    : 0
+                ">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RESUMO POR PROPRIEDADE -->
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>
+            <i class="pi pi-map-marker titulo-icone"></i>
+            Resumo por Propriedade
+          </h2>
+          <p>Compare a situação das propriedades cadastradas</p>
+        </div>
+      </div>
+
+      <div class="painel">
+        <p-table
+          [value]="resumoPropriedades"
+          [paginator]="true"
+          [rows]="8"
+          [rowsPerPageOptions]="[8, 15, 30]"
+          [tableStyle]="{ 'min-width': '700px' }">
+
+          <ng-template #header>
+            <tr>
+              <th>Propriedade</th>
+              <th>Setores</th>
+              <th>Plantios ativos</th>
+              <th>Sensores</th>
+              <th>Alertas</th>
+              <th>Ações</th>
+            </tr>
+          </ng-template>
+
+          <ng-template #body let-propriedade>
+            <tr>
+
+              <td>
+                <div class="nome-propriedade">
+                  <i class="pi pi-map-marker azul"></i>
+                  <strong>{{ propriedade.nome }}</strong>
+                </div>
+              </td>
+
+              <td>{{ propriedade.setores }}</td>
+
+              <td>{{ propriedade.plantios }}</td>
+
+              <td>{{ propriedade.sensores }}</td>
+
+              <td>
+                <p-tag
+                  [value]="
+                    propriedade.alertas === 0
+                      ? 'Sem alertas'
+                      : propriedade.alertas + ' alerta(s)'
+                  "
+                  [severity]="
+                    propriedade.alertas === 0
+                      ? 'success'
+                      : 'warn'
+                  ">
+                </p-tag>
+              </td>
+
+              <td>
+                <p-button
+                  icon="pi pi-arrow-right"
+                  label="Detalhes"
+                  [text]="true"
+                  size="small"
+                  (onClick)="abrirPropriedade(propriedade.id)">
+                </p-button>
+              </td>
+
+            </tr>
+          </ng-template>
+
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="6" class="tabela-vazia">
+                Nenhuma propriedade encontrada.
+              </td>
+            </tr>
+          </ng-template>
+
+        </p-table>
+      </div>
+    </section>
+
+    <!-- ÚLTIMAS ATIVIDADES -->
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>
+            <i class="pi pi-history titulo-icone"></i>
+            Últimas Atividades
+          </h2>
+          <p>Leituras, registros de plantio e colheitas recentes</p>
+        </div>
+      </div>
+
+      <div class="painel atividades-painel">
+
+        <div
+          *ngIf="atividades.length === 0"
+          class="estado-vazio">
+          <i class="pi pi-clock"></i>
+          <h3>Nenhuma atividade encontrada</h3>
+          <p>Os registros recentes aparecerão aqui.</p>
+        </div>
+
+        <div
+          *ngFor="let atividade of atividades; trackBy: trackById"
+          class="atividade-item">
+
+          <div class="atividade-icone">
+            <i class="pi" [ngClass]="atividade.icone"></i>
+          </div>
+
+          <div class="atividade-conteudo">
+            <strong>{{ atividade.titulo }}</strong>
+            <p>{{ atividade.descricao }}</p>
+          </div>
+
+          <span class="atividade-data">
+            {{ atividade.data | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+
+        </div>
+
+      </div>
+    </section>
+
+  </ng-container>
+
+</div>

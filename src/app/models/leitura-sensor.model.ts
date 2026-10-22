@@ -1,9 +1,18 @@
+
 import { UnidadeMedida } from './enums/unidade-medida.enum';
 
 export interface LeituraSensor {
-    id?: number;
-    sensor_id: number;
-    timeStamp: Date | string; // DateTime
-    valorTratado: number;
-    unidade: UnidadeMedida;
+  id?: number;
+
+  sensorId: number;
+
+  timestamp: string;
+
+  valorBruto: number;
+
+  valorTratado: number;
+
+  unidadeMedida: UnidadeMedida;
+
+  bateriaPorcentagem: number;
 }
