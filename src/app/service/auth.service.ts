@@ -43,6 +43,24 @@ export class AuthService {
     return !!this.obterToken();
   }
 
+  /**
+   * Extrai o nome completo ou sub do payload do JWT
+   */
+  getNomeUsuarioLogado(): string {
+    const token = this.obterToken();
+    if (!token) return 'Usuário';
+
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = JSON.parse(atob(payloadBase64));
+      
+      // Retorna 'nome', 'sub' ou 'email' contido no payload do seu Spring Boot JWT
+      return payloadJson.nome || payloadJson.sub || 'Usuário';
+    } catch {
+      return 'Usuário';
+    }
+  }
+
   getPerfilAtual(): UserRole | null {
     const token = this.obterToken();
     if (!token) return null;
