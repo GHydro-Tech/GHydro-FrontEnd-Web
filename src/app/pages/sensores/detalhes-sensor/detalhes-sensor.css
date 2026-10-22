@@ -1,0 +1,14 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .p-card {
+  border-radius: 14px;
+}
+
+:host ::ng-deep .p-chart {
+  display: block;
+  width: 100%;
+}
