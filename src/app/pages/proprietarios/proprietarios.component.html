@@ -9,7 +9,6 @@
   <p-table [value]="proprietarios" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
     <ng-template #header>
       <tr>
-        <th>ID</th>
         <th>Nome Completo</th>
         <th>CPF</th>
         <th>E-mail</th>
@@ -20,7 +19,6 @@
 
     <ng-template #body let-prop>
       <tr>
-        <td>{{ prop.id }}</td>
         <td>{{ prop.nome }}</td>
         <td>{{ prop.cpf }}</td>
         <td>{{ prop.email }}</td>
@@ -30,14 +28,47 @@
           </span>
         </td>
         <td class="text-right">
-          <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarProprietario(prop)"></p-button>
-          <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(prop.id)"></p-button>
+          <!-- Botão gatilho do Popover -->
+          <p-button 
+            icon="pi pi-ellipsis-v" 
+            [rounded]="true" 
+            [text]="true" 
+            severity="secondary" 
+            (onClick)="menuAcoes.toggle($event)">
+          </p-button>
+
+          <!-- Menu de Ações via Popover -->
+          <p-popover 
+            #menuAcoes 
+            appendTo="body">
+            <div class="menu-opcoes">
+              
+              <button 
+                type="button" 
+                class="menu-item"
+                (click)="menuAcoes.hide(); editarProprietario(prop)">
+                <i class="pi pi-pencil text-blue-500"></i>
+                <span>Editar Produtor</span>
+              </button>
+
+              <div class="menu-divisor"></div>
+
+              <button 
+                type="button" 
+                class="menu-item menu-item-excluir"
+                (click)="menuAcoes.hide(); deletar(prop.id)">
+                <i class="pi pi-trash"></i>
+                <span>Excluir Produtor</span>
+              </button>
+
+            </div>
+          </p-popover>
         </td>
       </tr>
     </ng-template>
 
     <ng-template #emptymessage>
-      <tr><td colspan="6" class="text-center p-4">Nenhum proprietário encontrado.</td></tr>
+      <tr><td colspan="5" class="text-center p-4">Nenhum proprietário encontrado.</td></tr>
     </ng-template>
   </p-table>
 </div>
