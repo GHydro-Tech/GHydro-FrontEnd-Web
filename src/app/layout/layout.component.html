@@ -3,20 +3,27 @@
 
     <!-- BARRA LATERAL (SIDEBAR) -->
     <div class="hidden lg:flex flex-column w-16rem surface-card border-right-1 surface-border shadow-1 z-1">
-        
-        <!-- Logo -->
-        <div class="h-5rem flex align-items-center px-4 border-bottom-1 surface-border">
-            <i class="pi pi-droplet text-primary text-3xl mr-2"></i>
-            <span class="text-2xl font-bold text-900">GHydro</span>
-        </div>
 
-        <!-- Menu de Navegação -->
+
+
+      <!-- Logo GHydro centralizada -->
+      <div class="h-5rem flex align-items-center justify-content-center border-bottom-1 surface-border">
+        <img
+          src="/images/logo-ghydro.png"
+          alt="Logo GHydro"
+          style="width: 130px; height: 72px; object-fit: contain;"
+        />
+      </div>
+
+
+
+      <!-- Menu de Navegação -->
         <div class="flex-1 overflow-y-auto py-4 px-3">
             <ul class="list-none p-0 m-0 flex flex-column gap-2">
                 @for (item of menuItems; track item.route) {
                     <li>
-                        <a [routerLink]="item.route" 
-                           routerLinkActive="bg-primary-50 text-primary font-semibold" 
+                        <a [routerLink]="item.route"
+                           routerLinkActive="bg-primary-50 text-primary font-semibold"
                            [routerLinkActiveOptions]="{exact: false}"
                            class="p-ripple flex align-items-center cursor-pointer p-3 border-round-lg text-700 hover:surface-hover transition-colors transition-duration-150 text-decoration-none">
                             <i [class]="item.icon + ' text-xl mr-3'"></i>
@@ -35,10 +42,10 @@
 
     <!-- ÁREA PRINCIPAL -->
     <div class="flex-1 flex flex-column overflow-hidden relative">
-        
+
         <!-- CABEÇALHO (TOPBAR) -->
         <div class="h-5rem surface-card border-bottom-1 surface-border flex align-items-center justify-content-between px-4 shadow-1 z-1">
-            
+
             <!-- Botão Menu Mobile -->
             <div>
                 <p-button icon="pi pi-bars" [rounded]="true" [text]="true" styleClass="lg:hidden text-700 text-2xl"></p-button>
@@ -47,16 +54,16 @@
             <!-- Perfil e Ações do Usuário (Dinamizado) -->
             <div class="flex align-items-center gap-3">
                 <p-button icon="pi pi-bell" [rounded]="true" [text]="true" severity="secondary"></p-button>
-                
+
                 <div class="flex align-items-center gap-2 cursor-pointer p-2 border-round hover:surface-hover transition-colors">
                     <!-- Avatar exibindo a primeira letra do nome com fundo colorido -->
-                    <p-avatar 
-                      [label]="inicialNome" 
-                      shape="circle" 
+                    <p-avatar
+                      [label]="inicialNome"
+                      shape="circle"
                       size="normal"
                       styleClass="bg-primary text-white font-bold">
                     </p-avatar>
-                    
+
                     <!-- Primeiro nome dinâmico -->
                     <span class="font-medium text-900 hidden sm:block">{{ primeiroNome }}</span>
                     <i class="pi pi-angle-down text-700 hidden sm:block"></i>
