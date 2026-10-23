@@ -43,30 +43,12 @@ export class AuthService {
     return !!this.obterToken();
   }
 
-  /**
-   * Extrai o nome completo ou sub do payload do JWT
-   */
-  getNomeUsuarioLogado(): string {
-    const token = this.obterToken();
-    if (!token) return 'Usuário';
-
-    try {
-      const payloadBase64 = token.split('.')[1];
-      const payloadJson = JSON.parse(atob(payloadBase64));
-      
-      // Retorna 'nome', 'sub' ou 'email' contido no payload do seu Spring Boot JWT
-      return payloadJson.nome || payloadJson.sub || 'Usuário';
-    } catch {
-      return 'Usuário';
-    }
-  }
-
+  // Extrai e retorna a UserRole (ADMIN ou TECNICO) contida na claim 'role' do JWT
   getPerfilAtual(): UserRole | null {
     const token = this.obterToken();
     if (!token) return null;
 
     try {
-      // Extrai a role a partir do payload do JWT
       const payloadBase64 = token.split('.')[1];
       const payloadJson = JSON.parse(atob(payloadBase64));
       return payloadJson.role as UserRole;
@@ -74,4 +56,28 @@ export class AuthService {
       return null;
     }
   }
+
+
+  // Retorna o nome completo gravado no token para exibição no Popover no Layout
+  getNomeUsuarioLogado(): string {
+    const token = this.obterToken();
+    if (!token) return 'Usuário';
+
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = JSON.parse(atob(payloadBase64));
+      return payloadJson.nome || 'Usuário';
+    } catch {
+      return 'Usuário';
+    }
+  }
+
+  // Retorna a role formatada para exibição no Popover no Layout ("Administrador" ou "Técnico")
+  getRoleFormatada(): string {
+    const role = this.getPerfilAtual();
+    if (role === UserRole.ADMIN) return 'Administrador';
+    if (role === UserRole.TECNICO) return 'Técnico';
+    return '';
+  }
+  
 }

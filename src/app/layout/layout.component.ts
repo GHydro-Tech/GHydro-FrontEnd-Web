@@ -8,6 +8,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { AuthService } from '../service/auth.service';
+import { Popover } from 'primeng/popover';
 
 @Component({
   selector: 'app-layout',
@@ -19,7 +20,8 @@ import { AuthService } from '../service/auth.service';
     RouterLinkActive,
     ButtonModule,
     AvatarModule,
-    TooltipModule
+    TooltipModule,
+    Popover
   ],
   templateUrl: './layout.component.html'
 })
@@ -29,6 +31,7 @@ export class LayoutComponent implements OnInit {
   nomeCompleto: string = '';
   primeiroNome: string = '';
   inicialNome: string = '';
+  roleUsuario: string = '';
 
   menuItems = [
     { label: 'Visão Geral', icon: 'pi pi-home', route: 'dashboard' },
@@ -45,12 +48,11 @@ export class LayoutComponent implements OnInit {
 
   carregarDadosUsuario(): void {
     this.nomeCompleto = this.authService.getNomeUsuarioLogado();
+    this.roleUsuario = this.authService.getRoleFormatada();
 
-    if (this.nomeCompleto) {
-      // Pega a primeira palavra do nome
-      this.primeiroNome = this.nomeCompleto.split(' ')[0];
-      
-      // Pega a primeira letra da palavra em maiúsculo
+    if (this.nomeCompleto && this.nomeCompleto !== 'Usuário') {
+      // Pega o primeiro nome
+      this.primeiroNome = this.nomeCompleto.trim().split(' ')[0];
       this.inicialNome = this.primeiroNome.charAt(0).toUpperCase();
     } else {
       this.primeiroNome = 'Usuário';
