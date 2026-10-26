@@ -10,6 +10,7 @@ import { FuncionarioComponent } from './pages/funcionarios/funcionario.component
 import { TipoSoloComponent } from './pages/tipo-solo/tipo-solo.component';
 import { GerenciarSensores } from './pages/sensores/gerenciar-sensores/gerenciar-sensores';
 import { DetalhesSensor } from './pages/sensores/detalhes-sensor/detalhes-sensor';
+import { CulturaComponent } from './pages/cultura/cultura.component';
 
 
 export const routes: Routes = [
@@ -20,16 +21,16 @@ export const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: 'dashboard', component: DashboardComponent },
+      { path: 'funcionarios', component: FuncionarioComponent},
+      { path: 'proprietarios', component: ProprietariosComponent},
       { path: 'sensores', component: SensoresComponent },
-      {path: 'funcionarios', component: FuncionarioComponent},
-      {path: 'tipo-solo', component: TipoSoloComponent},
-      {path: 'proprietarios', component: ProprietariosComponent},
+      { path: 'culturas', component: CulturaComponent },
+      { path: 'tipo-solo', component: TipoSoloComponent},
       { path: 'propriedades', component: PropriedadesComponent },
-      { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },    
       { path: 'setores/:setorId/sensores', component: GerenciarSensores },
-      {path: 'sensores/:id/detalhes',component: DetalhesSensor},
-
+      { path: 'sensores/:id/detalhes',component: DetalhesSensor},
+      
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
   },
