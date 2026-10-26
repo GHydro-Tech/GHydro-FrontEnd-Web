@@ -8,10 +8,8 @@
 
     <p-table [value]="sensores" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
         
-        <!-- 1. Trocamos pTemplate="header" por #header -->
         <ng-template #header>
             <tr>
-                <th>ID</th>
                 <th>Setor (ID)</th>
                 <th>Status</th>
                 <th>Bateria</th>
@@ -20,10 +18,8 @@
             </tr>
         </ng-template>
         
-        <!-- 2. Trocamos pTemplate="body" por #body -->
         <ng-template #body let-sensor>
             <tr>
-                <td>{{ sensor.id }}</td>
                 <td>{{ sensor.setor?.id }}</td>
                 <td>
                     <span class="px-2 py-1 border-round text-sm font-medium" 
@@ -34,9 +30,41 @@
                 </td>
                 <td>{{ sensor.nivelBateria }}%</td>
                 <td>{{ sensor.dataInstalacao | date:'dd/MM/yyyy HH:mm' }}</td>
+                <!-- Coluna de Ações com o Popover -->
                 <td class="text-right">
-                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarSensor(sensor)"></p-button>
-                    <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(sensor.id)"></p-button>
+                    <!-- Botão gatilho do Popover -->
+                    <p-button 
+                        icon="pi pi-ellipsis-v" 
+                        [rounded]="true" 
+                        [text]="true" 
+                        severity="secondary" 
+                        (onClick)="menuAcoes.toggle($event)">
+                    </p-button>
+
+                    <!-- Menu de Ações via Popover -->
+                    <p-popover #menuAcoes appendTo="body">
+                        <div class="menu-opcoes">
+                            
+                            <button 
+                                type="button" 
+                                class="menu-item"
+                                (click)="menuAcoes.hide(); editarSensor(sensor)">
+                                <i class="pi pi-pencil text-blue-500"></i>
+                                <span>Editar Sensor</span>
+                            </button>
+
+                            <div class="menu-divisor"></div>
+
+                            <button 
+                                type="button" 
+                                class="menu-item menu-item-excluir"
+                                (click)="menuAcoes.hide(); deletar(sensor.id)">
+                                <i class="pi pi-trash"></i>
+                                <span>Excluir Sensor</span>
+                            </button>
+
+                        </div>
+                    </p-popover>
                 </td>
             </tr>
         </ng-template>

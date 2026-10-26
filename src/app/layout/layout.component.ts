@@ -36,8 +36,9 @@ export class LayoutComponent implements OnInit {
   menuItems = [
     { label: 'Visão Geral', icon: 'pi pi-home', route: 'dashboard' },
     { label: 'Funcionários', icon: 'pi pi-users', route: 'funcionarios' },
-    { label: 'Proprietários', icon: 'pi pi-user', route: 'proprietarios' },
+    { label: 'Proprietários', icon: 'pi pi-users', route: 'proprietarios' },
     { label: 'Sensores', icon: 'pi pi-wifi', route: 'sensores' },
+    { label: 'Culturas', icon: 'pi pi-globe', route: 'culturas' },
     { label: 'Tipos de Solo', icon: 'pi pi-globe', route: 'tipo-solo' },
     { label: 'Propriedades', icon: 'pi pi-book', route: 'propriedades' }
   ];
