@@ -12,6 +12,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { CheckboxModule } from 'primeng/checkbox';
+import { PopoverModule } from 'primeng/popover';
 import { DatePickerModule } from 'primeng/datepicker'; 
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
@@ -30,10 +31,12 @@ import { DatePipe } from '@angular/common';
     CheckboxModule,    
     DatePickerModule, 
     ToastModule,
+    PopoverModule,
     DatePipe              
   ],
   providers: [MessageService],
-  templateUrl: './sensores.component.html'
+  templateUrl: './sensores.component.html',
+  styleUrl: './sensores.component.css',
 })
 export class SensoresComponent implements OnInit {
   private sensorService = inject(SensorService);
