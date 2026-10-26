@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -31,6 +31,7 @@ export class CulturaComponent implements OnInit {
   private fb = inject(FormBuilder);
   private culturaService = inject(CulturaService);
   private messageService = inject(MessageService);
+  private cdr = inject(ChangeDetectorRef);
 
   culturas: Cultura[] = [];
   culturaForm!: FormGroup;
@@ -55,6 +56,7 @@ export class CulturaComponent implements OnInit {
     this.culturaService.listarTodos().subscribe({
       next: (dados) => {
         this.culturas = dados;
+        this.cdr.detectChanges();
       },
       error: (erro) => {
         console.error('Erro ao carregar culturas:', erro);
