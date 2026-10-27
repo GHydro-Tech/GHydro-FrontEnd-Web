@@ -10,7 +10,6 @@
         
         <ng-template #header>
             <tr>
-                <th>ID</th>
                 <th>Descrição</th>
                 <th>Capacidade de Campo</th>
                 <th>Ponto de Murcha</th>
@@ -20,20 +19,52 @@
         
         <ng-template #body let-tipoSolo>
             <tr>
-                <td>{{ tipoSolo.id }}</td>
                 <td>{{ tipoSolo.descricao }}</td>
                 <td>{{ tipoSolo.capacidadeCampo }}</td>
                 <td>{{ tipoSolo.pontoMurcha }}</td>
+                
+                <!-- Coluna de Ações com o Popover -->
                 <td class="text-right">
-                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" (onClick)="editarTipoSolo(tipoSolo)"></p-button>
-                    <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deletar(tipoSolo.id)"></p-button>
+                    <!-- Botão gatilho do Popover -->
+                    <p-button 
+                        icon="pi pi-ellipsis-v" 
+                        [rounded]="true" 
+                        [text]="true" 
+                        severity="secondary" 
+                        (onClick)="menuAcoes.toggle($event)">
+                    </p-button>
+
+                    <!-- Menu de Ações via Popover -->
+                    <p-popover #menuAcoes appendTo="body">
+                        <div class="menu-opcoes">
+                            
+                            <button 
+                                type="button" 
+                                class="menu-item"
+                                (click)="menuAcoes.hide(); editarTipoSolo(tipoSolo)">
+                                <i class="pi pi-pencil text-blue-500"></i>
+                                <span>Editar Tipo de Solo</span>
+                            </button>
+
+                            <div class="menu-divisor"></div>
+
+                            <button 
+                                type="button" 
+                                class="menu-item menu-item-excluir"
+                                (click)="menuAcoes.hide(); deletar(tipoSolo.id)">
+                                <i class="pi pi-trash"></i>
+                                <span>Excluir Tipo de Solo</span>
+                            </button>
+
+                        </div>
+                    </p-popover>
                 </td>
             </tr>
         </ng-template>
         
         <ng-template #emptymessage>
-            <tr><td colspan="5" class="text-center p-4">Nenhum tipo de solo encontrado.</td></tr>
-        </ng-template>       
+            <tr><td colspan="4" class="text-center p-4">Nenhum tipo de solo encontrado.</td></tr>
+        </ng-template>      
     </p-table>
 </div>
 
