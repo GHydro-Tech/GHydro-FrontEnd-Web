@@ -11,6 +11,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { PopoverModule } from 'primeng/popover';
 
 @Component({
   selector: 'app-tipo-solo.',
@@ -21,7 +22,8 @@ import { MessageService } from 'primeng/api';
     DialogModule,
     InputNumberModule,
     InputTextModule,
-    ToastModule
+    ToastModule,
+    PopoverModule
   ],
   providers: [MessageService],
   templateUrl: './tipo-solo.component.html',
