@@ -1,7 +1,9 @@
+
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -11,8 +13,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { CheckboxModule } from 'primeng/checkbox';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MessageService, ConfirmationService } from 'primeng/api';
 
-// Serviços
 import { ConfiguracaoCustoService } from '../../service/configuracao-custo.service';
 import { EstacaoMeteorologicaService } from '../../service/estacao-meteorologica.service';
 import { PropriedadeService } from '../../service/propriedade.service';
@@ -33,313 +37,478 @@ import { Propriedade } from '../../models/propriedade.model';
     InputTextModule,
     InputNumberModule,
     SelectModule,
-    CheckboxModule
+    CheckboxModule,
+    ToastModule,
+    ConfirmDialogModule
   ],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './propriedades.component.html',
   styleUrls: ['./propriedades.component.css']
 })
 export class PropriedadesComponent implements OnInit {
-  propriedades: Propriedade[] = [];
 
+  propriedades: Propriedade[] = [];
   propriedadesDesativadas: Propriedade[] = [];
 
   abaSelecionada: 'ativas' | 'desativadas' = 'ativas';
 
   processandoPropriedadeId: number | null = null;
+  carregando = true;
 
-  carregando: boolean = true;
+  mostrarModalNovaPropriedade = false;
+  etapaAtual = 1;
 
-  // --- VARIÁVEIS DO WIZARD ---
-  mostrarModalNovaPropriedade: boolean = false;
-  etapaAtual: number = 1;
   novaPropriedade: any = {};
   novoCusto: any = {};
 
-  // OPÇÕES PARA OS DROPDOWNS
   opcoesProprietario: any[] = [];
   opcoesMoeda: any[] = [];
 
-  // Variáveis da Etapa 3 (Clima)
-  possuiEstacaoFisica: boolean = false;
-  novaEstacao: any = { nome: '', latitude: null, longitude: null, api_Key: '', api_source: '' };
+  possuiEstacaoFisica = false;
+
+  novaEstacao: any = {
+    nome: '',
+    latitude: null,
+    longitude: null,
+    api_Key: '',
+    api_source: ''
+  };
 
   private router = inject(Router);
   private propriedadeService = inject(PropriedadeService);
   private proprietarioService = inject(ProprietarioService);
   private configuracaoCustoService = inject(ConfiguracaoCustoService);
-  private cdr = inject(ChangeDetectorRef);
   private estacaoService = inject(EstacaoMeteorologicaService);
+  private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
+  private cdr = inject(ChangeDetectorRef);
+
+  // ==========================================
+  // NOTIFICAÇÕES
+  // ==========================================
+
+  private mostrarSucesso(mensagem: string): void {
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Sucesso',
+      detail: mensagem,
+      life: 3000
+    });
+
+    this.cdr.detectChanges();
+  }
+
+  private mostrarErro(mensagem: string): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Erro',
+      detail: mensagem,
+      life: 5000
+    });
+
+    this.cdr.detectChanges();
+  }
+
+  // ==========================================
+  // INICIALIZAÇÃO
+  // ==========================================
 
   ngOnInit(): void {
     this.carregando = true;
-    console.log('--- INICIANDO BUSCA DE DADOS ---');
     this.carregarDadosIniciais();
     this.carregarPropriedadesDesativadas();
   }
 
-  carregarDadosIniciais() {
-      // 1. Busca as Propriedades
-      this.propriedadeService.listarTodos().subscribe({
-        next: (dados: any) => {
-          console.log('[RADAR 1] Propriedades recebidas do Java:', dados);
-          if (Array.isArray(dados)) {
-            this.propriedades = dados;
-          } else if (dados && dados.content) {
-            this.propriedades = dados.content;
-          } else if (dados && dados.data) {
-            this.propriedades = dados.data;
-          } else {
-            this.propriedades = [];
-          }
-          this.carregando = false;
-          this.cdr.detectChanges();
-        },
-        error: (erro: any) => {
-          this.carregando = false;
-          console.error('[ERRO] Falha ao buscar propriedades:', erro);
+  // ==========================================
+  // CARREGAMENTO DOS DADOS
+  // ==========================================
+
+  carregarDadosIniciais(): void {
+
+    this.propriedadeService.listarTodos().subscribe({
+      next: (dados: any) => {
+        if (Array.isArray(dados)) {
+          this.propriedades = dados;
+        } else if (dados?.content) {
+          this.propriedades = dados.content;
+        } else if (dados?.data) {
+          this.propriedades = dados.data;
+        } else {
+          this.propriedades = [];
         }
-      });
 
-      // 2. Busca os Proprietários
-      this.proprietarioService.listarTodos().subscribe({
-        next: (dados: any) => {
-          console.log('[RADAR 3] Proprietários recebidos do Java:', dados);
-          if (Array.isArray(dados)) {
-            this.opcoesProprietario = dados;
-          } else if (dados && dados.content) {
-            this.opcoesProprietario = dados.content;
-          }
-        },
-        error: (erro: any) => console.error('[ERRO] Falha ao buscar proprietários', erro)
-      });
+        this.carregando = false;
+        this.cdr.detectChanges();
+      },
+      error: (erro: any) => {
+        this.carregando = false;
+        console.error('Erro ao carregar propriedades:', erro);
+        this.mostrarErro('Não foi possível carregar as propriedades.');
+      }
+    });
 
-      // 3. Busca as Moedas
-      this.propriedadeService.listarMoedas().subscribe({
-        next: (moedas: string[]) => {
-          this.opcoesMoeda = moedas.map(moeda => ({ label: moeda, value: moeda }));
-          console.log('Moedas carregadas:', this.opcoesMoeda);
-        },
-        error: (erro) => console.error('Erro ao buscar moedas', erro)
-      });
+    this.proprietarioService.listarTodos().subscribe({
+      next: (dados: any) => {
+        if (Array.isArray(dados)) {
+          this.opcoesProprietario = dados;
+        } else if (dados?.content) {
+          this.opcoesProprietario = dados.content;
+        } else {
+          this.opcoesProprietario = [];
+        }
+
+        this.cdr.detectChanges();
+      },
+      error: (erro: any) => {
+        console.error('Erro ao carregar proprietários:', erro);
+        this.mostrarErro('Não foi possível carregar os proprietários.');
+      }
+    });
+
+    this.propriedadeService.listarMoedas().subscribe({
+      next: (moedas: string[]) => {
+        this.opcoesMoeda = moedas.map(moeda => ({
+          label: moeda,
+          value: moeda
+        }));
+
+        this.cdr.detectChanges();
+      },
+      error: (erro: any) => {
+        console.error('Erro ao carregar moedas:', erro);
+        this.mostrarErro('Não foi possível carregar as moedas disponíveis.');
+      }
+    });
   }
 
-  abrirDetalhes(id: number | undefined) {
-    if (id) {
+  // ==========================================
+  // NAVEGAÇÃO
+  // ==========================================
+
+  abrirDetalhes(id: number | undefined): void {
+    if (id != null) {
       this.router.navigate(['/admin/propriedades/detalhes', id]);
     }
   }
 
-  abrirModalNovaPropriedade() {
+  // ==========================================
+  // CADASTRO DE NOVA PROPRIEDADE
+  // ==========================================
+
+  abrirModalNovaPropriedade(): void {
     this.etapaAtual = 1;
     this.novaPropriedade = {};
-    this.novoCusto = { moeda: null, energia: null, agua: null };
+
+    this.novoCusto = {
+      moeda: null,
+      energia: null,
+      agua: null
+    };
+
+    this.possuiEstacaoFisica = false;
+
+    this.novaEstacao = {
+      nome: '',
+      latitude: null,
+      longitude: null,
+      api_Key: '',
+      api_source: ''
+    };
+
     this.mostrarModalNovaPropriedade = true;
   }
 
-  salvarEtapa1_Propriedade() {
-      if (!this.novaPropriedade.nome || !this.novaPropriedade.proprietario_id) {
-        alert("Por favor, preencha o Nome e selecione um Proprietário.");
-        return;
+  // ETAPA 1 - PROPRIEDADE
+  salvarEtapa1_Propriedade(): void {
+
+    if (
+      !this.novaPropriedade.nome?.trim() ||
+      !this.novaPropriedade.proprietario_id
+    ) {
+      this.mostrarErro(
+        'Preencha o nome da fazenda e selecione um proprietário.'
+      );
+      return;
+    }
+
+    if (this.novaPropriedade.id) {
+      this.etapaAtual = 2;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    const payloadParaSalvar = {
+      nome: this.novaPropriedade.nome,
+      localizacao: this.novaPropriedade.localizacao,
+      proprietario: {
+        id: this.novaPropriedade.proprietario_id
       }
+    };
 
-      // BLINDAGEM: Se o utilizador apenas voltou para ver a tela, não duplica no banco!
-      if (this.novaPropriedade.id) {
-        console.log('Propriedade já gravada. Avançando para a Etapa 2...');
-        this.etapaAtual = 2;
-        this.cdr.detectChanges();
-        return;
-      }
-
-      const payloadParaSalvar = {
-        nome: this.novaPropriedade.nome,
-        localizacao: this.novaPropriedade.localizacao,
-        proprietario: { id: this.novaPropriedade.proprietario_id }
-      };
-
-      this.propriedadeService.salvarPropriedade(payloadParaSalvar).subscribe({
+    this.propriedadeService
+      .salvarPropriedade(payloadParaSalvar)
+      .subscribe({
         next: (respostaDoJava: any) => {
-          console.log('SUCESSO! Fazenda gravada:', respostaDoJava);
-
-          // GUARDA O ID PARA NÃO DUPLICAR DEPOIS
           this.novaPropriedade.id = respostaDoJava.id;
 
-          // Prepara a variável da Etapa 2
-          this.novoCusto = { moeda: null, energia: null, agua: null };
+          this.novoCusto = {
+            moeda: null,
+            energia: null,
+            agua: null
+          };
 
-          // Avança de tela
           this.etapaAtual = 2;
-          this.cdr.detectChanges();
+
+          this.mostrarSucesso(
+            'Propriedade cadastrada! Continue configurando os custos.'
+          );
         },
         error: (erro: any) => {
-          console.error('Erro ao salvar no Java:', erro);
-          alert('Falha ao salvar a propriedade.');
+          console.error('Erro ao salvar propriedade:', erro);
+          this.mostrarErro('Não foi possível cadastrar a propriedade.');
         }
       });
+  }
+
+  // ETAPA 2 - CUSTOS
+  salvarEtapa2_Custos(): void {
+
+    if (!this.novoCusto.moeda) {
+      this.mostrarErro('Selecione a moeda padrão antes de avançar.');
+      return;
     }
 
-  salvarEtapa2_Custos() {
-      if (!this.novoCusto.moeda) {
-        alert("Por favor, selecione a Moeda Padrão antes de avançar.");
-        return;
-      }
+    if (this.novoCusto.id) {
+      this.etapaAtual = 3;
+      this.cdr.detectChanges();
+      return;
+    }
 
-      // A MÁGICA DA NAVEGAÇÃO: Se já salvámos antes (já temos um ID), apenas avançamos!
-      if (this.novoCusto.id) {
-        console.log('Custos já gravados no banco. Apenas avançando de etapa...');
-        this.etapaAtual = 3;
-        this.cdr.detectChanges();
-        return;
-      }
+    const payloadCustos = {
+      propriedade: {
+        id: this.novaPropriedade.id
+      },
+      moeda: this.novoCusto.moeda,
+      custoKWh: this.novoCusto.energia || 0,
+      custoM3Agua: this.novoCusto.agua || 0
+    };
 
-      const payloadCustos = {
-        propriedade: { id: this.novaPropriedade.id },
-        moeda: this.novoCusto.moeda,
-        custoKWh: this.novoCusto.energia || 0,
-        custoM3Agua: this.novoCusto.agua || 0
-      };
-
-      this.configuracaoCustoService.salvar(payloadCustos as any).subscribe({
+    this.configuracaoCustoService
+      .salvar(payloadCustos as any)
+      .subscribe({
         next: (resposta: any) => {
-          console.log('SUCESSO! Custos amarrados à fazenda:', resposta);
-
-          // GUARDA O ID PARA NÃO DUPLICAR SE O USUÁRIO VOLTAR!
           this.novoCusto.id = resposta.id;
-
           this.etapaAtual = 3;
-          this.cdr.detectChanges();
+
+          this.mostrarSucesso('Custos configurados com sucesso!');
         },
         error: (erro: any) => {
-          console.error('Erro ao salvar os custos no Java:', erro);
-          alert('Falha ao salvar os custos. Verifique o console.');
+          console.error('Erro ao salvar custos:', erro);
+          this.mostrarErro(
+            'Não foi possível salvar os custos da propriedade.'
+          );
         }
       });
-    }
+  }
 
-  // Renomeado para refletir que agora é o Passo 3
-  salvarEtapa3_Estacao() {
-      // Montando o objeto "por debaixo dos panos"
-      const payloadEstacao = {
-        // Voltamos a enviar dentro da lista de propriedades!
-                propriedades: [{ id: this.novaPropriedade.id }],
+  // ETAPA 3 - ESTAÇÃO METEOROLÓGICA
+  salvarEtapa3_Estacao(): void {
 
-                tipo: this.possuiEstacaoFisica ? 'FISICA' : 'VIRTUAL',
-                nome: this.possuiEstacaoFisica ? 'Estação Física Local' : 'Estação Virtual (Open-Meteo)',
-                latitude: String(this.novaEstacao.latitude),
-                longitude: String(this.novaEstacao.longitude),
-                apiKey: this.possuiEstacaoFisica ? this.novaEstacao.api_Key : null,
-                apiSource: this.possuiEstacaoFisica ? 'Sensores Locais GHydro' : 'Open-Meteo'
-      };
-
-      this.estacaoService.salvar(payloadEstacao as any).subscribe({
-        next: (resposta) => {
-          console.log('Estação vinculada com sucesso:', resposta);
-          alert('Cadastro da Propriedade finalizado com sucesso!');
-
-          this.mostrarModalNovaPropriedade = false;
-          this.etapaAtual = 1;
-          this.carregando = true;
-          this.carregarDadosIniciais();
-        },
-        error: (erro) => {
-          console.error('Erro ao salvar Estação:', erro);
-          alert('Falha ao salvar os dados climáticos.');
+    const payloadEstacao = {
+      propriedades: [
+        {
+          id: this.novaPropriedade.id
         }
-      });
-    }
+      ],
+      tipo: this.possuiEstacaoFisica ? 'FISICA' : 'VIRTUAL',
+      nome: this.possuiEstacaoFisica
+        ? 'Estação Física Local'
+        : 'Estação Virtual (Open-Meteo)',
+      latitude: String(this.novaEstacao.latitude),
+      longitude: String(this.novaEstacao.longitude),
+      apiKey: this.possuiEstacaoFisica
+        ? this.novaEstacao.api_Key
+        : null,
+      apiSource: this.possuiEstacaoFisica
+        ? 'Sensores Locais GHydro'
+        : 'Open-Meteo'
+    };
 
-  voltarEtapa() {
+    this.estacaoService.salvar(payloadEstacao as any).subscribe({
+      next: () => {
+        this.mostrarModalNovaPropriedade = false;
+        this.etapaAtual = 1;
+        this.carregando = true;
+
+        this.mostrarSucesso(
+          'Cadastro da propriedade finalizado com sucesso!'
+        );
+
+        this.carregarDadosIniciais();
+      },
+      error: (erro) => {
+        console.error('Erro ao salvar estação:', erro);
+        this.mostrarErro(
+          'Não foi possível configurar a estação meteorológica.'
+        );
+      }
+    });
+  }
+
+  voltarEtapa(): void {
     if (this.etapaAtual > 1) {
       this.etapaAtual--;
     }
   }
 
+  // ==========================================
+  // PROPRIEDADES DESATIVADAS
+  // ==========================================
 
-carregarPropriedadesDesativadas() {
-  this.propriedadeService.listarDesativadas().subscribe({
-    next: (dados) => {
-      this.propriedadesDesativadas = dados;
-      this.cdr.detectChanges();
-    },
-    error: (erro) => {
-      console.error('Erro ao carregar propriedades desativadas:', erro);
-      this.propriedadesDesativadas = [];
-      this.cdr.detectChanges();
-    }
-  });
-}
+  carregarPropriedadesDesativadas(): void {
+    this.propriedadeService.listarDesativadas().subscribe({
+      next: (dados) => {
+        this.propriedadesDesativadas = dados;
+        this.cdr.detectChanges();
+      },
+      error: (erro) => {
+        console.error(
+          'Erro ao carregar propriedades desativadas:',
+          erro
+        );
 
-selecionarAba(aba: 'ativas' | 'desativadas') {
-  this.abaSelecionada = aba;
+        this.propriedadesDesativadas = [];
 
-  if (aba === 'desativadas') {
-    this.carregarPropriedadesDesativadas();
+        this.mostrarErro(
+          'Não foi possível carregar as propriedades desativadas.'
+        );
+      }
+    });
   }
-}
 
-desativarPropriedade(id: number, nome: string) {
-  const confirmou = confirm(
-    `Deseja desativar a propriedade "${nome}"?\n\n` +
-    'Os setores, sensores e plantios ficarão indisponíveis, ' +
-    'mas nenhum dado será apagado.'
-  );
+  selecionarAba(aba: 'ativas' | 'desativadas'): void {
+    this.abaSelecionada = aba;
 
-  if (!confirmou) return;
-
-  this.processandoPropriedadeId = id;
-
-  this.propriedadeService.desativar(id).subscribe({
-    next: () => {
-      this.processandoPropriedadeId = null;
-      this.propriedades = this.propriedades.filter(p => p.id !== id);
+    if (aba === 'desativadas') {
       this.carregarPropriedadesDesativadas();
-      this.cdr.detectChanges();
-    },
-    error: (erro) => {
-      this.processandoPropriedadeId = null;
-      console.error('Erro ao desativar propriedade:', erro);
-      alert('Não foi possível desativar a propriedade.');
-      this.cdr.detectChanges();
     }
-  });
-}
+  }
 
-reativarPropriedade(id: number, nome: string) {
-  const confirmou = confirm(
-    `Deseja reativar a propriedade "${nome}"?`
-  );
+  // ==========================================
+  // DESATIVAR PROPRIEDADE
+  // ==========================================
 
-  if (!confirmou) return;
+  desativarPropriedade(id: number, nome: string): void {
 
-  this.processandoPropriedadeId = id;
+    this.confirmationService.confirm({
+      header: 'Desativar propriedade',
+      message:
+        `Deseja realmente desativar a propriedade "${nome}"? ` +
+        'Os setores, sensores e plantios ficarão indisponíveis, ' +
+        'mas nenhum dado será apagado.',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sim, desativar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
 
-  this.propriedadeService.reativar(id).subscribe({
-    next: () => {
-      this.processandoPropriedadeId = null;
-      this.propriedadesDesativadas =
-        this.propriedadesDesativadas.filter(p => p.id !== id);
+      accept: () => {
+        this.processandoPropriedadeId = id;
 
-      this.propriedadeService.listarTodos().subscribe({
-        next: (dados: any) => {
-          this.propriedades = Array.isArray(dados)
-            ? dados
-            : dados?.content ?? dados?.data ?? [];
+        this.propriedadeService.desativar(id).subscribe({
+          next: () => {
+            this.processandoPropriedadeId = null;
 
-          this.abaSelecionada = 'ativas';
-          this.cdr.detectChanges();
-        },
-        error: (erro) => {
-          console.error('Erro ao atualizar lista:', erro);
-          this.cdr.detectChanges();
-        }
-      });
-    },
-    error: (erro) => {
-      this.processandoPropriedadeId = null;
-      console.error('Erro ao reativar propriedade:', erro);
-      alert('Não foi possível reativar a propriedade.');
-      this.cdr.detectChanges();
-    }
-  });
-}
+            this.propriedades = this.propriedades.filter(
+              p => p.id !== id
+            );
 
+            this.carregarPropriedadesDesativadas();
+
+            this.mostrarSucesso(
+              `Propriedade "${nome}" desativada com sucesso!`
+            );
+          },
+          error: (erro) => {
+            this.processandoPropriedadeId = null;
+
+            console.error(
+              'Erro ao desativar propriedade:',
+              erro
+            );
+
+            this.mostrarErro(
+              `Não foi possível desativar a propriedade "${nome}".`
+            );
+          }
+        });
+      }
+    });
+  }
+
+  // ==========================================
+  // REATIVAR PROPRIEDADE
+  // ==========================================
+
+  reativarPropriedade(id: number, nome: string): void {
+
+    this.confirmationService.confirm({
+      header: 'Reativar propriedade',
+      message: `Deseja realmente reativar a propriedade "${nome}"?`,
+      icon: 'pi pi-question-circle',
+      acceptLabel: 'Sim, reativar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-success',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+
+      accept: () => {
+        this.processandoPropriedadeId = id;
+
+        this.propriedadeService.reativar(id).subscribe({
+          next: () => {
+            this.processandoPropriedadeId = null;
+
+            this.propriedadesDesativadas =
+              this.propriedadesDesativadas.filter(
+                p => p.id !== id
+              );
+
+            this.mostrarSucesso(
+              `Propriedade "${nome}" reativada com sucesso!`
+            );
+
+            this.propriedadeService.listarTodos().subscribe({
+              next: (dados: any) => {
+                this.propriedades = Array.isArray(dados)
+                  ? dados
+                  : dados?.content ?? dados?.data ?? [];
+
+                this.abaSelecionada = 'ativas';
+                this.cdr.detectChanges();
+              },
+              error: (erro) => {
+                console.error('Erro ao atualizar lista:', erro);
+
+                this.mostrarErro(
+                  'Propriedade reativada, mas não foi possível atualizar a lista.'
+                );
+              }
+            });
+          },
+          error: (erro) => {
+            this.processandoPropriedadeId = null;
+
+            console.error(
+              'Erro ao reativar propriedade:',
+              erro
+            );
+
+            this.mostrarErro(
+              `Não foi possível reativar a propriedade "${nome}".`
+            );
+          }
+        });
+      }
+    });
+  }
 }
