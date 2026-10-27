@@ -1,4 +1,267 @@
-/* O PrimeFlex cuida de quase todo o layout, mas se precisar forçar o estilo do password internamente: */
-:host ::ng-deep .p-password input {
-    width: 100%;
+
+/* ================================
+   FUNDO DA TELA
+================================ */
+
+.login-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+
+  background:
+    radial-gradient(
+      circle at 10% 15%,
+      rgba(0, 132, 199, 0.10),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 90% 85%,
+      rgba(34, 197, 94, 0.08),
+      transparent 35%
+    ),
+    #f5f8fc;
+}
+
+/* ================================
+   CONTAINER
+================================ */
+
+.login-container {
+  width: 100%;
+  max-width: 460px;
+}
+
+/* ================================
+   CARD
+================================ */
+
+.login-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 20px;
+  padding: 38px 36px;
+
+  box-shadow:
+    0 12px 35px rgba(15, 23, 42, 0.06),
+    0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+/* ================================
+   CABEÇALHO E LOGO
+================================ */
+
+.login-header {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.login-logo {
+  display: block;
+  width: 150px;
+  height: 105px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+
+.login-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #172b4d;
+  margin: 0 0 12px;
+  line-height: 1.3;
+}
+
+.login-header p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ================================
+   FORMULÁRIO
+================================ */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* ================================
+   CAMPO DE E-MAIL
+================================ */
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.login-input {
+  width: 100%;
+  height: 48px;
+  padding-left: 44px !important;
+  border-radius: 10px;
+  border: 1px solid #dce3ec;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.login-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.10);
+}
+
+/* ================================
+   CAMPO DE SENHA
+================================ */
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-icon {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  z-index: 2;
+  pointer-events: none;
+}
+
+:host ::ng-deep .login-password {
+  width: 100%;
+}
+
+:host ::ng-deep .password-wrapper .p-password input.p-inputtext {
+  width: 100%;
+  height: 48px;
+  padding-left: 44px !important;
+  padding-right: 44px !important;
+  border-radius: 10px;
+  border: 1px solid #dce3ec;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep .login-password input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.10);
+}
+
+/* ================================
+   BOTÃO ENTRAR
+================================ */
+
+:host ::ng-deep .login-button {
+  width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  background: #0284c7;
+  border: 1px solid #0284c7;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+}
+
+:host ::ng-deep .login-button:not(:disabled):hover {
+  background: #0369a1;
+  border-color: #0369a1;
+}
+
+:host ::ng-deep .login-button:disabled {
+  opacity: 0.65;
+}
+
+/* ================================
+   RECUPERAÇÃO DE SENHA
+================================ */
+
+.forgot-password {
+  text-align: center;
+  margin-top: 2px;
+}
+
+.forgot-password a {
+  color: #0284c7;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.forgot-password a:hover {
+  color: #0369a1;
+  text-decoration: underline;
+}
+
+/* ================================
+   RODAPÉ
+================================ */
+
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-top: 24px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ================================
+   RESPONSIVIDADE
+================================ */
+
+@media (max-width: 480px) {
+
+  .login-page {
+    padding: 20px 14px;
+  }
+
+  .login-card {
+    padding: 30px 22px;
+    border-radius: 16px;
+  }
+
+  .login-logo {
+    width: 135px;
+    height: 95px;
+  }
+
+  .login-header h1 {
+    font-size: 23px;
+  }
+
+  .login-header p {
+    font-size: 13px;
+  }
+
 }

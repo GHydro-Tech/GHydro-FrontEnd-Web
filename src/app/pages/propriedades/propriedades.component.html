@@ -1,4 +1,13 @@
 
+<!-- NOTIFICAÇÕES DE SUCESSO E ERRO -->
+<p-toast position="top-right"></p-toast>
+
+<!-- CONFIRMAÇÃO PERSONALIZADA -->
+<p-confirmdialog
+  [style]="{ width: '450px', maxWidth: '95vw' }"
+  [closable]="true">
+</p-confirmdialog>
+
 <div class="surface-card p-4 shadow-2 border-round">
 
   <!-- CABEÇALHO -->
@@ -42,7 +51,7 @@
 
   </div>
 
-  <!-- LISTAGEM -->
+  <!-- LISTAGEM DE PROPRIEDADES -->
   <div class="grid">
 
     @if (carregando && abaSelecionada === 'ativas') {
@@ -103,16 +112,15 @@
 
         </div>
 
-
         <!-- RODAPÉ DO CARD -->
         <div class="flex justify-content-between align-items-center mt-4 pt-3 border-top-1 surface-border gap-2">
 
-  <span
-    class="text-500 text-sm cursor-pointer"
-    (click)="abrirDetalhes(prop.id)">
-    Acessar painel
-    <i class="pi pi-arrow-right text-xs ml-1"></i>
-  </span>
+                  <span
+                    class="text-500 text-sm cursor-pointer"
+                    (click)="abrirDetalhes(prop.id)">
+                    Acessar painel
+                    <i class="pi pi-arrow-right text-xs ml-1"></i>
+                  </span>
 
           <p-button
             label="Desativar"
@@ -125,7 +133,6 @@
           </p-button>
 
         </div>
-
 
       </p-card>
 
@@ -182,14 +189,13 @@
 
         </div>
 
-
         <!-- RODAPÉ DO CARD DESATIVADO -->
         <div class="flex justify-content-between align-items-center mt-4 pt-3 border-top-1 surface-border gap-2">
 
-  <span class="text-500 text-sm">
-    <i class="pi pi-lock mr-1"></i>
-    Acesso suspenso
-  </span>
+                  <span class="text-500 text-sm">
+                    <i class="pi pi-lock mr-1"></i>
+                    Acesso suspenso
+                  </span>
 
           <p-button
             label="Reativar"
@@ -201,7 +207,6 @@
           </p-button>
 
         </div>
-
 
       </p-card>
 
@@ -384,9 +389,7 @@
         <label
           for="estacaoFisica"
           class="font-semibold cursor-pointer mb-0">
-
           O produtor possui estação meteorológica física (própria)?
-
         </label>
 
       </div>
