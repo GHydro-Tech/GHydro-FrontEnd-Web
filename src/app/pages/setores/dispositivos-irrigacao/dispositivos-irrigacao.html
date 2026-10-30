@@ -1,0 +1,63 @@
+
+<div class="dispositivos-container">
+
+  <div class="flex align-items-center gap-3 mb-4">
+
+    <p-button
+      icon="pi pi-arrow-left"
+      [rounded]="true"
+      [text]="true"
+      severity="secondary"
+      (onClick)="voltar()">
+    </p-button>
+
+    <div>
+      <h2 class="m-0">Dispositivos de Irrigação</h2>
+
+      <p class="text-600 mt-2 mb-0">
+        @if (nomeSetor) {
+        Setor: {{ nomeSetor }}
+        } @else {
+        Gerenciamento dos dispositivos do setor
+        }
+      </p>
+    </div>
+
+  </div>
+
+  <p-card>
+
+    @if (setorId) {
+
+    <div class="flex align-items-center gap-2 mb-3">
+      <i class="pi pi-map-marker text-green-500"></i>
+      <span class="font-medium">
+          Setor selecionado: {{ setorId }}
+        </span>
+    </div>
+
+    <div class="text-center py-6">
+
+      <i class="pi pi-cog text-5xl text-green-500"></i>
+
+      <h3>Dispositivos de Irrigação</h3>
+
+      <p class="text-600">
+        Aqui serão cadastrados e gerenciados os
+        dispositivos de irrigação deste setor.
+      </p>
+
+    </div>
+
+    } @else {
+
+    <div class="text-center py-5">
+      <i class="pi pi-exclamation-triangle text-orange-500 text-4xl"></i>
+      <p>Não foi possível identificar o setor.</p>
+    </div>
+
+    }
+
+  </p-card>
+
+</div>

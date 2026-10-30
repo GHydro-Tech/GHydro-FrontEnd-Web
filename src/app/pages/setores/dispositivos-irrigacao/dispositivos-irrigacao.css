@@ -1,0 +1,11 @@
+
+.dispositivos-container {
+  width: 100%;
+  padding: 1rem;
+}
+
+@media (max-width: 768px) {
+  .dispositivos-container {
+    padding: 0.5rem;
+  }
+}
