@@ -1,8 +1,25 @@
 
+<!-- ======================================== -->
+<!-- NOTIFICAÇÕES E CONFIRMAÇÕES -->
+<!-- ======================================== -->
+
+<p-toast position="top-right"></p-toast>
+
+<p-confirmdialog
+  [style]="{ width: '450px', maxWidth: '95vw' }"
+  [closable]="true">
+</p-confirmdialog>
+
+
+<!-- ======================================== -->
 <!-- CABEÇALHO -->
+<!-- ======================================== -->
+
 <div class="flex justify-content-between align-items-center mb-4">
 
-  <h2 class="m-0">Gestão de Setores</h2>
+  <h2 class="m-0">
+    Gestão de Setores
+  </h2>
 
   <p-button
     label="Novo Setor"
@@ -13,48 +30,146 @@
 </div>
 
 
+<!-- ======================================== -->
 <!-- GRID DE CARDS -->
+<!-- ======================================== -->
+
 <div class="grid">
 
-  <div
-    class="col-12 md:col-6 lg:col-4"
-    *ngFor="let setor of setores">
+  @if (carregandoSetores) {
+
+  <div class="col-12 text-center p-5">
+
+    <i class="pi pi-spin pi-spinner text-3xl text-primary"></i>
+
+    <p class="text-600">
+      Carregando setores...
+    </p>
+
+  </div>
+
+  } @else {
+
+  @if (setores.length === 0) {
+
+  <div class="col-12">
+
+    <div class="surface-100 border-round p-5 text-center">
+
+      <i class="pi pi-map-marker text-4xl text-500 mb-3"></i>
+
+      <p class="text-600">
+        Nenhum setor cadastrado nesta propriedade.
+      </p>
+
+    </div>
+
+  </div>
+
+  } @else {
+
+  @for (setor of setores; track setor.id) {
+
+  <div class="col-12 md:col-6 lg:col-4">
 
     <p-card
       [style]="{
-        'margin-bottom': '1rem',
-        'border-top': '4px solid #22C55E'
-      }">
+              'margin-bottom': '1rem',
+              'border-top': '4px solid #22C55E'
+            }">
 
+      <!-- ======================================== -->
       <!-- CABEÇALHO DO CARD -->
+      <!-- ======================================== -->
+
       <div class="flex flex-column mb-3">
 
-        <div class="flex justify-content-between align-items-start">
+        <div class="flex justify-content-between align-items-start gap-2">
 
+          <!-- NOME DO SETOR -->
           <div class="text-xl font-bold flex align-items-center gap-2">
+
             <i class="pi pi-map-marker text-green-500"></i>
-            {{ setor.nome }}
+
+            <span>
+                    {{ setor.nome }}
+                  </span>
+
           </div>
 
-          <div class="flex gap-1">
+          <!-- ======================================== -->
+          <!-- MENU DE TRÊS PONTINHOS -->
+          <!-- ======================================== -->
 
+          <div class="flex align-items-center">
+
+            <!-- BOTÃO QUE ABRE O POPOVER -->
             <p-button
-              icon="pi pi-pencil"
+              icon="pi pi-ellipsis-v"
               [rounded]="true"
               [text]="true"
-              severity="info"
-              pTooltip="Editar"
-              (onClick)="abrirModalEdicaoSetor(setor)">
+              severity="secondary"
+              pTooltip="Opções do setor"
+              [disabled]="excluindoSetorId === setor.id"
+              (onClick)="menuAcoes.toggle($event)">
             </p-button>
 
-            <p-button
-              icon="pi pi-trash"
-              [rounded]="true"
-              [text]="true"
-              severity="danger"
-              pTooltip="Excluir"
-              (onClick)="excluirSetor(setor)">
-            </p-button>
+            <!-- POPOVER DE AÇÕES -->
+            <p-popover
+              #menuAcoes
+              appendTo="body">
+
+              <div class="menu-opcoes">
+
+                <!-- EDITAR SETOR -->
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="menuAcoes.hide(); abrirModalEdicaoSetor(setor)">
+
+                  <i class="pi pi-pencil text-blue-500"></i>
+
+                  <span>
+                          Editar Setor
+                        </span>
+
+                </button>
+
+                <div class="menu-divisor"></div>
+
+                <!-- DISPOSITIVOS DE IRRIGAÇÃO -->
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="menuAcoes.hide(); acessarDispositivosIrrigacao(setor)">
+
+                  <i class="pi pi-cog text-blue-500"></i>
+
+                  <span>
+                          Dispositivos de Irrigação
+                        </span>
+
+                </button>
+
+                <div class="menu-divisor"></div>
+
+                <!-- EXCLUIR SETOR -->
+                <button
+                  type="button"
+                  class="menu-item menu-item-excluir"
+                  (click)="menuAcoes.hide(); excluirSetor(setor)">
+
+                  <i class="pi pi-trash"></i>
+
+                  <span>
+                          Excluir Setor
+                        </span>
+
+                </button>
+
+              </div>
+
+            </p-popover>
 
           </div>
 
@@ -63,104 +178,149 @@
       </div>
 
 
+      <!-- ======================================== -->
       <!-- INFORMAÇÕES DO SETOR -->
+      <!-- ======================================== -->
+
       <div class="flex flex-column gap-3">
 
-        <!-- SOLO -->
+        <!-- TIPO DE SOLO -->
         <div>
-          <span class="text-secondary text-sm">
-            Tipo de Solo
-          </span>
+
+                <span class="text-secondary text-sm">
+                  Tipo de Solo
+                </span>
 
           <div class="font-medium">
             {{ setor.tipoSoloDescricao }}
           </div>
+
         </div>
 
 
-        <!-- SENSORES -->
+        <!-- ======================================== -->
+        <!-- INFORMAÇÕES DOS SENSORES -->
+        <!-- ======================================== -->
+
         <div class="mt-2">
 
-          <!-- CARREGANDO -->
-          <div
-            *ngIf="setor.carregandoSensores"
-            class="text-secondary text-sm">
+          <!-- CARREGANDO SENSORES -->
+          @if (setor.carregandoSensores) {
+
+          <div class="text-secondary text-sm">
 
             <i class="pi pi-spin pi-spinner mr-2"></i>
+
             Carregando sensores...
 
           </div>
 
-          <!-- ERRO -->
-          <div
-            *ngIf="!setor.carregandoSensores && setor.erroSensores"
-            class="text-red-500 text-sm">
+          }
+
+          <!-- ERRO AO CARREGAR -->
+          @if (!setor.carregandoSensores && setor.erroSensores) {
+
+          <div class="text-red-500 text-sm">
 
             <i class="pi pi-exclamation-triangle mr-2"></i>
+
             Não foi possível carregar os sensores.
 
           </div>
 
-          <!-- RESUMO -->
-          <div
-            *ngIf="!setor.carregandoSensores && !setor.erroSensores"
-            class="flex flex-column gap-3">
+          }
 
-            <!-- TOTAL -->
+          <!-- RESUMO DOS SENSORES -->
+          @if (!setor.carregandoSensores && !setor.erroSensores) {
+
+          <div class="flex flex-column gap-3">
+
+            <!-- TOTAL DE SENSORES -->
             <div class="font-medium">
-              Sensores instalados: {{ setor.totalSensores }}
+
+              Sensores instalados:
+              {{ setor.totalSensores }}
+
             </div>
 
-            <!-- ATIVOS -->
-            <div
-              *ngIf="setor.sensoresAtivos > 0"
-              class="flex align-items-center gap-2 text-green-500 text-sm">
+            <!-- SENSORES ATIVOS -->
+            @if (setor.sensoresAtivos > 0) {
+
+            <div class="flex align-items-center gap-2 text-green-500 text-sm">
 
               <i class="pi pi-check-circle"></i>
 
               <span>
-                {{ setor.sensoresAtivos }}
-                {{ setor.sensoresAtivos === 1 ? 'ativo' : 'ativos' }}
-              </span>
+
+                          {{ setor.sensoresAtivos }}
+
+                          {{
+                            setor.sensoresAtivos === 1
+                              ? 'ativo'
+                              : 'ativos'
+                          }}
+
+                        </span>
 
             </div>
 
-            <!-- INATIVOS -->
-            <div
-              *ngIf="setor.sensoresInativos > 0"
-              class="flex align-items-center gap-2 text-red-500 text-sm">
+            }
+
+            <!-- SENSORES INATIVOS -->
+            @if (setor.sensoresInativos > 0) {
+
+            <div class="flex align-items-center gap-2 text-red-500 text-sm">
 
               <i class="pi pi-times-circle"></i>
 
               <span>
-                {{ setor.sensoresInativos }}
-                {{ setor.sensoresInativos === 1 ? 'inativo' : 'inativos' }}
-              </span>
+
+                          {{ setor.sensoresInativos }}
+
+                          {{
+                            setor.sensoresInativos === 1
+                              ? 'inativo'
+                              : 'inativos'
+                          }}
+
+                        </span>
 
             </div>
 
-            <!-- EM MANUTENÇÃO -->
-            <div
-              *ngIf="setor.sensoresManutencao > 0"
-              class="flex align-items-center gap-2 text-orange-500 text-sm">
+            }
+
+            <!-- SENSORES EM MANUTENÇÃO -->
+            @if (setor.sensoresManutencao > 0) {
+
+            <div class="flex align-items-center gap-2 text-orange-500 text-sm">
 
               <i class="pi pi-wrench"></i>
 
               <span>
-                {{ setor.sensoresManutencao }}
-                em manutenção
-              </span>
+
+                          {{ setor.sensoresManutencao }}
+
+                          em manutenção
+
+                        </span>
 
             </div>
 
+            }
+
           </div>
+
+          }
 
         </div>
 
       </div>
 
 
-      <!-- BOTÃO GERENCIAR -->
+      <!-- ======================================== -->
+      <!-- BOTÃO GERENCIAR SENSORES -->
+      <!-- ======================================== -->
+
       <div class="mt-4 pt-3 border-top-1 surface-border">
 
         <p-button
@@ -175,6 +335,12 @@
     </p-card>
 
   </div>
+
+  }
+
+  }
+
+  }
 
 </div>
 
@@ -194,10 +360,16 @@
 
   <div class="flex flex-column gap-3 mt-3">
 
-    <!-- NOME -->
+    <!-- ======================================== -->
+    <!-- NOME DO SETOR -->
+    <!-- ======================================== -->
+
     <div class="flex flex-column gap-2">
 
-      <label for="nomeSetor" class="font-bold">
+      <label
+        for="nomeSetor"
+        class="font-bold">
+
         Nome do Setor*
       </label>
 
@@ -205,15 +377,22 @@
         pInputText
         id="nomeSetor"
         [(ngModel)]="novoSetor.nome"
-        placeholder="Ex: Setor Leste" />
+        placeholder="Ex: Setor Leste"
+        class="w-full" />
 
     </div>
 
 
+    <!-- ======================================== -->
     <!-- COORDENADAS -->
+    <!-- ======================================== -->
+
     <div class="flex flex-column gap-2">
 
-      <label for="poligono" class="font-bold">
+      <label
+        for="poligono"
+        class="font-bold">
+
         Coordenadas (Lat, Long)*
       </label>
 
@@ -221,12 +400,16 @@
         pInputText
         id="poligono"
         [(ngModel)]="novoSetor.poligono"
-        placeholder="Ex: -16.6868, -49.2647" />
+        placeholder="Ex: -16.6868, -49.2647"
+        class="w-full" />
 
     </div>
 
 
+    <!-- ======================================== -->
     <!-- TIPO DE SOLO -->
+    <!-- ======================================== -->
+
     <div class="flex flex-column gap-2">
 
       <label class="font-bold">
@@ -246,10 +429,13 @@
     </div>
 
 
+    <!-- ======================================== -->
     <!-- CULTURA INICIAL -->
-    <div
-      class="flex flex-column gap-2"
-      *ngIf="!modoEdicao">
+    <!-- ======================================== -->
+
+    @if (!modoEdicao) {
+
+    <div class="flex flex-column gap-2">
 
       <label class="font-bold">
         Cultura Inicial
@@ -267,11 +453,16 @@
 
     </div>
 
+    }
 
+
+    <!-- ======================================== -->
     <!-- DATA DO PLANTIO -->
-    <div
-      class="flex flex-column gap-2"
-      *ngIf="!modoEdicao">
+    <!-- ======================================== -->
+
+    @if (!modoEdicao) {
+
+    <div class="flex flex-column gap-2">
 
       <label class="font-bold">
         Data do Plantio
@@ -286,11 +477,16 @@
 
     </div>
 
+    }
 
-    <!-- DATA DA COLHEITA -->
-    <div
-      class="flex flex-column gap-2"
-      *ngIf="!modoEdicao">
+
+    <!-- ======================================== -->
+    <!-- DATA PREVISTA PARA COLHEITA -->
+    <!-- ======================================== -->
+
+    @if (!modoEdicao) {
+
+    <div class="flex flex-column gap-2">
 
       <label class="font-bold">
         Data Prevista para Colheita
@@ -305,23 +501,31 @@
 
     </div>
 
+    }
+
   </div>
 
 
-  <!-- RODAPÉ -->
+  <!-- ======================================== -->
+  <!-- RODAPÉ DO MODAL -->
+  <!-- ======================================== -->
+
   <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
 
     <p-button
       label="Cancelar"
       icon="pi pi-times"
       styleClass="p-button-text"
+      [disabled]="salvandoSetor"
       (onClick)="mostrarModalSetor = false">
     </p-button>
 
     <p-button
-      label="Salvar Setor"
+      [label]="modoEdicao ? 'Salvar Alterações' : 'Salvar Setor'"
       icon="pi pi-check"
       styleClass="p-button-success"
+      [loading]="salvandoSetor"
+      [disabled]="salvandoSetor"
       (onClick)="salvarSetor()">
     </p-button>
 

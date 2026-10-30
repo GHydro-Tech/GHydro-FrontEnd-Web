@@ -11,6 +11,7 @@ import { TipoSoloComponent } from './pages/tipo-solo/tipo-solo.component';
 import { GerenciarSensores } from './pages/sensores/gerenciar-sensores/gerenciar-sensores';
 import { DetalhesSensor } from './pages/sensores/detalhes-sensor/detalhes-sensor';
 import { CulturaComponent } from './pages/cultura/cultura.component';
+import { DispositivosIrrigacao } from './pages/setores/dispositivos-irrigacao/dispositivos-irrigacao';
 
 
 export const routes: Routes = [
@@ -27,10 +28,11 @@ export const routes: Routes = [
       { path: 'culturas', component: CulturaComponent },
       { path: 'tipo-solo', component: TipoSoloComponent},
       { path: 'propriedades', component: PropriedadesComponent },
-      { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },    
+      { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },
       { path: 'setores/:setorId/sensores', component: GerenciarSensores },
       { path: 'sensores/:id/detalhes',component: DetalhesSensor},
-      
+      {path: 'setores/:id/dispositivos', component: DispositivosIrrigacao},
+
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
   },
