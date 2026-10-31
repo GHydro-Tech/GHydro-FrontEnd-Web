@@ -11,7 +11,10 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
-// PrimeNG
+// ==========================================
+// PRIMENG
+// ==========================================
+
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -24,16 +27,41 @@ import { SelectModule } from 'primeng/select';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 
-// Componentes filhos
+// ==========================================
+// COMPONENTES FILHOS
+// ==========================================
+
 import { GerenciarSetoresComponent } from '../../setores/gerenciar-setores/gerenciar-setores.component';
 import { GerenciarPlantiosComponent } from '../../plantios/gerenciar-plantios/gerenciar-plantios.component';
 
-// Serviços
+// ==========================================
+// SERVIÇOS
+// ==========================================
+
 import { ClimaService } from '../../../service/clima.service';
 import { PropriedadeService } from '../../../service/propriedade.service';
 import { ConfiguracaoCustoService } from '../../../service/configuracao-custo.service';
 import { EstacaoMeteorologicaService } from '../../../service/estacao-meteorologica.service';
 import { ProprietarioService } from '../../../service/proprietario.service';
+
+// ==========================================
+// INTERFACE DA PREVISÃO
+// ==========================================
+
+interface PrevisaoDia {
+  data: string;
+  dataFormatada: string;
+  diaSemana: string;
+  descricao: string;
+  icone: string;
+  temperaturaMaxima: number | null;
+  temperaturaMinima: number | null;
+  probabilidadeChuva: number | null;
+  precipitacao: number | null;
+  umidadeMedia: number | null;
+  velocidadeVento: number | null;
+  codigoClima: number;
+}
 
 @Component({
   selector: 'app-propriedade-detalhes',
@@ -78,7 +106,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
   carregando: boolean = true;
 
   // ==========================================
-  // CLIMA
+  // CLIMA ATUAL
   // ==========================================
 
   climaAtual: any = null;
@@ -89,6 +117,18 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   temporizadorRelogio: any;
   temporizadorClima: any;
+
+  // ==========================================
+  // NOVO: PREVISÃO METEOROLÓGICA DE 7 DIAS
+  // ==========================================
+
+  previsaoSeteDias: PrevisaoDia[] = [];
+
+  mostrarModalPrevisao: boolean = false;
+
+  carregandoPrevisao: boolean = false;
+
+  erroPrevisao: boolean = false;
 
   // ==========================================
   // ABAS
@@ -264,6 +304,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // CONSULTA DE CLIMA
+  // MODIFICADO PARA RECEBER OS 7 DIAS
   // ==========================================
 
   buscarClimaNaApi(): void {
@@ -272,6 +313,9 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.carregandoPrevisao = true;
+    this.erroPrevisao = false;
+
     this.climaService.obterClimaAtual(
       Number(this.estacao.latitude),
       Number(this.estacao.longitude)
@@ -279,16 +323,25 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
       next: (clima: any) => {
 
+        // Mantém o funcionamento do clima atual
         this.climaAtual = clima.current;
 
-        if (
-          clima.daily &&
-          clima.daily.precipitation_probability_max
-        ) {
+        // Probabilidade de chuva para a hora atual da estação
+        const horaAtualApi = clima.current?.time?.slice(0, 13);
 
-          this.chanceChuva =
-            clima.daily.precipitation_probability_max[0];
-        }
+        const indiceHoraAtual = clima.hourly?.time?.findIndex(
+          (hora: string) => hora.slice(0, 13) === horaAtualApi
+        ) ?? -1;
+
+        this.chanceChuva = indiceHoraAtual >= 0
+          ? (clima.hourly.precipitation_probability[indiceHoraAtual] ?? 0)
+          : 0;
+
+        // NOVO: prepara a previsão de 7 dias
+        this.processarPrevisaoSeteDias(clima.daily);
+
+        this.carregandoPrevisao = false;
+        this.erroPrevisao = false;
 
         this.atualizarRelogio();
       },
@@ -297,10 +350,229 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
         console.error('Erro ao buscar clima:', erroClima);
 
+        this.carregandoPrevisao = false;
+        this.erroPrevisao = true;
+
         // Mantemos somente o log para evitar notificações
         // repetitivas durante a atualização automática.
+        this.cdr.detectChanges();
       }
     });
+  }
+
+  // ==========================================
+  // NOVO: PROCESSAR PREVISÃO DE 7 DIAS
+  // ==========================================
+
+  private processarPrevisaoSeteDias(daily: any): void {
+
+    if (!daily?.time || !Array.isArray(daily.time)) {
+
+      this.previsaoSeteDias = [];
+      this.erroPrevisao = true;
+
+      return;
+    }
+
+    this.previsaoSeteDias = daily.time
+      .slice(0, 7)
+      .map((data: string, index: number) => {
+
+        const codigoClima = daily.weather_code?.[index] ?? -1;
+
+        const condicao = this.obterCondicaoClimatica(codigoClima);
+
+        // Interpreta a data sem deslocamento de fuso horário
+        const [ano, mes, dia] = data.split('-').map(Number);
+
+        const dataLocal = new Date(
+          ano,
+          mes - 1,
+          dia
+        );
+
+        const diaSemana = dataLocal.toLocaleDateString(
+          'pt-BR',
+          { weekday: 'long' }
+        );
+
+        const dataFormatada = dataLocal.toLocaleDateString(
+          'pt-BR',
+          {
+            day: '2-digit',
+            month: '2-digit'
+          }
+        );
+
+        return {
+          data,
+          dataFormatada,
+          diaSemana,
+          descricao: condicao.descricao,
+          icone: condicao.icone,
+
+          temperaturaMaxima:
+            daily.temperature_2m_max?.[index] ?? null,
+
+          temperaturaMinima:
+            daily.temperature_2m_min?.[index] ?? null,
+
+          probabilidadeChuva:
+            daily.precipitation_probability_max?.[index] ?? null,
+
+          precipitacao:
+            daily.precipitation_sum?.[index] ?? null,
+
+          umidadeMedia:
+            daily.relative_humidity_2m_mean?.[index] ?? null,
+
+          velocidadeVento:
+            daily.wind_speed_10m_max?.[index] ?? null,
+
+          codigoClima
+        } as PrevisaoDia;
+      });
+
+    this.cdr.detectChanges();
+  }
+
+  // ==========================================
+  // NOVO: CONDIÇÕES CLIMÁTICAS
+  // CÓDIGOS WMO UTILIZADOS PELA OPEN-METEO
+  // ==========================================
+
+  private obterCondicaoClimatica(
+    codigo: number
+  ): { descricao: string; icone: string } {
+
+    switch (codigo) {
+
+      case 0:
+        return {
+          descricao: 'Céu limpo',
+          icone: '☀️'
+        };
+
+      case 1:
+        return {
+          descricao: 'Predominantemente limpo',
+          icone: '🌤️'
+        };
+
+      case 2:
+        return {
+          descricao: 'Parcialmente nublado',
+          icone: '⛅'
+        };
+
+      case 3:
+        return {
+          descricao: 'Nublado',
+          icone: '☁️'
+        };
+
+      case 45:
+      case 48:
+        return {
+          descricao: 'Nevoeiro',
+          icone: '🌫️'
+        };
+
+      case 51:
+      case 53:
+      case 55:
+      case 56:
+      case 57:
+        return {
+          descricao: 'Garoa',
+          icone: '🌦️'
+        };
+
+      case 61:
+      case 63:
+      case 65:
+      case 66:
+      case 67:
+        return {
+          descricao: 'Chuva',
+          icone: '🌧️'
+        };
+
+      case 71:
+      case 73:
+      case 75:
+      case 77:
+        return {
+          descricao: 'Neve',
+          icone: '🌨️'
+        };
+
+      case 80:
+      case 81:
+      case 82:
+        return {
+          descricao: 'Pancadas de chuva',
+          icone: '🌦️'
+        };
+
+      case 85:
+      case 86:
+        return {
+          descricao: 'Pancadas de neve',
+          icone: '🌨️'
+        };
+
+      case 95:
+      case 96:
+      case 99:
+        return {
+          descricao: 'Trovoadas',
+          icone: '⛈️'
+        };
+
+      default:
+        return {
+          descricao: 'Condição indisponível',
+          icone: '🌡️'
+        };
+    }
+  }
+
+  // ==========================================
+  // NOVO: ABRIR MODAL DE PREVISÃO
+  // ==========================================
+
+  abrirModalPrevisao(): void {
+    this.mostrarModalPrevisao = true;
+
+    // Atualiza a previsão quando o usuário abre o modal
+    if (!this.carregandoPrevisao) {
+      this.buscarClimaNaApi();
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  // ==========================================
+  // NOVO: FECHAR MODAL DE PREVISÃO
+  // ==========================================
+
+  fecharModalPrevisao(): void {
+
+    this.mostrarModalPrevisao = false;
+  }
+
+  // ==========================================
+  // NOVO: ATUALIZAR PREVISÃO MANUALMENTE
+  // ==========================================
+
+  atualizarPrevisao(): void {
+
+    if (this.carregandoPrevisao) {
+      return;
+    }
+
+    this.buscarClimaNaApi();
   }
 
   // ==========================================
@@ -468,6 +740,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // MODAL DE CUSTOS
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   abrirModalCustos(): void {
@@ -479,6 +752,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // SALVAR CUSTOS
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   salvarCustos(): void {
@@ -520,6 +794,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // MODAL DE ESTAÇÃO
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   abrirModalEstacao(): void {
@@ -531,6 +806,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // SALVAR ESTAÇÃO
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   salvarEstacao(): void {
@@ -573,6 +849,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // MODAL DE PROPRIEDADE
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   abrirModalPropriedade(): void {
@@ -584,6 +861,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // SALVAR PROPRIEDADE
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   salvarPropriedade(): void {
@@ -645,6 +923,7 @@ export class PropriedadeDetalhesComponent implements OnInit, OnDestroy {
 
   // ==========================================
   // VOLTAR
+  // ORIGINAL - SEM ALTERAÇÕES
   // ==========================================
 
   voltar(): void {
