@@ -78,7 +78,7 @@
 </div>
 
 <!-- Modal de Cadastro/Edição de Funcionários -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Funcionário' : 'Novo Funcionário'" [modal]="true">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Funcionário' : 'Novo Funcionário'" [modal]="true" [draggable]="false">
   <form [formGroup]="funcionarioForm" class="flex flex-column gap-3 mt-3">
 
     <div class="flex flex-column gap-2">

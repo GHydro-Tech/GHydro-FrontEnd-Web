@@ -69,7 +69,7 @@
 </div>
 
 <!-- Modal de Cadastro/Edição -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Tipo de Solo" [modal]="true">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Tipo de Solo" [modal]="true" [draggable]="false">
     <form [formGroup]="tipoSoloForm" class="flex flex-column gap-3 mt-3">
         
         <!-- Uso do p-iconField + p-inputText para padronizar com PrimeNG -->

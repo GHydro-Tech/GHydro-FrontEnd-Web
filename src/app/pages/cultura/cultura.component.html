@@ -66,7 +66,7 @@
 </div>
 
 <!-- Modal de Cadastro / Edição -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Cultura' : 'Nova Cultura'" [modal]="true">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Cultura' : 'Nova Cultura'" [modal]="true" [draggable]="false">
   <form [formGroup]="culturaForm" class="flex flex-column gap-3 mt-3">
 
     <div class="flex flex-column gap-2">
