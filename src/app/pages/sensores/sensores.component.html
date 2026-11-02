@@ -10,7 +10,7 @@
         
         <ng-template #header>
             <tr>
-                <th>Setor (ID)</th>
+                <th>Setor</th>
                 <th>Status</th>
                 <th>Bateria</th>
                 <th>Data Instalação</th>
@@ -20,7 +20,15 @@
         
         <ng-template #body let-sensor>
             <tr>
-                <td>{{ sensor.setor?.id }}</td>
+                <td>
+                    <div class="flex flex-column gap-1">
+                        <span class="font-medium text-900">{{ sensor.setor?.nome || 'Setor sem nome' }}</span>
+                        <span class="text-500 text-sm">
+                            <i class="pi pi-map-marker text-xs mr-1"></i>
+                            {{ sensor.setor?.propriedade?.nome || 'Propriedade não vinculada' }}
+                        </span>
+                    </div>
+                </td>
                 <td>
                     <span class="px-2 py-1 border-round text-sm font-medium" 
                           [class.bg-green-100]="sensor.status === 'ATIVO'" [class.text-green-700]="sensor.status === 'ATIVO'"
