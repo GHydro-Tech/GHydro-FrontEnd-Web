@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -13,6 +13,7 @@ import { FuncionarioRequestDTO, FuncionarioResponseDTO } from '../../models/func
 import { UserRole } from '../../models/enums/userRole.enum';
 import { FuncionarioService } from '../../service/funcionario.service';
 import { PopoverModule } from 'primeng/popover';  
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-funcionario.component',
@@ -27,8 +28,9 @@ import { PopoverModule } from 'primeng/popover';
     SelectModule,
     ToastModule,
     PopoverModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './funcionario.component.html',
   styleUrl: './funcionario.component.css',
 })
@@ -37,6 +39,7 @@ export class FuncionarioComponent implements OnInit {
   private funcionarioService = inject(FuncionarioService);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
 
   funcionarios: FuncionarioResponseDTO[] = [];
   funcionarioForm!: FormGroup;
@@ -133,15 +136,21 @@ export class FuncionarioComponent implements OnInit {
   }
 
   deletar(id: number): void {
-    if (confirm('Deseja realmente remover este funcionário?')) {
-      this.funcionarioService.deletar(id).subscribe({
-        next: () => {
-          this.exibirMensagem('success', 'Sucesso', 'Funcionário removido com sucesso.');
-          this.carregarFuncionarios();
-        },
-        error: () => this.exibirMensagem('error', 'Erro', 'Erro ao remover funcionário.')
-      });
-    }
+    this.confirmationService.confirm({
+      message: 'Deseja realmente remover esse funcionário?',
+      accept: () => {
+        this.funcionarioService.deletar(id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Funcionário excluída com sucesso!' });
+            this.carregarFuncionarios();
+          },
+          error: (erro) => {
+            console.error('Erro ao deletar funcionário:', erro);
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir o funcionário.' });
+          }
+        });
+      }
+    })
   }
 
   private exibirMensagem(severity: string, summary: string, detail: string): void {

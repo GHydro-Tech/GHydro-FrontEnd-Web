@@ -6,6 +6,17 @@
     <p-button label="Nova Cultura" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
   </div>
 
+  <p-confirmdialog
+    header="Confirmar Exclusão"
+    icon="pi pi-exclamation-triangle"
+    acceptLabel="Sim"
+    rejectLabel="Não"
+    acceptButtonStyleClass="p-button-danger"
+    rejectButtonStyleClass="p-button-text"
+    [style]="{ width: '450px', maxWidth: '95vw' }"
+    [closable]="true">
+  </p-confirmdialog>
+
   <p-table [value]="culturas" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
     <ng-template #header>
       <tr>
@@ -66,7 +77,7 @@
 </div>
 
 <!-- Modal de Cadastro / Edição -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Cultura' : 'Nova Cultura'" [modal]="true">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" [header]="isEdicao ? 'Editar Cultura' : 'Nova Cultura'" [modal]="true" [draggable]="false">
   <form [formGroup]="culturaForm" class="flex flex-column gap-3 mt-3">
 
     <div class="flex flex-column gap-2">

@@ -15,8 +15,9 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PopoverModule } from 'primeng/popover';
 import { DatePickerModule } from 'primeng/datepicker'; 
 import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { DatePipe } from '@angular/common';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-sensores',
@@ -32,9 +33,10 @@ import { DatePipe } from '@angular/common';
     DatePickerModule, 
     ToastModule,
     PopoverModule,
-    DatePipe              
+    DatePipe,
+    ConfirmDialogModule        
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './sensores.component.html',
   styleUrl: './sensores.component.css',
 })
@@ -42,7 +44,8 @@ export class SensoresComponent implements OnInit {
   private sensorService = inject(SensorService);
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
-  private cdr = inject(ChangeDetectorRef); // <-- Injeção do ChangeDetectorRef
+  private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
 
   sensores: Sensor[] = [];
   exibirDialog = false;
@@ -131,19 +134,21 @@ export class SensoresComponent implements OnInit {
   }
 
   deletar(id: number) {
-    if(confirm('Tem certeza que deseja excluir este sensor?')) {
-      this.sensorService.deletar(id).subscribe({
-        next: () => {
-          this.carregarSensores();
-          this.mostrarMensagem('success', 'Sucesso', 'Sensor excluído.');
-          this.cdr.markForCheck(); // <-- Atualiza a tela após excluir
-        },
-        error: () => {
-          this.mostrarMensagem('error', 'Erro', 'Falha ao excluir o sensor.');
-          this.cdr.detectChanges();
-        }
-      });
-    }
+    this.confirmationService.confirm({
+      message: 'Deseja realmente remover esta sensor?',
+      accept: () => {
+        this.sensorService.deletar(id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Sensor excluído com sucesso!' });
+            this.carregarSensores();
+          },
+          error: (erro) => {
+            console.error('Erro ao deletar sensor:', erro);
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir o sensor.' });
+          }
+        });
+      }
+    });
   }
 
   private mostrarMensagem(severity: string, summary: string, detail: string) {

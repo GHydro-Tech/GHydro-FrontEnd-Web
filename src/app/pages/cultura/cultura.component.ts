@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { Cultura } from '../../models/cultura.model';
 import { CulturaService } from '../../service/cultura.service';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-cultura.component',
@@ -21,9 +22,10 @@ import { CulturaService } from '../../service/cultura.service';
     DialogModule,
     InputTextModule,
     ToastModule,
-    PopoverModule
+    PopoverModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './cultura.component.html',
   styleUrl: './cultura.component.css',
 })
@@ -32,6 +34,8 @@ export class CulturaComponent implements OnInit {
   private culturaService = inject(CulturaService);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
+
 
   culturas: Cultura[] = [];
   culturaForm!: FormGroup;
@@ -122,14 +126,19 @@ export class CulturaComponent implements OnInit {
   }
 
   deletar(id: number): void {
-    this.culturaService.deletar(id).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Cultura excluída com sucesso!' });
-        this.carregarCulturas();
-      },
-      error: (erro) => {
-        console.error('Erro ao deletar cultura:', erro);
-        this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir a cultura.' });
+    this.confirmationService.confirm({
+      message: 'Deseja realmente remover esta cultura?',
+      accept: () => {
+        this.culturaService.deletar(id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Cultura excluída com sucesso!' });
+            this.carregarCulturas();
+          },
+          error: (erro) => {
+            console.error('Erro ao deletar cultura:', erro);
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir a cultura.' });
+          }
+        });
       }
     });
   }

@@ -6,6 +6,17 @@
     <p-button label="Novo Produtor" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
   </div>
 
+  <p-confirmdialog
+    header="Confirmar Exclusão"
+    icon="pi pi-exclamation-triangle"
+    acceptLabel="Sim"
+    rejectLabel="Não"
+    acceptButtonStyleClass="p-button-danger"
+    rejectButtonStyleClass="p-button-text"
+    [style]="{ width: '450px', maxWidth: '95vw' }"
+    [closable]="true">
+  </p-confirmdialog>
+
   <p-table [value]="proprietarios" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
     <ng-template #header>
       <tr>

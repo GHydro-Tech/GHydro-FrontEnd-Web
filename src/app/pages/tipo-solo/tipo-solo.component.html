@@ -6,6 +6,17 @@
         <p-button label="Novo Tipo de Solo" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
     </div>
 
+    <p-confirmdialog
+    header="Confirmar Exclusão"
+    icon="pi pi-exclamation-triangle"
+    acceptLabel="Sim"
+    rejectLabel="Não"
+    acceptButtonStyleClass="p-button-danger"
+    rejectButtonStyleClass="p-button-text"
+    [style]="{ width: '450px', maxWidth: '95vw' }"
+    [closable]="true">
+  </p-confirmdialog>
+
     <p-table [value]="tiposSolo" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
         
         <ng-template #header>
@@ -69,7 +80,7 @@
 </div>
 
 <!-- Modal de Cadastro/Edição -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Tipo de Solo" [modal]="true">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Tipo de Solo" [modal]="true" [draggable]="false">
     <form [formGroup]="tipoSoloForm" class="flex flex-column gap-3 mt-3">
         
         <!-- Uso do p-iconField + p-inputText para padronizar com PrimeNG -->
