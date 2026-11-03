@@ -10,8 +10,9 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { PopoverModule } from 'primeng/popover';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-tipo-solo.',
@@ -23,9 +24,10 @@ import { PopoverModule } from 'primeng/popover';
     InputNumberModule,
     InputTextModule,
     ToastModule,
-    PopoverModule
+    PopoverModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './tipo-solo.component.html',
   styleUrl: './tipo-solo.component.css',
 })
@@ -34,6 +36,7 @@ export class TipoSoloComponent implements OnInit {
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
 
   tiposSolo: TipoSolo[] = [];
   exibirDialog = false;
@@ -107,19 +110,21 @@ export class TipoSoloComponent implements OnInit {
   }
 
   deletar(id: number) {
-    if (confirm('Tem certeza que deseja excluir este tipo de solo?')) {
-      this.tipoSoloService.deletar(id).subscribe({
-        next: () => {
-          this.carregarTiposSolo();
-          this.mostrarMensagem('success', 'Sucesso', 'Tipo de solo excluído.');
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.mostrarMensagem('error', 'Erro', 'Falha ao excluir o tipo de solo.');
-          this.cdr.detectChanges();
-        }
-      });
-    }
+    this.confirmationService.confirm({
+      message: 'Deseja realmente remover este tipo de solo?',
+      accept: () => {
+        this.tipoSoloService.deletar(id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Tipo de solo excluído com sucesso!' });
+            this.carregarTiposSolo();
+          },
+          error: (erro) => {
+            console.error('Erro ao deletar tipo de solo:', erro);
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir o tipo de solo.' });
+          }
+        });
+      }
+    })
   }
 
   private mostrarMensagem(severity: string, summary: string, detail: string) {

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -11,6 +11,7 @@ import { ToastModule } from 'primeng/toast';
 import { ProprietarioService } from '../../service/proprietario.service';
 import { ProprietarioRequestDTO, ProprietarioResponseDTO } from '../../models/proprietario.model';
 import { PopoverModule } from 'primeng/popover';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-proprietario',
@@ -23,9 +24,10 @@ import { PopoverModule } from 'primeng/popover';
     InputTextModule,
     PasswordModule,
     ToastModule,
-    PopoverModule
+    PopoverModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './proprietarios.component.html',
   styleUrl: './proprietarios.component.css',
 })
@@ -34,6 +36,7 @@ export class ProprietariosComponent implements OnInit {
   private proprietarioService = inject(ProprietarioService);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
 
   proprietarios: ProprietarioResponseDTO[] = [];
   proprietarioForm!: FormGroup;
@@ -119,15 +122,21 @@ export class ProprietariosComponent implements OnInit {
   }
 
   deletar(id: number): void {
-    if (confirm('Deseja realmente remover este proprietário?')) {
-      this.proprietarioService.deletar(id).subscribe({
-        next: () => {
-          this.exibirMensagem('success', 'Sucesso', 'Proprietário removido com sucesso.');
-          this.carregarProprietarios();
-        },
-        error: () => this.exibirMensagem('error', 'Erro', 'Erro ao remover proprietário.')
-      });
-    }
+    this.confirmationService.confirm({
+      message: 'Deseja realmente remover esse proprietário?',
+      accept: () => {
+        this.proprietarioService.deletar(id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Proprietário excluído com sucesso!' });
+            this.carregarProprietarios();
+          },
+          error: (erro) => {
+            console.error('Erro ao deletar proprietário:', erro);
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Não foi possível excluir o proprietário.' });
+          }
+        });
+      }
+    })
   }
 
   private exibirMensagem(severity: string, summary: string, detail: string): void {
