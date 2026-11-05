@@ -1,13 +1,18 @@
 
 <div class="dashboard">
 
+  <!-- ============================================ -->
   <!-- CABEÇALHO -->
+  <!-- ============================================ -->
+
   <div class="dashboard-header">
+
     <div>
       <h1>Visão Geral</h1>
     </div>
 
     <div class="dashboard-actions">
+
       <p-select
         [options]="opcoesPropriedades"
         [(ngModel)]="filtroPropriedade"
@@ -17,7 +22,7 @@
         [filter]="true"
         filterBy="label"
         appendTo="body"
-        (onChange)="aplicarFiltro()"
+        (onChange)="aplicarFiltro(); carregarAnaliseIrrigacao()"
         styleClass="filtro-propriedade">
       </p-select>
 
@@ -29,158 +34,866 @@
         [loading]="atualizando"
         (onClick)="carregarDashboard()">
       </p-button>
+
     </div>
+
   </div>
 
-  <div class="dashboard-atualizacao" *ngIf="ultimaAtualizacao">
+  <!-- ============================================ -->
+  <!-- ÚLTIMA ATUALIZAÇÃO -->
+  <!-- ============================================ -->
+
+  <div
+    class="dashboard-atualizacao"
+    *ngIf="ultimaAtualizacao">
+
     <i class="pi pi-clock"></i>
+
     Última atualização:
     {{ ultimaAtualizacao | date:'dd/MM/yyyy HH:mm:ss' }}
-    <span>· Atualização automática a cada 60 segundos</span>
+
+    <span>
+      · Atualização automática a cada 60 segundos
+    </span>
+
   </div>
 
-  <!-- ERROS -->
+  <!-- ============================================ -->
+  <!-- MENSAGENS -->
+  <!-- ============================================ -->
+
   <div *ngIf="erro" class="mensagem-erro">
     <i class="pi pi-exclamation-triangle"></i>
     {{ erro }}
   </div>
 
   <div *ngIf="avisos.length" class="mensagem-aviso">
+
     <i class="pi pi-info-circle"></i>
+
     <span>
       Alguns dados podem estar desatualizados:
       {{ avisos.join(' ') }}
     </span>
+
   </div>
 
-  <div *ngIf="carregando" class="dashboard-loading">
+  <!-- ============================================ -->
+  <!-- CARREGAMENTO -->
+  <!-- ============================================ -->
+
+  <div
+    *ngIf="carregando"
+    class="dashboard-loading">
+
     <i class="pi pi-spin pi-spinner"></i>
+
     Carregando informações do GHydro...
+
   </div>
 
   <ng-container *ngIf="!carregando">
 
-    <!-- INDICADORES GERAIS -->
+    <!-- ============================================ -->
+    <!-- CONTROLE DE IRRIGAÇÃO -->
+    <!-- ============================================ -->
+
+    <section class="dashboard-section">
+
+      <div
+        class="painel"
+        style="padding: 20px 24px;">
+
+        <div
+          class="flex align-items-center justify-content-between flex-wrap gap-3">
+
+          <div>
+
+            <h2
+              style="
+                margin: 0 0 8px 0;
+                font-size: 1.25rem;
+                font-weight: 700;
+              ">
+
+              <i
+                class="pi pi-stopwatch"
+                style="
+                  color: #2196f3;
+                  margin-right: 8px;
+                ">
+              </i>
+
+              Controle de Irrigação
+
+            </h2>
+
+            <p
+              style="
+                margin: 0;
+                color: var(--text-color-secondary);
+              ">
+
+              Registre o tempo de funcionamento e acompanhe
+              os custos de água e energia.
+
+            </p>
+
+          </div>
+
+          <div class="flex gap-2 flex-wrap">
+
+            <p-button
+              label="Histórico"
+              icon="pi pi-history"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="abrirHistoricoIrrigacao()">
+            </p-button>
+
+            <p-button
+              label="Registrar Irrigação"
+              icon="pi pi-plus"
+              severity="success"
+              (onClick)="abrirRegistroIrrigacao()">
+            </p-button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================ -->
+    <!-- MONITORAMENTO GERAL -->
+    <!-- ============================================ -->
+
     <section class="dashboard-section">
 
       <div class="section-heading">
+
         <div>
           <h2>Monitoramento Geral</h2>
           <p>Resumo das operações e dos equipamentos</p>
         </div>
+
       </div>
 
       <div class="indicadores-grid">
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Propriedades</span>
             <i class="pi pi-map-marker azul"></i>
           </div>
+
           <strong>{{ indicadores.propriedades }}</strong>
+
           <small>Propriedades cadastradas</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Setores</span>
             <i class="pi pi-th-large azul"></i>
           </div>
+
           <strong>{{ indicadores.setores }}</strong>
+
           <small>Setores cadastrados</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Plantios ativos</span>
             <i class="pi pi-sun verde"></i>
           </div>
+
           <strong class="verde">
             {{ indicadores.plantiosAtivos }}
           </strong>
+
           <small>Plantios em andamento</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Safras concluídas</span>
             <i class="pi pi-check-circle verde"></i>
           </div>
-          <strong>{{ indicadores.safrasConcluidas }}</strong>
+
+          <strong>
+            {{ indicadores.safrasConcluidas }}
+          </strong>
+
           <small>Plantios concluídos</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Sensores ativos</span>
             <i class="pi pi-wifi verde"></i>
           </div>
+
           <strong class="verde">
             {{ indicadores.sensoresAtivos }}
           </strong>
+
           <small>Funcionando normalmente</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Sem resposta</span>
             <i class="pi pi-exclamation-circle laranja"></i>
           </div>
+
           <strong class="laranja">
             {{ indicadores.sensoresSemResposta }}
           </strong>
+
           <small>Sensores sem comunicação</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Bateria baixa</span>
             <i class="pi pi-bolt vermelho"></i>
           </div>
+
           <strong class="vermelho">
             {{ indicadores.bateriasBaixas }}
           </strong>
+
           <small>Bateria igual ou inferior a 20%</small>
+
         </div>
 
         <div class="indicador-card">
+
           <div class="indicador-topo">
             <span>Em manutenção</span>
             <i class="pi pi-wrench laranja"></i>
           </div>
-          <strong>{{ indicadores.sensoresManutencao }}</strong>
+
+          <strong>
+            {{ indicadores.sensoresManutencao }}
+          </strong>
+
           <small>Sensores em manutenção</small>
+
         </div>
 
       </div>
+
     </section>
 
-    <!-- CENTRAL DE ALERTAS -->
+    <!-- ============================================ -->
+    <!-- NOVO: ANÁLISE DE IRRIGAÇÃO -->
+    <!-- ENTRE MONITORAMENTO E CENTRAL DE ALERTAS -->
+    <!-- ============================================ -->
+
     <section class="dashboard-section">
 
       <div class="section-heading">
+
         <div>
+
+          <h2>
+
+            <i
+              class="pi pi-chart-bar titulo-icone"
+              style="color: #2196f3;">
+            </i>
+
+            Análise de Irrigação
+
+          </h2>
+
+          <p>
+            Acompanhe o consumo de água, energia e os custos
+            das irrigações registradas.
+          </p>
+
+        </div>
+
+        <span
+          style="
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-color-secondary);
+          ">
+
+          <i class="pi pi-calendar"></i>
+          Mês atual
+
+        </span>
+
+      </div>
+
+      <!-- CARREGAMENTO DA ANÁLISE -->
+
+      <div
+        *ngIf="carregandoAnaliseIrrigacao"
+        class="flex align-items-center gap-2"
+        style="margin-bottom: 16px;">
+
+        <i class="pi pi-spin pi-spinner"></i>
+
+        Atualizando dados de irrigação...
+
+      </div>
+
+      <!-- ERRO DA ANÁLISE -->
+
+      <div
+        *ngIf="erroAnaliseIrrigacao"
+        class="mensagem-aviso"
+        style="margin-bottom: 16px;">
+
+        <i class="pi pi-info-circle"></i>
+
+        <span>
+          {{ erroAnaliseIrrigacao }}
+        </span>
+
+      </div>
+
+      <!-- INDICADORES DE CONSUMO -->
+
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+          gap: 16px;
+          margin-bottom: 20px;
+        ">
+
+        <!-- ÁGUA CONSUMIDA -->
+
+        <div
+          class="painel"
+          style="
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          ">
+
+          <div
+            class="flex align-items-center gap-2"
+            style="color: var(--text-color-secondary);">
+
+            <i
+              class="pi pi-tint"
+              style="color: #2196f3; font-size: 1.2rem;">
+            </i>
+
+            <span>Água consumida</span>
+
+          </div>
+
+          <strong
+            style="
+              font-size: 1.7rem;
+              line-height: 1.2;
+              font-weight: 700;
+            ">
+
+            {{ formatarValorIrrigacao(resumoConsumoIrrigacao.volumeAgua) }}
+            <small style="font-size: 0.9rem;">m³</small>
+
+          </strong>
+
+          <small style="color: var(--text-color-secondary);">
+            Volume estimado no mês
+          </small>
+
+        </div>
+
+        <!-- ENERGIA CONSUMIDA -->
+
+        <div
+          class="painel"
+          style="
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          ">
+
+          <div
+            class="flex align-items-center gap-2"
+            style="color: var(--text-color-secondary);">
+
+            <i
+              class="pi pi-bolt"
+              style="color: #f59e0b; font-size: 1.2rem;">
+            </i>
+
+            <span>Energia consumida</span>
+
+          </div>
+
+          <strong
+            style="
+              font-size: 1.7rem;
+              line-height: 1.2;
+              font-weight: 700;
+            ">
+
+            {{ formatarValorIrrigacao(resumoConsumoIrrigacao.consumoEnergia) }}
+
+            <small style="font-size: 0.9rem;">kWh</small>
+
+          </strong>
+
+          <small style="color: var(--text-color-secondary);">
+            Consumo estimado no mês
+          </small>
+
+        </div>
+
+        <!-- CUSTO COM ÁGUA -->
+
+        <div
+          class="painel"
+          style="
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          ">
+
+          <div
+            class="flex align-items-center gap-2"
+            style="color: var(--text-color-secondary);">
+
+            <i
+              class="pi pi-wallet"
+              style="color: #0ea5e9; font-size: 1.2rem;">
+            </i>
+
+            <span>Custo com água</span>
+
+          </div>
+
+          <strong
+            style="
+              font-size: 1.7rem;
+              line-height: 1.2;
+              font-weight: 700;
+            ">
+
+            {{ formatarMoedaIrrigacao(resumoConsumoIrrigacao.custoAgua) }}
+
+          </strong>
+
+          <small style="color: var(--text-color-secondary);">
+            Valor estimado no mês
+          </small>
+
+        </div>
+
+        <!-- CUSTO TOTAL -->
+
+        <div
+          class="painel"
+          style="
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          ">
+
+          <div
+            class="flex align-items-center gap-2"
+            style="color: var(--text-color-secondary);">
+
+            <i
+              class="pi pi-chart-line"
+              style="color: #16a34a; font-size: 1.2rem;">
+            </i>
+
+            <span>Custo total</span>
+
+          </div>
+
+          <strong
+            style="
+              font-size: 1.7rem;
+              line-height: 1.2;
+              font-weight: 700;
+              color: #16a34a;
+            ">
+
+            {{ formatarMoedaIrrigacao(resumoConsumoIrrigacao.custoTotal) }}
+
+          </strong>
+
+          <small style="color: var(--text-color-secondary);">
+            Água + energia no mês
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- GRÁFICO DE BARRAS -->
+
+      <div
+        class="painel"
+        style="padding: 24px;">
+
+        <div
+          class="flex justify-content-between align-items-center flex-wrap gap-2"
+          style="margin-bottom: 20px;">
+
+          <div>
+
+            <h3
+              style="
+                margin: 0 0 6px 0;
+                font-size: 1.1rem;
+                font-weight: 700;
+              ">
+
+              Consumo de água por mês
+
+            </h3>
+
+            <p
+              style="
+                margin: 0;
+                color: var(--text-color-secondary);
+                font-size: 0.9rem;
+              ">
+
+              Volume de água utilizado nos últimos 6 meses
+
+            </p>
+
+          </div>
+
+          <span
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 7px;
+              font-size: 0.85rem;
+              color: var(--text-color-secondary);
+            ">
+
+            <span
+              style="
+                display: inline-block;
+                width: 11px;
+                height: 11px;
+                border-radius: 3px;
+                background: #2196f3;
+              ">
+            </span>
+
+            Água (m³)
+
+          </span>
+
+        </div>
+
+        <!-- ÁREA DO GRÁFICO -->
+
+        <div
+          style="
+            width: 100%;
+            overflow-x: auto;
+          ">
+
+          <div
+            style="
+              min-width: 400px;
+              height: 300px;
+              display: flex;
+              align-items: stretch;
+              gap: 12px;
+            ">
+
+            <!-- ESCALA VERTICAL -->
+
+            <div
+              style="
+                width: 48px;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                align-items: flex-end;
+                padding-bottom: 34px;
+                font-size: 0.75rem;
+                color: var(--text-color-secondary);
+              ">
+
+              <span>
+                {{
+                  formatarValorIrrigacao(
+                    barrasConsumoIrrigacao.length
+                      ? barrasConsumoIrrigacao.reduce(
+                          (max, barra) =>
+                            barra.volumeAgua > max
+                              ? barra.volumeAgua
+                              : max,
+                          0
+                        )
+                      : 0,
+                    0
+                  )
+                }}
+              </span>
+
+              <span>
+                {{
+                  formatarValorIrrigacao(
+                    barrasConsumoIrrigacao.length
+                      ? barrasConsumoIrrigacao.reduce(
+                          (max, barra) =>
+                            barra.volumeAgua > max
+                              ? barra.volumeAgua
+                              : max,
+                          0
+                        ) * 0.75
+                      : 0,
+                    0
+                  )
+                }}
+              </span>
+
+              <span>
+                {{
+                  formatarValorIrrigacao(
+                    barrasConsumoIrrigacao.length
+                      ? barrasConsumoIrrigacao.reduce(
+                          (max, barra) =>
+                            barra.volumeAgua > max
+                              ? barra.volumeAgua
+                              : max,
+                          0
+                        ) * 0.5
+                      : 0,
+                    0
+                  )
+                }}
+              </span>
+
+              <span>
+                {{
+                  formatarValorIrrigacao(
+                    barrasConsumoIrrigacao.length
+                      ? barrasConsumoIrrigacao.reduce(
+                          (max, barra) =>
+                            barra.volumeAgua > max
+                              ? barra.volumeAgua
+                              : max,
+                          0
+                        ) * 0.25
+                      : 0,
+                    0
+                  )
+                }}
+              </span>
+
+              <span>0</span>
+
+            </div>
+
+            <!-- BARRAS -->
+
+            <div
+              style="
+                flex: 1;
+                display: flex;
+                align-items: stretch;
+                gap: 12px;
+                min-width: 0;
+              ">
+
+              <div
+                *ngFor="let barra of barrasConsumoIrrigacao"
+                style="
+                  flex: 1;
+                  min-width: 0;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                ">
+
+                <div
+                  style="
+                    flex: 1;
+                    width: 100%;
+                    display: flex;
+                    align-items: flex-end;
+                    justify-content: center;
+                    position: relative;
+                    border-bottom: 1px solid var(--surface-border);
+                    background-image:
+                      linear-gradient(
+                        to bottom,
+                        var(--surface-border) 1px,
+                        transparent 1px
+                      );
+                    background-size: 100% 25%;
+                  ">
+
+                  <div
+                    [style.height.%]="barra.percentual"
+                    [title]="
+                      barra.mes + ': ' +
+                      formatarValorIrrigacao(barra.volumeAgua) +
+                      ' m³'
+                    "
+                    style="
+                      width: 65%;
+                      max-width: 70px;
+                      min-height: 0;
+                      background: linear-gradient(
+                        180deg,
+                        #42a5f5 0%,
+                        #1976d2 100%
+                      );
+                      border-radius: 6px 6px 0 0;
+                      transition: height 0.4s ease;
+                    ">
+                  </div>
+
+                </div>
+
+                <span
+                  style="
+                    height: 34px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.85rem;
+                    color: var(--text-color-secondary);
+                    text-transform: capitalize;
+                  ">
+
+                  {{ barra.mes }}
+
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RODAPÉ DO GRÁFICO -->
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--surface-border);
+          ">
+
+          <span
+            style="
+              color: var(--text-color-secondary);
+              font-size: 0.85rem;
+            ">
+
+            <i class="pi pi-info-circle"></i>
+
+            Dados calculados a partir das irrigações registradas.
+
+          </span>
+
+          <span
+            style="
+              color: var(--text-color-secondary);
+              font-size: 0.85rem;
+            ">
+
+            {{ resumoConsumoIrrigacao.registros }}
+            registro(s) no mês atual
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================ -->
+    <!-- CENTRAL DE ALERTAS -->
+    <!-- ============================================ -->
+
+    <section class="dashboard-section">
+
+      <div class="section-heading">
+
+        <div>
+
           <h2>
             <i class="pi pi-exclamation-triangle titulo-icone"></i>
             Central de Alertas
           </h2>
-          <p>Ocorrências que precisam de acompanhamento</p>
+
+          <p>
+            Ocorrências que precisam de acompanhamento
+          </p>
+
         </div>
 
         <span class="contador-alertas">
           {{ totalAlertas }} ocorrências
         </span>
+
       </div>
 
       <div class="painel">
 
-        <div *ngIf="alertas.length === 0" class="estado-vazio">
+        <div
+          *ngIf="alertas.length === 0"
+          class="estado-vazio">
+
           <i class="pi pi-check-circle verde"></i>
+
           <h3>Nenhum alerta identificado</h3>
+
           <p>
             Não há sensores sem resposta, em manutenção
             ou com bateria baixa nos dados disponíveis.
           </p>
+
         </div>
 
         <div
@@ -193,18 +906,31 @@
           </div>
 
           <div class="alerta-conteudo">
-            <strong>{{ alerta.titulo }}</strong>
-            <p>{{ alerta.descricao }}</p>
+
+            <strong>
+              {{ alerta.titulo }}
+            </strong>
+
+            <p>
+              {{ alerta.descricao }}
+            </p>
 
             <div class="alerta-local">
+
               <i class="pi pi-map-marker"></i>
+
               {{ alerta.propriedade }}
+
               <span>·</span>
+
               {{ alerta.setor }}
+
             </div>
+
           </div>
 
           <div class="alerta-acoes">
+
             <p-tag
               [value]="
                 alerta.severidade === 'danger' ? 'Crítico' :
@@ -222,60 +948,80 @@
               size="small"
               (onClick)="abrirSensor(alerta.sensorId)">
             </p-button>
+
           </div>
 
         </div>
 
       </div>
+
     </section>
 
+    <!-- ============================================ -->
     <!-- PLANTIOS E SAFRAS -->
+    <!-- ============================================ -->
+
     <section class="dashboard-section">
 
       <div class="section-heading">
+
         <div>
+
           <h2>
             <i class="pi pi-sun titulo-icone"></i>
             Plantios e Safras
           </h2>
+
           <p>Panorama da produção agrícola</p>
+
         </div>
+
       </div>
 
       <div class="plantios-indicadores">
 
         <div class="plantio-card">
+
           <i class="pi pi-sun verde"></i>
+
           <div>
             <strong>{{ indicadores.plantiosAtivos }}</strong>
             <span>Em andamento</span>
           </div>
+
         </div>
 
-
         <div class="plantio-card">
+
           <i class="pi pi-map-marker azul"></i>
+
           <div>
             <strong>{{ indicadores.setoresComPlantio }}</strong>
             <span>Setores com plantio ativo</span>
           </div>
+
         </div>
 
-
         <div class="plantio-card">
+
           <i class="pi pi-check-circle verde"></i>
+
           <div>
             <strong>{{ indicadores.safrasConcluidas }}</strong>
             <span>Concluídos</span>
           </div>
+
         </div>
 
         <div class="plantio-card">
+
           <i class="pi pi-pause-circle laranja"></i>
+
           <div>
             <strong>{{ indicadores.setoresDescanso }}</strong>
             <span>Setores sem plantio ativo</span>
           </div>
+
         </div>
 
       </div>
@@ -283,10 +1029,15 @@
       <div class="dashboard-duas-colunas">
 
         <!-- PRÓXIMAS COLHEITAS -->
+
         <div class="painel">
+
           <div class="painel-header">
+
             <h3>Próximas Colheitas</h3>
+
             <span>Previsões cadastradas</span>
+
           </div>
 
           <p-table
@@ -304,16 +1055,25 @@
 
             <ng-template #body let-colheita>
               <tr>
+
                 <td>
-                  <strong>{{ colheita.propriedade }}</strong>
+
+                  <strong>
+                    {{ colheita.propriedade }}
+                  </strong>
+
                   <div class="tabela-subtexto">
                     {{ colheita.setor }}
                   </div>
+
                 </td>
 
-                <td>{{ colheita.cultura }}</td>
+                <td>
+                  {{ colheita.cultura }}
+                </td>
 
                 <td>
+
                   <div>
                     {{ colheita.data | date:'dd/MM/yyyy' }}
                   </div>
@@ -323,7 +1083,9 @@
                     value="Previsão vencida"
                     severity="warn">
                   </p-tag>
+
                 </td>
+
               </tr>
             </ng-template>
 
@@ -336,20 +1098,29 @@
             </ng-template>
 
           </p-table>
+
         </div>
 
         <!-- CULTURAS MAIS PLANTADAS -->
+
         <div class="painel">
+
           <div class="painel-header">
+
             <h3>Culturas Mais Plantadas</h3>
+
             <span>Quantidade de registros</span>
+
           </div>
 
           <div
             *ngIf="culturasMaisPlantadas.length === 0"
             class="estado-vazio compacto">
+
             <i class="pi pi-sun"></i>
+
             <p>Nenhum plantio registrado.</p>
+
           </div>
 
           <div
@@ -357,11 +1128,19 @@
             class="cultura-item">
 
             <div class="cultura-info">
-              <span>{{ nomeCulturaPorId(cultura.id) }}</span>
-              <strong>{{ cultura.quantidade }}</strong>
+
+              <span>
+                {{ nomeCulturaPorId(cultura.id) }}
+              </span>
+
+              <strong>
+                {{ cultura.quantidade }}
+              </strong>
+
             </div>
 
             <div class="barra-fundo">
+
               <div
                 class="barra-preenchimento"
                 [style.width.%]="
@@ -371,28 +1150,42 @@
                     : 0
                 ">
               </div>
+
             </div>
+
           </div>
 
         </div>
 
       </div>
+
     </section>
 
+    <!-- ============================================ -->
     <!-- RESUMO POR PROPRIEDADE -->
+    <!-- ============================================ -->
+
     <section class="dashboard-section">
 
       <div class="section-heading">
+
         <div>
+
           <h2>
             <i class="pi pi-map-marker titulo-icone"></i>
             Resumo por Propriedade
           </h2>
-          <p>Compare a situação das propriedades cadastradas</p>
+
+          <p>
+            Compare a situação das propriedades cadastradas
+          </p>
+
         </div>
+
       </div>
 
       <div class="painel">
+
         <p-table
           [value]="resumoPropriedades"
           [paginator]="true"
@@ -415,19 +1208,25 @@
             <tr>
 
               <td>
+
                 <div class="nome-propriedade">
+
                   <i class="pi pi-map-marker azul"></i>
-                  <strong>{{ propriedade.nome }}</strong>
+
+                  <strong>
+                    {{ propriedade.nome }}
+                  </strong>
+
                 </div>
+
               </td>
 
               <td>{{ propriedade.setores }}</td>
-
               <td>{{ propriedade.plantios }}</td>
-
               <td>{{ propriedade.sensores }}</td>
 
               <td>
+
                 <p-tag
                   [value]="
                     propriedade.alertas === 0
@@ -440,9 +1239,11 @@
                       : 'warn'
                   ">
                 </p-tag>
+
               </td>
 
               <td>
+
                 <p-button
                   icon="pi pi-arrow-right"
                   label="Detalhes"
@@ -450,6 +1251,7 @@
                   size="small"
                   (onClick)="abrirPropriedade(propriedade.id)">
                 </p-button>
+
               </td>
 
             </tr>
@@ -464,20 +1266,32 @@
           </ng-template>
 
         </p-table>
+
       </div>
+
     </section>
 
+    <!-- ============================================ -->
     <!-- ÚLTIMAS ATIVIDADES -->
+    <!-- ============================================ -->
+
     <section class="dashboard-section">
 
       <div class="section-heading">
+
         <div>
+
           <h2>
             <i class="pi pi-history titulo-icone"></i>
             Últimas Atividades
           </h2>
-          <p>Leituras, registros de plantio e colheitas recentes</p>
+
+          <p>
+            Leituras, registros de plantio e colheitas recentes
+          </p>
+
         </div>
+
       </div>
 
       <div class="painel atividades-painel">
@@ -485,9 +1299,15 @@
         <div
           *ngIf="atividades.length === 0"
           class="estado-vazio">
+
           <i class="pi pi-clock"></i>
+
           <h3>Nenhuma atividade encontrada</h3>
-          <p>Os registros recentes aparecerão aqui.</p>
+
+          <p>
+            Os registros recentes aparecerão aqui.
+          </p>
+
         </div>
 
         <div
@@ -495,23 +1315,725 @@
           class="atividade-item">
 
           <div class="atividade-icone">
-            <i class="pi" [ngClass]="atividade.icone"></i>
+
+            <i
+              class="pi"
+              [ngClass]="atividade.icone">
+            </i>
+
           </div>
 
           <div class="atividade-conteudo">
-            <strong>{{ atividade.titulo }}</strong>
-            <p>{{ atividade.descricao }}</p>
+
+            <strong>
+              {{ atividade.titulo }}
+            </strong>
+
+            <p>
+              {{ atividade.descricao }}
+            </p>
+
           </div>
 
           <span class="atividade-data">
+
             {{ atividade.data | date:'dd/MM/yyyy HH:mm' }}
+
           </span>
 
         </div>
 
       </div>
+
     </section>
 
   </ng-container>
+
+  <!-- ============================================ -->
+  <!-- MODAL: REGISTRAR IRRIGAÇÃO -->
+  <!-- ============================================ -->
+
+  <p-dialog
+    *ngIf="modalRegistroIrrigacaoAberto"
+    header="Registrar Irrigação"
+    [(visible)]="modalRegistroIrrigacaoAberto"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '680px', maxWidth: '95vw' }"
+    [breakpoints]="{ '768px': '95vw' }"
+    appendTo="body">
+
+    <div class="flex flex-column gap-4">
+
+      <p
+        style="
+          margin: 0;
+          color: var(--text-color-secondary);
+        ">
+
+        Informe a propriedade, o setor e o tempo de funcionamento.
+        O consumo de água, energia e os custos serão calculados
+        automaticamente pelo sistema.
+
+      </p>
+
+      <!-- PROPRIEDADE -->
+
+      <div class="flex flex-column gap-2">
+
+        <label
+          for="propriedadeIrrigacao"
+          style="font-weight: 600;">
+
+          Propriedade *
+
+        </label>
+
+        <p-select
+          inputId="propriedadeIrrigacao"
+          [options]="opcoesPropriedadesIrrigacao"
+          [(ngModel)]="propriedadeIrrigacaoId"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione uma propriedade"
+          [filter]="true"
+          filterBy="label"
+          appendTo="body"
+          [style]="{ width: '100%' }"
+          (onChange)="alterarPropriedadeIrrigacao()">
+        </p-select>
+
+      </div>
+
+      <!-- SETOR -->
+
+      <div class="flex flex-column gap-2">
+
+        <label
+          for="setorIrrigacao"
+          style="font-weight: 600;">
+
+          Setor *
+
+        </label>
+
+        <p-select
+          inputId="setorIrrigacao"
+          [options]="opcoesSetoresIrrigacao"
+          [(ngModel)]="setorIrrigacaoId"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione um setor"
+          [filter]="true"
+          filterBy="label"
+          appendTo="body"
+          [disabled]="!propriedadeIrrigacaoId"
+          [style]="{ width: '100%' }">
+        </p-select>
+
+        <small style="color: var(--text-color-secondary);">
+          O dispositivo de irrigação ativo será identificado
+          automaticamente pelo sistema.
+        </small>
+
+      </div>
+
+      <!-- MODO DE DURAÇÃO -->
+
+      <div class="flex flex-column gap-2">
+
+        <label style="font-weight: 600;">
+          Como deseja informar a duração?
+        </label>
+
+        <div class="flex gap-2 flex-wrap">
+
+          <p-button
+            label="Informar duração"
+            icon="pi pi-clock"
+            [severity]="
+              modoDuracaoIrrigacao === 'MANUAL'
+                ? 'success'
+                : 'secondary'
+            "
+            [outlined]="modoDuracaoIrrigacao !== 'MANUAL'"
+            (onClick)="alterarModoDuracaoIrrigacao('MANUAL')">
+          </p-button>
+
+          <p-button
+            label="Início e término"
+            icon="pi pi-calendar"
+            [severity]="
+              modoDuracaoIrrigacao === 'PERIODO'
+                ? 'success'
+                : 'secondary'
+            "
+            [outlined]="modoDuracaoIrrigacao !== 'PERIODO'"
+            (onClick)="alterarModoDuracaoIrrigacao('PERIODO')">
+          </p-button>
+
+        </div>
+
+      </div>
+
+      <!-- DATA DE INÍCIO -->
+
+      <div class="flex flex-column gap-2">
+
+        <label
+          for="inicioIrrigacao"
+          style="font-weight: 600;">
+
+          Data e horário de início *
+
+        </label>
+
+        <p-datepicker
+          inputId="inicioIrrigacao"
+          [(ngModel)]="dataInicioIrrigacao"
+          [showTime]="true"
+          [showSeconds]="false"
+          hourFormat="24"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+          [style]="{ width: '100%' }"
+          inputStyleClass="w-full">
+        </p-datepicker>
+
+      </div>
+
+      <!-- DURAÇÃO MANUAL -->
+
+      <div
+        *ngIf="modoDuracaoIrrigacao === 'MANUAL'"
+        class="flex flex-column gap-2">
+
+        <label style="font-weight: 600;">
+          Tempo de funcionamento *
+        </label>
+
+        <div class="grid">
+
+          <div class="col-6 flex flex-column gap-2">
+
+            <label for="horasIrrigacao">
+              Horas
+            </label>
+
+            <p-inputnumber
+              inputId="horasIrrigacao"
+              [(ngModel)]="horasIrrigacao"
+              [min]="0"
+              [max]="9999"
+              [showButtons]="true"
+              [useGrouping]="false"
+              [style]="{ width: '100%' }"
+              inputStyleClass="w-full">
+            </p-inputnumber>
+
+          </div>
+
+          <div class="col-6 flex flex-column gap-2">
+
+            <label for="minutosIrrigacao">
+              Minutos
+            </label>
+
+            <p-inputnumber
+              inputId="minutosIrrigacao"
+              [(ngModel)]="minutosIrrigacao"
+              [min]="0"
+              [max]="59"
+              [showButtons]="true"
+              [useGrouping]="false"
+              [style]="{ width: '100%' }"
+              inputStyleClass="w-full">
+            </p-inputnumber>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- TÉRMINO POR PERÍODO -->
+
+      <div
+        *ngIf="modoDuracaoIrrigacao === 'PERIODO'"
+        class="flex flex-column gap-2">
+
+        <label
+          for="fimIrrigacao"
+          style="font-weight: 600;">
+
+          Data e horário de término *
+
+        </label>
+
+        <p-datepicker
+          inputId="fimIrrigacao"
+          [(ngModel)]="dataFimIrrigacao"
+          [showTime]="true"
+          [showSeconds]="false"
+          hourFormat="24"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+          [style]="{ width: '100%' }"
+          inputStyleClass="w-full">
+        </p-datepicker>
+
+      </div>
+
+      <!-- RESUMO DA DURAÇÃO -->
+
+      <div
+        style="
+          padding: 14px 16px;
+          border: 1px solid var(--surface-border);
+          border-radius: 8px;
+        ">
+
+        <div
+          class="flex align-items-center justify-content-between gap-2">
+
+          <span>
+
+            <i
+              class="pi pi-clock"
+              style="margin-right: 6px;">
+            </i>
+
+            Duração total
+
+          </span>
+
+          <strong>
+
+            {{
+            duracaoTotalIrrigacao > 0
+            ? duracaoTotalIrrigacao
+            : 0
+            }}
+
+            minutos
+
+          </strong>
+
+        </div>
+
+      </div>
+
+      <!-- ERRO -->
+
+      <div
+        *ngIf="erroIrrigacao"
+        class="mensagem-erro">
+
+        <i class="pi pi-exclamation-triangle"></i>
+
+        {{ erroIrrigacao }}
+
+      </div>
+
+      <!-- SUCESSO -->
+
+      <div
+        *ngIf="mensagemIrrigacao"
+        style="
+          padding: 12px;
+          border-radius: 8px;
+          background: rgba(34, 197, 94, 0.10);
+          color: #15803d;
+        ">
+
+        <i class="pi pi-check-circle"></i>
+
+        {{ mensagemIrrigacao }}
+
+      </div>
+
+      <!-- RESULTADO DO REGISTRO -->
+
+      <div
+        *ngIf="registroIrrigacaoResultado as resultado"
+        class="flex flex-column gap-3">
+
+        <h3 style="margin: 0;">
+          Resultado da irrigação
+        </h3>
+
+        <div
+          class="grid"
+          style="margin: 0;">
+
+          <!-- CONSUMO DE ÁGUA -->
+
+          <div class="col-6">
+
+            <div
+              style="
+                border: 1px solid var(--surface-border);
+                border-radius: 8px;
+                padding: 14px;
+              ">
+
+              <small>Consumo de água</small>
+
+              <div
+                style="
+                  font-size: 1.3rem;
+                  font-weight: 700;
+                ">
+
+                {{ formatarValorIrrigacao(resultado.volumeAgua) }}
+                m³
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- CONSUMO DE ENERGIA -->
+
+          <div class="col-6">
+
+            <div
+              style="
+                border: 1px solid var(--surface-border);
+                border-radius: 8px;
+                padding: 14px;
+              ">
+
+              <small>Consumo de energia</small>
+
+              <div
+                style="
+                  font-size: 1.3rem;
+                  font-weight: 700;
+                ">
+
+                {{ formatarValorIrrigacao(resultado.consumoEnergia) }}
+                kWh
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- CUSTO DE ÁGUA -->
+
+          <div class="col-6">
+
+            <div
+              style="
+                border: 1px solid var(--surface-border);
+                border-radius: 8px;
+                padding: 14px;
+              ">
+
+              <small>Custo de água</small>
+
+              <div
+                style="
+                  font-size: 1.2rem;
+                  font-weight: 700;
+                ">
+
+                {{ formatarMoedaIrrigacao(resultado.custoAgua) }}
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- CUSTO DE ENERGIA -->
+
+          <div class="col-6">
+
+            <div
+              style="
+                border: 1px solid var(--surface-border);
+                border-radius: 8px;
+                padding: 14px;
+              ">
+
+              <small>Custo de energia</small>
+
+              <div
+                style="
+                  font-size: 1.2rem;
+                  font-weight: 700;
+                ">
+
+                {{ formatarMoedaIrrigacao(resultado.custoEnergia) }}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CUSTO TOTAL -->
+
+        <div
+          style="
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 16px;
+          ">
+
+          <div
+            class="flex justify-content-between align-items-center">
+
+            <strong>
+              Custo total estimado
+            </strong>
+
+            <strong
+              style="
+                color: #16a34a;
+                font-size: 1.5rem;
+              ">
+
+              {{ formatarMoedaIrrigacao(resultado.custoTotal) }}
+
+            </strong>
+
+          </div>
+
+          <small
+            style="color: var(--text-color-secondary);">
+
+            Valores calculados a partir da vazão,
+            potência e tarifas cadastradas no sistema.
+
+          </small>
+
+        </div>
+
+        <p>
+
+          <strong>Dispositivo:</strong>
+
+          {{ resultado.nomeDispositivo }}
+
+        </p>
+
+      </div>
+
+      <!-- AÇÕES -->
+
+      <div
+        class="flex justify-content-end gap-2 flex-wrap"
+        style="margin-top: 12px;">
+
+        <p-button
+          label="Fechar"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="modalRegistroIrrigacaoAberto = false">
+        </p-button>
+
+        <p-button
+          label="Salvar Irrigação"
+          icon="pi pi-save"
+          severity="success"
+          [loading]="salvandoIrrigacao"
+          [disabled]="
+            salvandoIrrigacao ||
+            !!registroIrrigacaoResultado
+          "
+          (onClick)="salvarRegistroIrrigacao()">
+        </p-button>
+
+      </div>
+
+    </div>
+
+  </p-dialog>
+
+  <!-- ============================================ -->
+  <!-- MODAL: HISTÓRICO DE IRRIGAÇÕES -->
+  <!-- ============================================ -->
+
+  <p-dialog
+    *ngIf="modalHistoricoIrrigacaoAberto"
+    header="Histórico de Irrigações"
+    [(visible)]="modalHistoricoIrrigacaoAberto"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '1050px', maxWidth: '95vw' }"
+    appendTo="body">
+
+    <div class="flex flex-column gap-3">
+
+      <p
+        style="
+          margin: 0;
+          color: var(--text-color-secondary);
+        ">
+
+        Consulte os registros de irrigação realizados
+        e seus respectivos consumos e custos.
+
+      </p>
+
+      <!-- FILTRO DE PROPRIEDADE -->
+
+      <div class="flex flex-column gap-2">
+
+        <label style="font-weight: 600;">
+          Propriedade
+        </label>
+
+        <p-select
+          [options]="opcoesPropriedadesIrrigacao"
+          [(ngModel)]="propriedadeIrrigacaoId"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione uma propriedade"
+          [filter]="true"
+          filterBy="label"
+          appendTo="body"
+          [style]="{ width: '100%' }"
+          (onChange)="alterarPropriedadeIrrigacao(); carregarHistoricoIrrigacao()">
+        </p-select>
+
+      </div>
+
+      <!-- CARREGANDO -->
+
+      <div
+        *ngIf="carregandoHistoricoIrrigacao"
+        class="flex align-items-center gap-2">
+
+        <i class="pi pi-spin pi-spinner"></i>
+
+        Carregando histórico de irrigação...
+
+      </div>
+
+      <!-- ERRO -->
+
+      <div
+        *ngIf="erroIrrigacao"
+        class="mensagem-erro">
+
+        <i class="pi pi-exclamation-triangle"></i>
+
+        {{ erroIrrigacao }}
+
+      </div>
+
+      <!-- TABELA -->
+
+      <p-table
+        [value]="historicoIrrigacoes"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [scrollable]="true"
+        [tableStyle]="{ 'min-width': '850px' }">
+
+        <ng-template #header>
+          <tr>
+            <th>Data</th>
+            <th>Setor</th>
+            <th>Dispositivo</th>
+            <th>Duração</th>
+            <th>Água (m³)</th>
+            <th>Energia (kWh)</th>
+            <th>Custo total</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-registro>
+          <tr>
+
+            <td>
+              {{ registro.dataIrrigacao | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+
+            <td>
+              {{ registro.nomeSetor }}
+            </td>
+
+            <td>
+              {{ registro.nomeDispositivo }}
+            </td>
+
+            <td>
+              {{ registro.duracaoMinutos }} min
+            </td>
+
+            <td>
+              {{ formatarValorIrrigacao(registro.volumeAgua) }}
+            </td>
+
+            <td>
+              {{ formatarValorIrrigacao(registro.consumoEnergia) }}
+            </td>
+
+            <td>
+
+              <strong>
+                {{ formatarMoedaIrrigacao(registro.custoTotal) }}
+              </strong>
+
+            </td>
+
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td
+              colspan="7"
+              class="tabela-vazia">
+
+              Nenhum registro de irrigação encontrado
+              para a propriedade selecionada.
+
+            </td>
+          </tr>
+        </ng-template>
+
+      </p-table>
+
+      <!-- AÇÕES -->
+
+      <div class="flex justify-content-end gap-2">
+
+        <p-button
+          label="Atualizar histórico"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [outlined]="true"
+          [loading]="carregandoHistoricoIrrigacao"
+          (onClick)="carregarHistoricoIrrigacao()">
+        </p-button>
+
+        <p-button
+          label="Fechar"
+          severity="secondary"
+          (onClick)="modalHistoricoIrrigacaoAberto = false">
+        </p-button>
+
+      </div>
+
+    </div>
+
+  </p-dialog>
 
 </div>

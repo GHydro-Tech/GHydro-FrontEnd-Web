@@ -30,6 +30,6 @@ export class TipoSoloService {
     }
 
     deletar(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.API_URL}/${id}`);
+        return this.http.delete<void>(`${this.API_URL}/${id}/`);
     }
 }
