@@ -8,25 +8,46 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { forkJoin, of, catchError, finalize } from 'rxjs';
+import { forkJoin, of, catchError, finalize, map } from 'rxjs';
 
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { DatePickerModule } from 'primeng/datepicker';
+import { InputNumberModule } from 'primeng/inputnumber';
 
 import { PropriedadeService } from '../../service/propriedade.service';
 import { SetorService } from '../../service/setor.service';
 import { PlantioService } from '../../service/plantio.service';
 import { SensorService } from '../../service/sensor.service';
 import { LeituraSensorService } from '../../service/leitura-sensor.service';
+import { RegistroIrrigacaoService } from '../../service/registro-irrigacao.service';
 
 import { Propriedade } from '../../models/propriedade.model';
 import { Setor } from '../../models/setor.model';
 import { Plantio } from '../../models/plantio.model';
 import { Sensor } from '../../models/sensor.model';
 import { LeituraSensor } from '../../models/leitura-sensor.model';
+import { RegistroIrrigacaoResponse } from '../../models/registro-irrigacao.model';
+
+interface BarraConsumoIrrigacao {
+  chave: string;
+  mes: string;
+  volumeAgua: number;
+  percentual: number;
+}
+
+interface ResumoConsumoIrrigacao {
+  volumeAgua: number;
+  consumoEnergia: number;
+  custoAgua: number;
+  custoEnergia: number;
+  custoTotal: number;
+  registros: number;
+}
 
 interface Indicadores {
   propriedades: number;
@@ -95,7 +116,10 @@ interface CulturaResumo {
     ButtonModule,
     SelectModule,
     TagModule,
-    TableModule
+    TableModule,
+    DialogModule,
+    DatePickerModule,
+    InputNumberModule
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
@@ -142,6 +166,57 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly LIMITE_BATERIA = 20;
   private readonly LIMITE_ATIVIDADES = 8;
 
+  // ============================================
+  // ANÁLISE DE IRRIGAÇÃO
+  // ============================================
+
+  carregandoAnaliseIrrigacao = false;
+  erroAnaliseIrrigacao = '';
+
+  registrosAnaliseIrrigacao: RegistroIrrigacaoResponse[] = [];
+
+  barrasConsumoIrrigacao: BarraConsumoIrrigacao[] = [];
+
+  resumoConsumoIrrigacao: ResumoConsumoIrrigacao = {
+    volumeAgua: 0,
+    consumoEnergia: 0,
+    custoAgua: 0,
+    custoEnergia: 0,
+    custoTotal: 0,
+    registros: 0
+  };
+
+  private versaoConsultaIrrigacao = 0;
+
+  // ============================================
+  // REGISTRO DE IRRIGAÇÃO
+  // ============================================
+
+  modalRegistroIrrigacaoAberto = false;
+  modalHistoricoIrrigacaoAberto = false;
+
+  salvandoIrrigacao = false;
+  carregandoHistoricoIrrigacao = false;
+
+  erroIrrigacao = '';
+  mensagemIrrigacao = '';
+
+  registroIrrigacaoResultado: RegistroIrrigacaoResponse | null = null;
+  historicoIrrigacoes: RegistroIrrigacaoResponse[] = [];
+
+  propriedadeIrrigacaoId: number | null = null;
+  setorIrrigacaoId: number | null = null;
+
+  modoDuracaoIrrigacao: 'MANUAL' | 'PERIODO' = 'MANUAL';
+
+  dataInicioIrrigacao: Date | null =
+    new Date(Date.now() - 30 * 60000);
+
+  dataFimIrrigacao: Date | null = null;
+
+  horasIrrigacao = 0;
+  minutosIrrigacao = 30;
+
   constructor(
     private propriedadeService: PropriedadeService,
     private setorService: SetorService,
@@ -149,7 +224,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private sensorService: SensorService,
     private leituraSensorService: LeituraSensorService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private registroIrrigacaoService: RegistroIrrigacaoService
   ) {}
 
   ngOnInit(): void {
@@ -185,9 +261,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   carregarDashboard(silencioso = false): void {
-    if (this.requisicaoEmAndamento) {
-      return;
-    }
+    if (this.requisicaoEmAndamento) return;
 
     this.requisicaoEmAndamento = true;
     this.atualizando = true;
@@ -199,8 +273,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.erro = '';
     const falhas: string[] = [];
 
-    // Cada consulta é tratada separadamente para que
-    // uma API indisponível não esconda os outros dados.
     forkJoin({
       propriedades: this.propriedadeService.listarTodos().pipe(
         catchError(erro => {
@@ -248,26 +320,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     )
     .subscribe({
       next: dados => {
-
-        console.log('PROPRIEDADES:', dados.propriedades);
-        console.log('SETORES:', dados.setores);
-        console.log('PLANTIOS:', dados.plantios);
-        console.log('SENSORES:', dados.sensores);
-        console.log('FALHAS NAS CONSULTAS:', falhas);
-        // Evita trocar dados antigos por listas vazias
-        // quando uma consulta individual falha.
         if (!falhas.includes('propriedades')) {
           this.propriedades = dados.propriedades;
         }
+
         if (!falhas.includes('setores')) {
           this.setores = dados.setores;
         }
+
         if (!falhas.includes('plantios')) {
           this.plantios = dados.plantios;
         }
+
         if (!falhas.includes('sensores')) {
           this.sensores = dados.sensores;
         }
+
         if (!falhas.includes('leituras')) {
           this.leituras = dados.leituras;
         }
@@ -278,6 +346,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
         this.montarOpcoesPropriedades();
         this.aplicarFiltro();
+        this.carregarAnaliseIrrigacao();
         this.ultimaAtualizacao = new Date();
       },
       error: erro => {
@@ -345,6 +414,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.montarResumoPropriedades();
     this.montarCulturas();
     this.montarAtividades();
+    this.calcularAnaliseIrrigacao();
   }
 
   private idPropriedadeSetor(setor: Setor): number {
@@ -358,64 +428,58 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
   }
 
-
   private idSetorPlantio(plantio: Plantio): number {
-  const p = plantio as any;
+    const p = plantio as any;
 
-  // Primeiro tenta encontrar o setor diretamente no plantio
-  const setorDireto =
-    p.setor?.id ??
-    p.setor_id ??
-    p.setorId;
+    const setorDireto =
+      p.setor?.id ??
+      p.setor_id ??
+      p.setorId;
 
-  if (setorDireto != null) {
-    return Number(setorDireto);
-  }
-
-  // Caso o backend não envie o setor no plantio,
-  // procura o plantio dentro da lista de cada setor.
-  for (const setor of this.setores) {
-    const plantiosDoSetor = (setor as any).plantios ?? [];
-
-    const encontrado = plantiosDoSetor.some(
-      (plantioSetor: any) =>
-        Number(plantioSetor.id) === Number(p.id)
-    );
-
-    if (encontrado) {
-      return Number(setor.id);
+    if (setorDireto != null) {
+      return Number(setorDireto);
     }
-  }
 
-  return 0;
-  }
+    for (const setor of this.setores) {
+      const plantiosDoSetor = (setor as any).plantios ?? [];
 
+      const encontrado = plantiosDoSetor.some(
+        (plantioSetor: any) =>
+          Number(plantioSetor.id) === Number(p.id)
+      );
+
+      if (encontrado) {
+        return Number(setor.id);
+      }
+    }
+
+    return 0;
+  }
 
   private idCulturaPlantio(plantio: Plantio): number {
-  const p = plantio as any;
+    const p = plantio as any;
 
-  return Number(
-    p.cultura?.id ??
-    p.cultura_id ??
-    p.culturaId ??
-    0
-  );
+    return Number(
+      p.cultura?.id ??
+      p.cultura_id ??
+      p.culturaId ??
+      0
+    );
   }
-
 
   private nomeCulturaPlantio(plantio: Plantio): string {
-  const p = plantio as any;
+    const p = plantio as any;
 
-  return (
-    p.cultura?.nomePopular ??
-    p.cultura?.nome ??
-    `Cultura #${this.idCulturaPlantio(plantio)}`
-  );
+    return (
+      p.cultura?.nomePopular ??
+      p.cultura?.nome ??
+      `Cultura #${this.idCulturaPlantio(plantio)}`
+    );
   }
-
 
   private idSetorSensor(sensor: Sensor): number {
     const s = sensor as any;
+
     return Number(
       s.setor?.id ??
       s.setorId ??
@@ -466,7 +530,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     const leitura = ultimas.get(sensor.id);
 
-    // Não substitui bateria desconhecida por zero.
     if (leitura?.bateriaPorcentagem != null) {
       return Number(leitura.bateriaPorcentagem);
     }
@@ -513,14 +576,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       plantiosPlanejados: this.plantiosFiltrados.filter(
         p => this.statusPlantio(p) === 'PLANEJADO'
       ).length,
-      // Setores sem plantio em andamento:
-      // indicador operacional, não status oficial de descanso.
       setoresDescanso: this.setoresFiltrados.filter(
         s => s.id != null && !idsSetoresComPlantio.has(s.id)
       ).length,
       setoresComPlantio: this.setoresFiltrados.filter(
-      s => s.id != null && idsSetoresComPlantio.has(s.id)
-      ).length,
+        s => s.id != null && idsSetoresComPlantio.has(s.id)
+      ).length
     };
   }
 
@@ -541,6 +602,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (sensor.id == null) continue;
 
       const setor = this.setorPorId(this.idSetorSensor(sensor));
+
       const propriedade = setor
         ? this.nomePropriedade(this.idPropriedadeSetor(setor))
         : 'Propriedade não identificada';
@@ -604,7 +666,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     if (valor instanceof Date) return valor;
 
-    // Datas YYYY-MM-DD interpretadas no horário local.
     if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
       return new Date(`${valor}T00:00:00`);
     }
@@ -614,6 +675,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   formatarData(valor: Date | string | null | undefined): string {
     const data = this.paraData(valor);
+
     return Number.isNaN(data.getTime())
       ? 'Data indisponível'
       : data.toLocaleString('pt-BR');
@@ -632,6 +694,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .map(p => {
         const setor = this.setorPorId(this.idSetorPlantio(p));
         const data = this.paraData(p.dataColheitaEstimada);
+
         return {
           id: p.id!,
           propriedade: setor
@@ -648,36 +711,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .slice(0, 8);
   }
 
-
   private montarCulturas(): void {
-  const contagem = new Map<number, number>();
+    const contagem = new Map<number, number>();
 
-  for (const plantio of this.plantiosFiltrados) {
-    const id = this.idCulturaPlantio(plantio);
+    for (const plantio of this.plantiosFiltrados) {
+      const id = this.idCulturaPlantio(plantio);
 
-    if (!id) continue;
+      if (!id) continue;
 
-    contagem.set(id, (contagem.get(id) ?? 0) + 1);
+      contagem.set(id, (contagem.get(id) ?? 0) + 1);
+    }
+
+    this.culturasMaisPlantadas = [...contagem.entries()]
+      .map(([id, quantidade]) => ({ id, quantidade }))
+      .sort((a, b) => b.quantidade - a.quantidade)
+      .slice(0, 5);
   }
-
-  this.culturasMaisPlantadas = [...contagem.entries()]
-    .map(([id, quantidade]) => ({ id, quantidade }))
-    .sort((a, b) => b.quantidade - a.quantidade)
-    .slice(0, 5);
-  }
-
 
   nomeCulturaPorId(id: number): string {
-  const plantio = this.plantiosFiltrados.find(
-    p => this.idCulturaPlantio(p) === id
-  );
+    const plantio = this.plantiosFiltrados.find(
+      p => this.idCulturaPlantio(p) === id
+    );
 
-  return plantio
-    ? this.nomeCulturaPlantio(plantio)
-    : `Cultura #${id}`;
+    return plantio
+      ? this.nomeCulturaPlantio(plantio)
+      : `Cultura #${id}`;
   }
-
-
 
   private montarResumoPropriedades(): void {
     const ultimas = this.ultimaLeituraPorSensor();
@@ -714,6 +773,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
           if (status === 'SEM_RESPOSTA') alertas++;
           if (status === 'MANUTENCAO') alertas++;
+
           if (bateria != null && bateria <= this.LIMITE_BATERIA) {
             alertas++;
           }
@@ -728,100 +788,92 @@ export class DashboardComponent implements OnInit, OnDestroy {
           alertas
         };
       })
-      .sort((a, b) => b.alertas - a.alertas || a.nome.localeCompare(b.nome));
+      .sort(
+        (a, b) =>
+          b.alertas - a.alertas ||
+          a.nome.localeCompare(b.nome)
+      );
   }
 
+  private montarAtividades(): void {
+    const atividades: AtividadeDashboard[] = [];
 
-private montarAtividades(): void {
-  const atividades: AtividadeDashboard[] = [];
-
-  const idsSensores = new Set(
-    this.sensoresFiltrados
-      .map(s => s.id)
-      .filter((id): id is number => id != null)
-  );
-
-  // 1. LEITURAS DOS SENSORES
-  for (const leitura of this.leituras) {
-    const sensorId = Number(
-      (leitura as any).sensorId ??
-      (leitura as any).sensor?.id ??
-      0
+    const idsSensores = new Set(
+      this.sensoresFiltrados
+        .map(s => s.id)
+        .filter((id): id is number => id != null)
     );
 
-    if (!idsSensores.has(sensorId)) {
-      continue;
-    }
+    for (const leitura of this.leituras) {
+      const sensorId = Number(
+        (leitura as any).sensorId ??
+        (leitura as any).sensor?.id ??
+        0
+      );
 
-    const data = this.paraData(leitura.timestamp);
+      if (!idsSensores.has(sensorId)) continue;
 
-    if (Number.isNaN(data.getTime())) {
-      continue;
-    }
+      const data = this.paraData(leitura.timestamp);
 
-    atividades.push({
-      id: `leitura-${leitura.id ?? `${sensorId}-${leitura.timestamp}`}`,
-      titulo: `Leitura recebida - Sensor #${sensorId}`,
-      descricao: `${Math.round(leitura.valorTratado)}%`,
-      data,
-      icone: 'pi-chart-line'
-    });
-  }
+      if (Number.isNaN(data.getTime())) continue;
 
-  // 2. REGISTROS DE PLANTIOS E COLHEITAS
-  for (const plantio of this.plantiosFiltrados) {
-    const setor = this.setorPorId(
-      this.idSetorPlantio(plantio)
-    );
-
-    const local = setor?.nome ?? 'Setor não identificado';
-
-    const nomeCultura = this.nomeCulturaPlantio(plantio);
-
-    // REGISTRO DE PLANTIO
-    const dataPlantio = this.paraData(plantio.dataPlantio);
-
-    if (!Number.isNaN(dataPlantio.getTime())) {
       atividades.push({
-        id: `plantio-${plantio.id}`,
-        titulo: 'Plantio registrado',
-        descricao: `${local} - ${nomeCultura}`,
-        data: dataPlantio,
-        icone: 'pi-sun'
+        id: `leitura-${leitura.id ?? `${sensorId}-${leitura.timestamp}`}`,
+        titulo: `Leitura recebida - Sensor #${sensorId}`,
+        descricao: `${Math.round(leitura.valorTratado)}%`,
+        data,
+        icone: 'pi-chart-line'
       });
     }
 
-    // REGISTRO DE COLHEITA
-    if (
-      this.statusPlantio(plantio) === 'CONCLUIDO' &&
-      plantio.dataColheitaReal
-    ) {
-      const dataColheita = this.paraData(
-        plantio.dataColheitaReal
+    for (const plantio of this.plantiosFiltrados) {
+      const setor = this.setorPorId(
+        this.idSetorPlantio(plantio)
       );
 
-      if (!Number.isNaN(dataColheita.getTime())) {
+      const local = setor?.nome ?? 'Setor não identificado';
+      const nomeCultura = this.nomeCulturaPlantio(plantio);
+      const dataPlantio = this.paraData(plantio.dataPlantio);
+
+      if (!Number.isNaN(dataPlantio.getTime())) {
         atividades.push({
-          id: `colheita-${plantio.id}`,
-          titulo: 'Colheita concluída',
+          id: `plantio-${plantio.id}`,
+          titulo: 'Plantio registrado',
           descricao: `${local} - ${nomeCultura}`,
-          data: dataColheita,
-          icone: 'pi-check-circle'
+          data: dataPlantio,
+          icone: 'pi-sun'
         });
       }
+
+      if (
+        this.statusPlantio(plantio) === 'CONCLUIDO' &&
+        plantio.dataColheitaReal
+      ) {
+        const dataColheita = this.paraData(
+          plantio.dataColheitaReal
+        );
+
+        if (!Number.isNaN(dataColheita.getTime())) {
+          atividades.push({
+            id: `colheita-${plantio.id}`,
+            titulo: 'Colheita concluída',
+            descricao: `${local} - ${nomeCultura}`,
+            data: dataColheita,
+            icone: 'pi-check-circle'
+          });
+        }
+      }
     }
+
+    this.atividades = atividades
+      .sort((a, b) => b.data.getTime() - a.data.getTime())
+      .slice(0, this.LIMITE_ATIVIDADES);
   }
-
-  // 3. ORDENA AS ATIVIDADES MAIS RECENTES
-  this.atividades = atividades
-    .sort((a, b) => b.data.getTime() - a.data.getTime())
-    .slice(0, this.LIMITE_ATIVIDADES);
-}
-
 
   selecionarPropriedade(id: number): void {
     this.filtroPropriedade = id;
     this.aplicarFiltro();
+    this.carregarAnaliseIrrigacao();
   }
 
   abrirPropriedade(id: number): void {
@@ -849,7 +901,493 @@ private montarAtividades(): void {
       this.indicadores.safrasConcluidas;
   }
 
-  trackById(_: number, item: { id: number | string }): number | string {
+  trackById(
+    _: number,
+    item: { id: number | string }
+  ): number | string {
     return item.id;
   }
+
+  // ============================================
+  // CONTROLE DE IRRIGAÇÃO
+  // ============================================
+
+  get opcoesPropriedadesIrrigacao(): {
+    label: string;
+    value: number;
+  }[] {
+    return this.propriedades
+      .filter(p => p.id != null)
+      .map(p => ({
+        label: p.nome,
+        value: Number(p.id)
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  get opcoesSetoresIrrigacao(): {
+    label: string;
+    value: number;
+  }[] {
+    if (this.propriedadeIrrigacaoId == null) {
+      return [];
+    }
+
+    return this.setores
+      .filter(s =>
+        s.id != null &&
+        this.idPropriedadeSetor(s) === this.propriedadeIrrigacaoId
+      )
+      .map(s => ({
+        label: s.nome,
+        value: Number(s.id)
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  get duracaoTotalIrrigacao(): number {
+    if (this.modoDuracaoIrrigacao === 'MANUAL') {
+      return Math.round(
+        Number(this.horasIrrigacao || 0) * 60 +
+        Number(this.minutosIrrigacao || 0)
+      );
+    }
+
+    if (!this.dataInicioIrrigacao || !this.dataFimIrrigacao) {
+      return 0;
+    }
+
+    return Math.round(
+      (
+        this.dataFimIrrigacao.getTime() -
+        this.dataInicioIrrigacao.getTime()
+      ) / 60000
+    );
+  }
+
+  abrirRegistroIrrigacao(): void {
+    this.erroIrrigacao = '';
+    this.mensagemIrrigacao = '';
+    this.registroIrrigacaoResultado = null;
+
+    this.propriedadeIrrigacaoId =
+      this.filtroPropriedade !== 0
+        ? this.filtroPropriedade
+        : null;
+
+    this.setorIrrigacaoId = null;
+    this.modoDuracaoIrrigacao = 'MANUAL';
+
+    this.dataInicioIrrigacao =
+      new Date(Date.now() - 30 * 60000);
+
+    this.dataFimIrrigacao = null;
+    this.horasIrrigacao = 0;
+    this.minutosIrrigacao = 30;
+
+    this.modalRegistroIrrigacaoAberto = true;
+    this.cdr.detectChanges();
+  }
+
+  alterarPropriedadeIrrigacao(): void {
+    this.setorIrrigacaoId = null;
+    this.erroIrrigacao = '';
+  }
+
+  alterarModoDuracaoIrrigacao(
+    modo: 'MANUAL' | 'PERIODO'
+  ): void {
+    this.modoDuracaoIrrigacao = modo;
+    this.erroIrrigacao = '';
+
+    if (
+      modo === 'PERIODO' &&
+      this.dataInicioIrrigacao &&
+      !this.dataFimIrrigacao
+    ) {
+      this.dataFimIrrigacao = new Date(
+        this.dataInicioIrrigacao.getTime() + 30 * 60000
+      );
+    }
+  }
+
+  private formatarDataLocalIrrigacao(data: Date): string {
+    const dois = (n: number) =>
+      String(n).padStart(2, '0');
+
+    return (
+      `${data.getFullYear()}-` +
+      `${dois(data.getMonth() + 1)}-` +
+      `${dois(data.getDate())}T` +
+      `${dois(data.getHours())}:` +
+      `${dois(data.getMinutes())}:` +
+      `${dois(data.getSeconds())}`
+    );
+  }
+
+  salvarRegistroIrrigacao(): void {
+    this.erroIrrigacao = '';
+    this.mensagemIrrigacao = '';
+
+    if (this.salvandoIrrigacao) return;
+
+    if (!this.propriedadeIrrigacaoId || !this.setorIrrigacaoId) {
+      this.erroIrrigacao =
+        'Selecione a propriedade e o setor.';
+      return;
+    }
+
+    if (
+      !this.opcoesSetoresIrrigacao.some(
+        s => s.value === this.setorIrrigacaoId
+      )
+    ) {
+      this.erroIrrigacao =
+        'O setor selecionado não pertence à propriedade.';
+      return;
+    }
+
+    const inicio = this.dataInicioIrrigacao;
+    const duracao = this.duracaoTotalIrrigacao;
+
+    if (
+      !inicio ||
+      Number.isNaN(inicio.getTime()) ||
+      inicio.getTime() > Date.now()
+    ) {
+      this.erroIrrigacao =
+        'Informe uma data de início válida, que não esteja no futuro.';
+      return;
+    }
+
+    if (
+      this.modoDuracaoIrrigacao === 'MANUAL' &&
+      (
+        !Number.isInteger(this.horasIrrigacao) ||
+        this.horasIrrigacao < 0 ||
+        !Number.isInteger(this.minutosIrrigacao) ||
+        this.minutosIrrigacao < 0 ||
+        this.minutosIrrigacao > 59
+      )
+    ) {
+      this.erroIrrigacao =
+        'Informe horas e minutos válidos (minutos entre 0 e 59).';
+      return;
+    }
+
+    if (
+      this.modoDuracaoIrrigacao === 'PERIODO' &&
+      (
+        !this.dataFimIrrigacao ||
+        Number.isNaN(this.dataFimIrrigacao.getTime()) ||
+        this.dataFimIrrigacao.getTime() > Date.now()
+      )
+    ) {
+      this.erroIrrigacao =
+        'Informe um horário de término válido, que não esteja no futuro.';
+      return;
+    }
+
+    if (!Number.isSafeInteger(duracao) || duracao < 1) {
+      this.erroIrrigacao =
+        'A duração deve ser de pelo menos 1 minuto, com término após o início.';
+      return;
+    }
+
+    if (
+      inicio.getTime() + duracao * 60000 >
+      Date.now() + 60000
+    ) {
+      this.erroIrrigacao =
+        'A irrigação não pode terminar no futuro.';
+      return;
+    }
+
+    this.salvandoIrrigacao = true;
+    this.registroIrrigacaoResultado = null;
+
+    this.registroIrrigacaoService.criar({
+      setorId: this.setorIrrigacaoId,
+      dataIrrigacao: this.formatarDataLocalIrrigacao(inicio),
+      duracaoMinutos: duracao
+    })
+    .pipe(
+      finalize(() => {
+        this.salvandoIrrigacao = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
+      next: registro => {
+        this.registroIrrigacaoResultado = registro;
+        this.mensagemIrrigacao =
+          'Irrigação registrada com sucesso!';
+
+        this.carregarHistoricoIrrigacao();
+        this.carregarAnaliseIrrigacao();
+        this.cdr.detectChanges();
+      },
+      error: err => {
+        console.error('Erro ao registrar irrigação:', err);
+
+        this.erroIrrigacao =
+          err?.error?.message ||
+          err?.error?.mensagem ||
+          'Não foi possível registrar a irrigação. Verifique o dispositivo ativo e as tarifas da propriedade.';
+
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  abrirHistoricoIrrigacao(): void {
+    this.erroIrrigacao = '';
+    this.modalHistoricoIrrigacaoAberto = true;
+    this.carregarHistoricoIrrigacao();
+  }
+
+  carregarHistoricoIrrigacao(): void {
+    const propriedadeId =
+      this.propriedadeIrrigacaoId ??
+      (this.filtroPropriedade || null);
+
+    if (!propriedadeId) {
+      this.historicoIrrigacoes = [];
+      this.erroIrrigacao =
+        'Selecione uma propriedade para consultar o histórico.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.carregandoHistoricoIrrigacao = true;
+
+    this.registroIrrigacaoService
+      .listarPorPropriedade(propriedadeId)
+      .pipe(
+        finalize(() => {
+          this.carregandoHistoricoIrrigacao = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: registros => {
+          this.historicoIrrigacoes = this.setorIrrigacaoId
+            ? registros.filter(
+                r => r.setorId === this.setorIrrigacaoId
+              )
+            : registros;
+
+          this.cdr.detectChanges();
+        },
+        error: err => {
+          console.error(
+            'Erro ao consultar histórico de irrigação:',
+            err
+          );
+
+          this.erroIrrigacao =
+            'Não foi possível consultar o histórico de irrigação.';
+
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  formatarValorIrrigacao(
+    valor: number | null | undefined,
+    casas = 2
+  ): string {
+    return Number(valor ?? 0).toLocaleString('pt-BR', {
+      minimumFractionDigits: casas,
+      maximumFractionDigits: casas
+    });
+  }
+
+  formatarMoedaIrrigacao(
+    valor: number | null | undefined
+  ): string {
+    return Number(valor ?? 0).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  }
+
+  // ============================================
+  // ANÁLISE MENSAL E GRÁFICO DE IRRIGAÇÃO
+  // ============================================
+
+  carregarAnaliseIrrigacao(): void {
+    const versao = ++this.versaoConsultaIrrigacao;
+
+    const ids = this.propriedadesFiltradas
+      .map(p => p.id)
+      .filter((id): id is number => id != null);
+
+    this.erroAnaliseIrrigacao = '';
+
+    if (ids.length === 0) {
+      this.registrosAnaliseIrrigacao = [];
+      this.carregandoAnaliseIrrigacao = false;
+      this.calcularAnaliseIrrigacao();
+      return;
+    }
+
+    this.carregandoAnaliseIrrigacao = true;
+
+    forkJoin(
+      ids.map(id =>
+        this.registroIrrigacaoService
+          .listarPorPropriedade(id)
+          .pipe(
+            map(registros => ({
+              registros,
+              falhou: false
+            })),
+            catchError(erro => {
+              console.error(
+                `Erro ao carregar irrigação da propriedade ${id}:`,
+                erro
+              );
+
+              return of({
+                registros: [] as RegistroIrrigacaoResponse[],
+                falhou: true
+              });
+            })
+          )
+      )
+    ).subscribe({
+      next: respostas => {
+        if (versao !== this.versaoConsultaIrrigacao) {
+          return;
+        }
+
+        this.registrosAnaliseIrrigacao =
+          respostas.flatMap(r => r.registros);
+
+        if (respostas.some(r => r.falhou)) {
+          this.erroAnaliseIrrigacao =
+            'Algumas propriedades não puderam ser consultadas. Os totais podem estar incompletos.';
+        }
+
+        this.carregandoAnaliseIrrigacao = false;
+        this.calcularAnaliseIrrigacao();
+        this.cdr.detectChanges();
+      },
+      error: erro => {
+        if (versao !== this.versaoConsultaIrrigacao) {
+          return;
+        }
+
+        console.error('Erro na análise de irrigação:', erro);
+
+        this.erroAnaliseIrrigacao =
+          'Não foi possível carregar a análise de irrigação.';
+
+        this.carregandoAnaliseIrrigacao = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private calcularAnaliseIrrigacao(): void {
+    const hoje = new Date();
+
+    const mesAtual =
+      hoje.getFullYear() * 12 + hoje.getMonth();
+
+    const idsSetores = new Set(
+      this.setoresFiltrados
+        .map(s => s.id)
+        .filter((id): id is number => id != null)
+    );
+
+    const registros = this.registrosAnaliseIrrigacao.filter(
+      r => idsSetores.has(Number(r.setorId))
+    );
+
+    const registrosDoMes = registros.filter(registro => {
+      const data = this.paraData(registro.dataIrrigacao);
+
+      return !Number.isNaN(data.getTime()) &&
+        data.getFullYear() * 12 + data.getMonth() === mesAtual;
+    });
+
+    const somar = (
+      campo: keyof RegistroIrrigacaoResponse
+    ): number => {
+      return registrosDoMes.reduce(
+        (total, registro) =>
+          total + Number(registro[campo] ?? 0),
+        0
+      );
+    };
+
+    this.resumoConsumoIrrigacao = {
+      volumeAgua: somar('volumeAgua'),
+      consumoEnergia: somar('consumoEnergia'),
+      custoAgua: somar('custoAgua'),
+      custoEnergia: somar('custoEnergia'),
+      custoTotal: somar('custoTotal'),
+      registros: registrosDoMes.length
+    };
+
+    const meses: BarraConsumoIrrigacao[] = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const data = new Date(
+        hoje.getFullYear(),
+        hoje.getMonth() - i,
+        1
+      );
+
+      const chave =
+        `${data.getFullYear()}-` +
+        `${String(data.getMonth() + 1).padStart(2, '0')}`;
+
+      const mes = data
+        .toLocaleDateString('pt-BR', { month: 'short' })
+        .replace('.', '');
+
+      meses.push({
+        chave,
+        mes,
+        volumeAgua: 0,
+        percentual: 0
+      });
+    }
+
+    for (const registro of registros) {
+      const data = this.paraData(registro.dataIrrigacao);
+
+      if (Number.isNaN(data.getTime())) {
+        continue;
+      }
+
+      const chave =
+        `${data.getFullYear()}-` +
+        `${String(data.getMonth() + 1).padStart(2, '0')}`;
+
+      const barra = meses.find(
+        m => m.chave === chave
+      );
+
+      if (barra) {
+        barra.volumeAgua += Number(registro.volumeAgua ?? 0);
+      }
+    }
+
+    const maximo = Math.max(
+      0,
+      ...meses.map(m => m.volumeAgua)
+    );
+
+    this.barrasConsumoIrrigacao = meses.map(m => ({
+      ...m,
+      percentual: maximo > 0
+        ? (m.volumeAgua / maximo) * 100
+        : 0
+    }));
+  }
+
 }
