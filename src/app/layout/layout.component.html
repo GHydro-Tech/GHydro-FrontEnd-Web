@@ -1,95 +1,202 @@
-<!-- Container Principal: Ocupa toda a tela e trava o scroll no body -->
+
+<!-- CONTAINER PRINCIPAL -->
 <div class="flex h-screen overflow-hidden surface-ground">
 
-    <!-- BARRA LATERAL (SIDEBAR) -->
-    <div class="hidden lg:flex flex-column w-16rem surface-card border-right-1 surface-border shadow-1 z-1">
+  <!-- BARRA LATERAL -->
+  <aside class="ghydro-sidebar hidden lg:flex flex-column surface-card border-right-1 surface-border shadow-1 z-1">
 
-        <!-- Logo GHydro centralizada -->
-        <div class="h-5rem flex align-items-center justify-content-center border-bottom-1 surface-border">
-            <img src="/images/logo-ghydro.png" alt="Logo GHydro"
-                style="width: 130px; height: 72px; object-fit: contain;" />
-        </div>
-
-        <!-- Menu de Navegação -->
-        <div class="flex-1 overflow-y-auto py-4 px-3">
-            <ul class="list-none p-0 m-0 flex flex-column gap-2">
-                @for (item of menuItems; track item.route) {
-                <li>
-                    <a [routerLink]="item.route" routerLinkActive="bg-primary-50 text-primary font-semibold"
-                        [routerLinkActiveOptions]="{exact: false}"
-                        class="p-ripple flex align-items-center cursor-pointer p-3 border-round-lg text-700 hover:surface-hover transition-colors transition-duration-150 text-decoration-none">
-                        <i [class]="item.icon + ' text-xl mr-3'"></i>
-                        <span class="font-medium text-lg">{{ item.label }}</span>
-                    </a>
-                </li>
-                }
-            </ul>
-        </div>
-
-        <!-- Rodapé do Menu -->
-        <div class="p-3 border-top-1 surface-border text-center text-500 text-sm">
-            v1.0.0
-        </div>
+    <!-- LOGOTIPO -->
+    <div class="h-5rem flex align-items-center justify-content-center border-bottom-1 surface-border">
+      <img
+        src="/images/logo-ghydro.png"
+        alt="Logo GHydro"
+        style="width: 130px; height: 72px; object-fit: contain;"
+      />
     </div>
 
-    <!-- ÁREA PRINCIPAL -->
-    <div class="flex-1 flex flex-column overflow-hidden relative">
+    <!-- MENU -->
+    <nav class="flex-1 overflow-y-auto py-4 px-3">
 
-        <!-- CABEÇALHO (TOPBAR) -->
+      <!-- VISÃO GERAL -->
+
+      <a
+        routerLink="dashboard"
+        routerLinkActive="menu-link-active"
+        class="menu-link menu-link-modern"
+      >
+  <span class="menu-icon-box">
+    <i class="pi pi-home"></i>
+  </span>
+
+        <span class="menu-link-label">
+    Visão Geral
+  </span>
+
+        <i class="pi pi-chevron-right menu-link-arrow"></i>
+      </a>
+
+
+      <div class="menu-divider"></div>
+
+      <!-- INTELIGÊNCIA GHYDRO -->
+      <div class="menu-section-label">
+        INTELIGÊNCIA GHYDRO
+      </div>
+
+      <a
+        routerLink="recomendacoes"
+        routerLinkActive="recomendacoes-active"
+        class="recomendacoes-link"
+      >
+        <div class="recomendacoes-icon">
+          <i class="pi pi-sparkles"></i>
+        </div>
+
+        <div class="recomendacoes-content">
+          <span class="recomendacoes-title">
+            Recomendações
+          </span>
+
+          <span class="recomendacoes-title">
+            Inteligentes
+          </span>
+
+          <span class="recomendacoes-subtitle">
+            Análise de umidade e clima
+          </span>
+        </div>
+
+        <i class="pi pi-chevron-right recomendacoes-arrow"></i>
+      </a>
+
+      <div class="menu-divider"></div>
+
+      <!-- GERENCIAMENTO -->
+      <div class="menu-section-label">
+        GERENCIAMENTO
+      </div>
+
+
+      <ul class="list-none p-0 m-0 flex flex-column gap-2">
+
+        @for (item of menuItems; track item.route) {
+
+        <li>
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="menu-link-active"
+            [routerLinkActiveOptions]="{ exact: false }"
+            class="menu-link menu-link-modern"
+          >
+        <span class="menu-icon-box">
+          <i [class]="item.icon"></i>
+        </span>
+
+            <span class="menu-link-label">
+          {{ item.label }}
+        </span>
+
+            <i class="pi pi-chevron-right menu-link-arrow"></i>
+          </a>
+        </li>
+
+        }
+
+      </ul>
+
+
+    </nav>
+
+    <!-- RODAPÉ -->
+    <div class="p-3 border-top-1 surface-border text-center text-500 text-sm">
+      GHydro • v1.0.0
+    </div>
+
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="flex-1 flex flex-column overflow-hidden relative">
+
+    <!-- TOPBAR -->
+    <div class="h-5rem surface-card border-bottom-1 surface-border flex align-items-center justify-content-between px-4 shadow-1 z-1">
+
+      <!-- MENU MOBILE -->
+      <div>
+        <p-button
+          icon="pi pi-bars"
+          [rounded]="true"
+          [text]="true"
+          styleClass="lg:hidden text-700 text-2xl"
+        />
+      </div>
+
+      <!-- PERFIL -->
+      <div class="flex align-items-center gap-3">
+
+        <p-button
+          icon="pi pi-bell"
+          [rounded]="true"
+          [text]="true"
+          severity="secondary"
+        />
+
         <div
-            class="h-5rem surface-card border-bottom-1 surface-border flex align-items-center justify-content-between px-4 shadow-1 z-1">
+          class="flex align-items-center gap-2 cursor-pointer p-2 border-round hover:surface-hover transition-colors"
+          (click)="menuUsuario.toggle($event)"
+        >
+          <p-avatar
+            [label]="inicialNome"
+            shape="circle"
+            size="normal"
+            styleClass="bg-primary text-white font-bold"
+          />
 
-            <!-- Botão Menu Mobile -->
-            <div>
-                <p-button icon="pi pi-bars" [rounded]="true" [text]="true"
-                    styleClass="lg:hidden text-700 text-2xl"></p-button>
-            </div>
+          <span class="font-medium text-900 hidden sm:block">
+            {{ primeiroNome }}
+          </span>
 
-            <!-- Perfil e Ações do Usuário (Dinamizado) -->
-            <!-- Perfil e Ações do Usuário -->
-            <!-- Perfil e Ações do Usuário na Topbar -->
-            <div class="flex align-items-center gap-3">
-                <p-button icon="pi pi-bell" [rounded]="true" [text]="true" severity="secondary"></p-button>
-
-                <!-- Elemento clicável do Perfil -->
-                <div class="flex align-items-center gap-2 cursor-pointer p-2 border-round hover:surface-hover transition-colors"
-                    (click)="menuUsuario.toggle($event)">
-
-                    <p-avatar [label]="inicialNome" shape="circle" size="normal"
-                        styleClass="bg-primary text-white font-bold">
-                    </p-avatar>
-
-                    <!-- Exibe o primeiro nome do funcionário -->
-                    <span class="font-medium text-900 hidden sm:block">{{ primeiroNome }}</span>
-                    <i class="pi pi-angle-down text-700 hidden sm:block"></i>
-                </div>
-
-                <!-- Popover / Dropdown do Usuário -->
-                <p-popover #menuUsuario appendTo="body" styleClass="popover-perfil">
-                    <div class="menu-perfil-container p-2">
-
-                        <!-- Cabeçalho com Nome Completo e Atribuição/Role -->
-                        <div class="px-2 py-2 mb-2 border-bottom-1 surface-border flex flex-column gap-1">
-                            <span class="font-semibold text-900 text-sm line-height-2">{{ nomeCompleto }}</span>
-                            <span class="text-primary font-medium text-xs">{{ roleUsuario }}</span>
-                        </div>
-
-                        <!-- Botão Sair estilo Power-off -->
-                        <button type="button"
-                            class="menu-item-sair flex align-items-center gap-2 w-full p-2 border-none bg-transparent cursor-pointer border-round text-red-500 hover:bg-red-50 transition-colors"
-                            (click)="menuUsuario.hide(); sair()">
-                            <i class="pi pi-power-off text-base"></i>
-                            <span class="font-medium text-sm">Sair</span>
-                        </button>
-
-                    </div>
-                </p-popover>
-            </div>
+          <i class="pi pi-angle-down text-700 hidden sm:block"></i>
         </div>
 
-        <!-- CONTEÚDO DINÂMICO -->
-        <div class="flex-1 overflow-y-auto p-4 md:p-5">
-            <router-outlet></router-outlet>
-        </div>
+        <!-- MENU DO USUÁRIO -->
+        <p-popover
+          #menuUsuario
+          appendTo="body"
+          styleClass="popover-perfil"
+        >
+          <div class="menu-perfil-container p-2">
+
+            <div class="px-2 py-2 mb-2 border-bottom-1 surface-border flex flex-column gap-1">
+
+              <span class="font-semibold text-900 text-sm line-height-2">
+                {{ nomeCompleto }}
+              </span>
+
+              <span class="text-primary font-medium text-xs">
+                {{ roleUsuario }}
+              </span>
+
+            </div>
+
+            <button
+              type="button"
+              class="menu-item-sair flex align-items-center gap-2 w-full p-2 border-none bg-transparent cursor-pointer border-round text-red-500 hover:bg-red-50 transition-colors"
+              (click)="menuUsuario.hide(); sair()"
+            >
+              <i class="pi pi-power-off text-base"></i>
+              <span class="font-medium text-sm">Sair</span>
+            </button>
+
+          </div>
+        </p-popover>
+
+      </div>
     </div>
+
+    <!-- CONTEÚDO -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-5">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
 </div>

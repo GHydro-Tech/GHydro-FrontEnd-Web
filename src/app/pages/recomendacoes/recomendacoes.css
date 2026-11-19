@@ -1,0 +1,195 @@
+
+.recomendacoes-page {
+  padding: 24px;
+  width: 100%;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.page-header p {
+  color: var(--p-text-muted-color);
+  margin: 0;
+}
+
+.filtro-propriedade {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 28px;
+}
+
+.filtro-propriedade label {
+  font-weight: 600;
+}
+
+:host ::ng-deep .select-propriedade {
+  width: 100%;
+}
+
+.resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.resumo-card {
+  padding: 20px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 12px;
+  background: var(--p-content-background);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resumo-card span {
+  font-size: 14px;
+  color: var(--p-text-muted-color);
+}
+
+.resumo-card strong {
+  font-size: 30px;
+}
+
+.texto-verde {
+  color: #22a06b;
+}
+
+.texto-laranja {
+  color: #e69b30;
+}
+
+.setores-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+:host ::ng-deep .setor-card {
+  height: 100%;
+  border: 1px solid var(--p-content-border-color);
+}
+
+.setor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.umidade-container {
+  margin-top: 16px;
+}
+
+.umidade-label {
+  font-size: 13px;
+  color: var(--p-text-muted-color);
+}
+
+.umidade-valor {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 8px 0 14px;
+}
+
+.barra-umidade {
+  height: 10px;
+  background: var(--p-content-border-color);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.barra-preenchimento {
+  height: 100%;
+  background: #22a06b;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.limites {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--p-text-muted-color);
+}
+
+.sensores-info {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sem-leitura {
+  padding: 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--p-text-muted-color);
+}
+
+.mensagem-recomendacao {
+  margin-top: 18px;
+  padding: 12px;
+  background: var(--p-content-hover-background);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.carregamento,
+.estado-vazio {
+  padding: 48px;
+  text-align: center;
+  color: var(--p-text-muted-color);
+}
+
+.mensagem-erro {
+  padding: 14px;
+  margin-bottom: 20px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  border-radius: 8px;
+}
+
+@media (max-width: 1100px) {
+  .setores-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resumo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .recomendacoes-page {
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .setores-grid,
+  .resumo-grid {
+    grid-template-columns: 1fr;
+  }
+}
