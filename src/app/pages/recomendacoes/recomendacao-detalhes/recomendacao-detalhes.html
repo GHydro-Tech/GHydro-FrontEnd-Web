@@ -1,0 +1,215 @@
+
+<div class="detalhes-page">
+
+  <div class="detalhes-header">
+    <div>
+
+      <h1>{{ recomendacao?.setorNome || 'Detalhes do setor' }}</h1>
+
+      <p>
+        Cultura:
+        {{ recomendacao?.culturaNome || 'Sem cultura ativa' }}
+      </p>
+    </div>
+
+    <p-button
+      label="Voltar"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="voltar()"
+    />
+  </div>
+
+  <div *ngIf="carregando" class="carregamento">
+    <p-progress-spinner
+      [style]="{ width: '42px', height: '42px' }"
+    />
+    <p>Carregando dados do setor...</p>
+  </div>
+
+  <div *ngIf="erro" class="erro">
+    <i class="pi pi-exclamation-circle"></i>
+    {{ erro }}
+  </div>
+
+  <ng-container *ngIf="!carregando && recomendacao as r">
+
+    <div class="situacao-linha">
+      <p-tag
+        [value]="getSituacaoLabel(r.situacao)"
+        [severity]="getSituacaoSeverity(r.situacao)"
+      />
+      <span>Última leitura: {{ r.dataUltimaLeitura ? (r.dataUltimaLeitura | date:'dd/MM/yyyy HH:mm') : 'Indisponível' }}</span>
+    </div>
+
+    <div class="indicadores-grid">
+
+      <div class="indicador-card">
+        <span>Umidade média</span>
+        <strong>
+          {{ r.umidadeAtual !== null
+          ? (r.umidadeAtual | number:'1.1-2') + '%'
+          : 'Indisponível' }}
+        </strong>
+        <small>Média dos sensores válidos</small>
+      </div>
+
+      <div class="indicador-card">
+        <span>Faixa configurada da cultura</span>
+        <strong>
+          {{ r.umidadeMinima !== null ? r.umidadeMinima + '%' : '—' }}
+          -
+          {{ r.umidadeMaxima !== null ? r.umidadeMaxima + '%' : '—' }}
+        </strong>
+        <small>Limites provisórios de teste</small>
+      </div>
+
+      <div class="indicador-card">
+        <span>Sensores com dados válidos</span>
+        <strong>
+          {{ r.sensoresUtilizados }} / {{ r.totalSensores }}
+        </strong>
+        <small>Cobertura de monitoramento</small>
+      </div>
+
+      <div class="indicador-card">
+        <span>Chuva prevista em 48h</span>
+        <strong>
+          {{ chuvaAcumulada48h !== null
+          ? (chuvaAcumulada48h | number:'1.1-1') + ' mm'
+          : '—' }}
+        </strong>
+        <small>Previsão Open-Meteo</small>
+      </div>
+
+    </div>
+
+    <div class="detalhes-grid">
+
+      <section class="painel">
+        <h2><i class="pi pi-chart-bar"></i> Umidade do setor</h2>
+
+        <ng-container *ngIf="r.umidadeAtual !== null; else semUmidade">
+
+          <div class="umidade-grande">
+            {{ r.umidadeAtual | number:'1.1-2' }}%
+          </div>
+
+          <div class="barra-umidade">
+            <div
+              class="barra-preenchimento"
+              [style.width.%]="percentualUmidade"
+            ></div>
+          </div>
+
+          <div class="limites">
+            <span>Mín: {{ r.umidadeMinima }}%</span>
+            <span>Máx: {{ r.umidadeMaxima }}%</span>
+          </div>
+
+          <div class="info-extra">
+            <p>
+              Menor leitura válida:
+              <strong>
+                {{ r.umidadeMinimaRegistrada | number:'1.1-2' }}%
+              </strong>
+            </p>
+
+            <p>
+              Maior leitura válida:
+              <strong>
+                {{ r.umidadeMaximaRegistrada | number:'1.1-2' }}%
+              </strong>
+            </p>
+          </div>
+
+        </ng-container>
+
+        <ng-template #semUmidade>
+          <p>Não há leitura de umidade válida disponível.</p>
+        </ng-template>
+
+        <div class="mensagem-info">
+          {{ r.mensagem }}
+        </div>
+      </section>
+
+      <section class="painel">
+        <h2><i class="pi pi-cloud"></i> Previsão meteorológica</h2>
+
+        <div *ngIf="carregandoClima" class="carregamento">
+          <p-progress-spinner
+            [style]="{ width: '32px', height: '32px' }"
+          />
+          <p>Consultando Open-Meteo...</p>
+        </div>
+
+        <div *ngIf="erroClima" class="erro">
+          {{ erroClima }}
+        </div>
+
+        <ng-container *ngIf="!carregandoClima && !erroClima">
+
+          <div class="clima-resumo">
+            <div>
+              <span>Precipitação acumulada</span>
+              <strong>
+                {{ chuvaAcumulada48h | number:'1.1-1' }} mm
+              </strong>
+            </div>
+
+            <div>
+              <span>Maior probabilidade horária</span>
+              <strong>
+                {{ probabilidadeMaxima48h !== null
+                ? (probabilidadeMaxima48h | number:'1.0-0') + '%'
+                : '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Temperatura atual</span>
+              <strong>
+                {{ temperaturaAtual !== null
+                ? (temperaturaAtual | number:'1.1-1') + ' °C'
+                : '—' }}
+              </strong>
+            </div>
+          </div>
+
+          <p class="clima-observacao">
+            Previsão baseada na estação meteorológica vinculada à propriedade.
+          </p>
+
+        </ng-container>
+      </section>
+
+    </div>
+
+    <section class="painel analise-painel">
+      <h2>
+        <i class="pi pi-sparkles"></i>
+        Análise inteligente
+      </h2>
+
+      <p>{{ analiseClimatica }}</p>
+
+      <div
+        class="alerta-cobertura"
+        *ngIf="r.totalSensores > r.sensoresUtilizados"
+      >
+        <i class="pi pi-exclamation-triangle"></i>
+        Atenção: apenas {{ r.sensoresUtilizados }}
+        de {{ r.totalSensores }} sensores possuem dados válidos.
+      </div>
+
+      <small>
+        Esta análise é informativa. Os limites de umidade são provisórios
+        e as leituras dos sensores precisam de calibração antes de
+        fundamentar decisões agronômicas.
+      </small>
+    </section>
+
+  </ng-container>
+</div>

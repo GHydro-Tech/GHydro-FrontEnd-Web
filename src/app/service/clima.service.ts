@@ -29,7 +29,8 @@ export class ClimaService {
 
       // Probabilidade de chuva por hora
       hourly: [
-        'precipitation_probability'
+        'precipitation_probability',
+        'precipitation'
       ].join(','),
 
       // Previsão diária dos próximos 7 dias (incluindo hoje)

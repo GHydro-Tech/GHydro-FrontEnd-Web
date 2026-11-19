@@ -12,6 +12,8 @@ import { GerenciarSensores } from './pages/sensores/gerenciar-sensores/gerenciar
 import { DetalhesSensor } from './pages/sensores/detalhes-sensor/detalhes-sensor';
 import { CulturaComponent } from './pages/cultura/cultura.component';
 import { DispositivosIrrigacao } from './pages/setores/dispositivos-irrigacao/dispositivos-irrigacao';
+import { RecomendacoesComponent } from './pages/recomendacoes/recomendacoes';
+import { RecomendacaoDetalhes } from './pages/recomendacoes/recomendacao-detalhes/recomendacao-detalhes';
 
 
 export const routes: Routes = [
@@ -31,7 +33,9 @@ export const routes: Routes = [
       { path: 'propriedades/detalhes/:id', component: PropriedadeDetalhesComponent },
       { path: 'setores/:setorId/sensores', component: GerenciarSensores },
       { path: 'sensores/:id/detalhes',component: DetalhesSensor},
-      {path: 'setores/:id/dispositivos', component: DispositivosIrrigacao},
+      { path: 'setores/:id/dispositivos', component: DispositivosIrrigacao},
+      { path: 'recomendacoes',component: RecomendacoesComponent},
+      { path: 'recomendacoes/setor/:id', component: RecomendacaoDetalhes},
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
