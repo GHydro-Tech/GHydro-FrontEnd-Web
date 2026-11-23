@@ -40,11 +40,20 @@
                     </div>
                 </td>
                 <td>
-                    <span class="px-2 py-1 border-round text-sm font-medium" 
-                          [class.bg-green-100]="sensor.status === 'ATIVO'" [class.text-green-700]="sensor.status === 'ATIVO'"
-                          [class.bg-red-100]="sensor.status === 'INATIVO'" [class.text-red-700]="sensor.status === 'INATIVO'">
-                        {{ sensor.status }}
-                    </span>
+                    <span class="px-2 py-1 border-round text-sm font-medium"
+      [class.bg-green-100]="sensor.status === 'ATIVO'"
+      [class.text-green-700]="sensor.status === 'ATIVO'"
+
+      [class.bg-red-100]="sensor.status === 'INATIVO'"
+      [class.text-red-700]="sensor.status === 'INATIVO'"
+
+      [class.bg-orange-100]="sensor.status === 'MANUTENCAO'"
+      [class.text-orange-700]="sensor.status === 'MANUTENCAO'"
+
+      [class.bg-gray-100]="sensor.status === 'SEM_RESPOSTA'"
+        [class.text-gray-600]="sensor.status === 'SEM_RESPOSTA'">
+    {{ sensor.status }}
+</span>
                 </td>
                 <td>{{ sensor.dataInstalacao | date:'dd/MM/yyyy HH:mm' }}</td>
                 <!-- Coluna de Ações com o Popover -->
