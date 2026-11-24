@@ -3,4 +3,6 @@ export interface Cultura {
     nomeCientifico: string;
     nomePopular: string;
     variedade: string;
+    umidadeMinima: number;
+    umidadeMaxima: number;
 }
