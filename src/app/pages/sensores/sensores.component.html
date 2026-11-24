@@ -6,19 +6,13 @@
         <p-button label="Novo Sensor" icon="pi pi-plus" (onClick)="abrirNovo()"></p-button>
     </div>
 
-    <p-confirmdialog
-    header="Confirmar Exclusão"
-    icon="pi pi-exclamation-triangle"
-    acceptLabel="Sim"
-    rejectLabel="Não"
-    acceptButtonStyleClass="p-button-danger"
-    rejectButtonStyleClass="p-button-text"
-    [style]="{ width: '450px', maxWidth: '95vw' }"
-    [closable]="true">
-  </p-confirmdialog>
-    
+    <p-confirmdialog header="Confirmar Exclusão" icon="pi pi-exclamation-triangle" acceptLabel="Sim" rejectLabel="Não"
+        acceptButtonStyleClass="p-button-danger" rejectButtonStyleClass="p-button-text"
+        [style]="{ width: '450px', maxWidth: '95vw' }" [closable]="true">
+    </p-confirmdialog>
+
     <p-table [value]="sensores" [paginator]="true" [rows]="10" responsiveLayout="scroll" styleClass="p-datatable-sm">
-        
+
         <ng-template #header>
             <tr>
                 <th>Setor</th>
@@ -27,7 +21,7 @@
                 <th class="text-right">Ações</th>
             </tr>
         </ng-template>
-        
+
         <ng-template #body let-sensor>
             <tr>
                 <td>
@@ -41,49 +35,37 @@
                 </td>
                 <td>
                     <span class="px-2 py-1 border-round text-sm font-medium"
-      [class.bg-green-100]="sensor.status === 'ATIVO'"
-      [class.text-green-700]="sensor.status === 'ATIVO'"
-
-      [class.bg-red-100]="sensor.status === 'INATIVO'"
-      [class.text-red-700]="sensor.status === 'INATIVO'"
-
-      [class.bg-orange-100]="sensor.status === 'MANUTENCAO'"
-      [class.text-orange-700]="sensor.status === 'MANUTENCAO'"
-
-      [class.bg-gray-100]="sensor.status === 'SEM_RESPOSTA'"
-        [class.text-gray-600]="sensor.status === 'SEM_RESPOSTA'">
-    {{ sensor.status }}
-</span>
+                        [class.bg-green-100]="sensor.status === 'ATIVO'"
+                        [class.text-green-700]="sensor.status === 'ATIVO'"
+                        [class.bg-red-100]="sensor.status === 'INATIVO'"
+                        [class.text-red-700]="sensor.status === 'INATIVO'"
+                        [class.bg-orange-100]="sensor.status === 'MANUTENCAO'"
+                        [class.text-orange-700]="sensor.status === 'MANUTENCAO'"
+                        [class.bg-gray-100]="sensor.status === 'SEM_RESPOSTA'"
+                        [class.text-gray-600]="sensor.status === 'SEM_RESPOSTA'">
+                        {{ sensor.status }}
+                    </span>
                 </td>
                 <td>{{ sensor.dataInstalacao | date:'dd/MM/yyyy HH:mm' }}</td>
                 <!-- Coluna de Ações com o Popover -->
                 <td class="text-right">
                     <!-- Botão gatilho do Popover -->
-                    <p-button 
-                        icon="pi pi-ellipsis-v" 
-                        [rounded]="true" 
-                        [text]="true" 
-                        severity="secondary" 
+                    <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" severity="secondary"
                         (onClick)="menuAcoes.toggle($event)">
                     </p-button>
 
                     <!-- Menu de Ações via Popover -->
                     <p-popover #menuAcoes appendTo="body">
                         <div class="menu-opcoes">
-                            
-                            <button 
-                                type="button" 
-                                class="menu-item"
-                                (click)="menuAcoes.hide(); editarSensor(sensor)">
+
+                            <button type="button" class="menu-item" (click)="menuAcoes.hide(); editarSensor(sensor)">
                                 <i class="pi pi-pencil text-blue-500"></i>
                                 <span>Editar Sensor</span>
                             </button>
 
                             <div class="menu-divisor"></div>
 
-                            <button 
-                                type="button" 
-                                class="menu-item menu-item-excluir"
+                            <button type="button" class="menu-item menu-item-excluir"
                                 (click)="menuAcoes.hide(); deletar(sensor.id)">
                                 <i class="pi pi-trash"></i>
                                 <span>Excluir Sensor</span>
@@ -94,18 +76,21 @@
                 </td>
             </tr>
         </ng-template>
-        
+
         <!-- 3. Trocamos pTemplate="emptymessage" por #emptymessage -->
         <ng-template #emptymessage>
-            <tr><td colspan="4" class="text-center p-4">Nenhum sensor encontrado.</td></tr>
-        </ng-template>       
+            <tr>
+                <td colspan="4" class="text-center p-4">Nenhum sensor encontrado.</td>
+            </tr>
+        </ng-template>
     </p-table>
 </div>
 
 <!-- Modal de Cadastro/Edição -->
-<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Sensor" [modal]="true" [draggable]="false">
+<p-dialog [(visible)]="exibirDialog" [style]="{width: '450px'}" header="Detalhes do Sensor" [modal]="true"
+    [draggable]="false">
     <form [formGroup]="sensorForm" class="flex flex-column gap-3 mt-3">
-        
+
         <div class="flex flex-column gap-2">
             <label class="font-medium text-900">ID do Setor *</label>
             <p-inputnumber formControlName="setorId" placeholder="Ex: 1" class="w-full"></p-inputnumber>
@@ -113,29 +98,32 @@
 
         <div class="flex flex-column gap-2">
             <label class="font-medium text-900">Status *</label>
-            <p-select [options]="opcoesStatus" formControlName="status" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"></p-select>
+            <p-select [options]="opcoesStatus" formControlName="status" optionLabel="label" optionValue="value"
+                appendTo="body" styleClass="w-full"></p-select>
         </div>
 
         <div class="flex flex-column gap-2">
             <label class="font-medium text-900">Tipos de Leitura *</label>
             <div class="flex flex-wrap gap-4 mt-2">
                 @for (tipo of opcoesTipos; track tipo.value) {
-                    <div class="flex align-items-center">
-                        <p-checkbox [value]="tipo.value" formControlName="tipos" [inputId]="tipo.value"></p-checkbox>
-                        <label [for]="tipo.value" class="ml-2 cursor-pointer text-800">{{ tipo.label }}</label>
-                    </div>
+                <div class="flex align-items-center">
+                    <p-checkbox [value]="tipo.value" formControlName="tipos" [inputId]="tipo.value"></p-checkbox>
+                    <label [for]="tipo.value" class="ml-2 cursor-pointer text-800">{{ tipo.label }}</label>
+                </div>
                 }
             </div>
         </div>
 
         <div class="flex flex-column gap-2">
             <label class="font-medium text-900">Data de Instalação *</label>
-            <p-datepicker formControlName="dataInstalacao" appendTo="body" dateFormat="dd/mm/yy" styleClass="w-full"></p-datepicker>
+            <p-datepicker formControlName="dataInstalacao" appendTo="body" dateFormat="dd/mm/yy"
+                styleClass="w-full"></p-datepicker>
         </div>
 
         <!-- Botões movidos para dentro do form com estilização própria para rodapé -->
         <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
-            <p-button label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="exibirDialog = false"></p-button>
+            <p-button label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary"
+                (onClick)="exibirDialog = false"></p-button>
             <p-button label="Salvar" icon="pi pi-check" [disabled]="sensorForm.invalid" (onClick)="salvar()"></p-button>
         </div>
     </form>

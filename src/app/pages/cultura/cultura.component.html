@@ -23,6 +23,8 @@
         <th>Nome Popular</th>
         <th>Nome Científico</th>
         <th>Variedade</th>
+        <th>Umidade Mínima</th>
+        <th>Umidade Máxima</th>
         <th class="text-right">Ações</th>
       </tr>
     </ng-template>
@@ -32,6 +34,8 @@
         <td>{{ cultura.nomePopular }}</td>
         <td><i>{{ cultura.nomeCientifico }}</i></td>
         <td>{{ cultura.variedade }}</td>
+        <td>{{ cultura.umidadeMinima }}%</td>
+        <td>{{ cultura.umidadeMaxima }}%</td>
         <td class="text-right">
           <!-- Botão gatilho do Popover -->
           <p-button 
@@ -71,7 +75,7 @@
     </ng-template>
 
     <ng-template #emptymessage>
-      <tr><td colspan="4" class="text-center p-4">Nenhuma cultura encontrada.</td></tr>
+      <tr><td colspan="6" class="text-center p-4">Nenhuma cultura encontrada.</td></tr>
     </ng-template>
   </p-table>
 </div>
@@ -95,9 +99,20 @@
       <input pInputText formControlName="variedade" placeholder="Ex: BRS 284" class="w-full" />
     </div>
 
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">Umidade Mínima (%) *</label>
+      <input type="number" pInputText formControlName="umidadeMinima" placeholder="Ex: 30" min="0" max="100" class="w-full"/>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label class="font-medium text-900">Umidade Máxima (%) *</label>
+      <input type="number" pInputText formControlName="umidadeMaxima" placeholder="Ex: 30" min="0" max="100" class="w-full"/>
+    </div>
+
     <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
       <p-button label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="exibirDialog = false"></p-button>
       <p-button label="Salvar" icon="pi pi-check" [disabled]="culturaForm.invalid" (onClick)="salvar()"></p-button>
     </div>
+    
   </form>
 </p-dialog>

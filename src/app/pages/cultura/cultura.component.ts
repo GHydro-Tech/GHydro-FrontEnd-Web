@@ -52,7 +52,9 @@ export class CulturaComponent implements OnInit {
     this.culturaForm = this.fb.group({
       nomePopular: ['', Validators.required],
       nomeCientifico: ['', Validators.required],
-      variedade: ['', Validators.required]
+      variedade: ['', Validators.required],
+      umidadeMinima: ['', [Validators.required, Validators.min(0), Validators.max(100)]],
+      umidadeMaxima: ['', [Validators.required, Validators.min(0), Validators.max(100)]]
     });
   }
 
@@ -64,10 +66,10 @@ export class CulturaComponent implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao carregar culturas:', erro);
-        this.messageService.add({ 
-          severity: 'error', 
-          summary: 'Erro', 
-          detail: 'Não foi possível carregar a lista de culturas.' 
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erro',
+          detail: 'Não foi possível carregar a lista de culturas.'
         });
       }
     });
@@ -86,7 +88,9 @@ export class CulturaComponent implements OnInit {
     this.culturaForm.setValue({
       nomePopular: cultura.nomePopular,
       nomeCientifico: cultura.nomeCientifico,
-      variedade: cultura.variedade
+      variedade: cultura.variedade,
+      umidadeMinima: cultura.umidadeMinima,
+      umidadeMaxima: cultura.umidadeMaxima
     });
     this.exibirDialog = true;
   }
@@ -95,6 +99,15 @@ export class CulturaComponent implements OnInit {
     if (this.culturaForm.invalid) return;
 
     const culturaData: Cultura = this.culturaForm.value;
+
+    if (culturaData.umidadeMinima > culturaData.umidadeMaxima) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Atenção',
+        detail: 'A umidade mínima não pode ser maior que a umidade máxima.'
+      });
+      return;
+    }
 
     if (this.isEdicao && this.culturaIdEmEdicao !== undefined) {
       // Atualizar registro existente (PUT)
