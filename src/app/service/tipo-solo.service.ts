@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { TipoSolo } from '../models/tipo-solo';
+import { TipoSolo } from '../models/tipo-solo.model';
 
 @Injectable({
     providedIn: 'root'
@@ -9,9 +9,9 @@ import { TipoSolo } from '../models/tipo-solo';
 export class TipoSoloService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/tipos-solo';
+    private readonly API_URL = 'http://localhost:8080/tipoSolo';
 
-    listar(): Observable<TipoSolo[]> {
+    listarTodos(): Observable<TipoSolo[]> {
         return this.http.get<TipoSolo[]>(this.API_URL);
     }
 
@@ -20,7 +20,7 @@ export class TipoSoloService {
     }
 
     // Omite o ID, pois será gerado pelo BD
-    criar(tipoSolo: Omit<TipoSolo, 'id'>): Observable<TipoSolo> {
+    salvar(tipoSolo: TipoSolo): Observable<TipoSolo> {
         return this.http.post<TipoSolo>(this.API_URL, tipoSolo);
     }
 
@@ -30,6 +30,6 @@ export class TipoSoloService {
     }
 
     deletar(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.API_URL}/${id}`);
+        return this.http.delete<void>(`${this.API_URL}/${id}/`);
     }
 }

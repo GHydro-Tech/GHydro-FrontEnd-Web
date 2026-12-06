@@ -1,0 +1,152 @@
+
+/* ========================================
+   GHYDRO - DETALHES DA PROPRIEDADE
+======================================== */
+
+/* Cards da Visão Geral */
+
+.cards-visao-geral > div {
+  display: flex;
+}
+
+:host ::ng-deep .card-visao-geral {
+  width: 100%;
+  height: 100%;
+}
+
+:host ::ng-deep .card-visao-geral .p-card-body {
+  height: 100%;
+}
+
+/* ========================================
+   RESUMO DO CLIMA ATUAL
+======================================== */
+
+.resumo-clima-atual {
+  padding: 12px 14px;
+  background: var(--p-surface-100, #f1f5f9);
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  border-radius: 10px;
+}
+
+.icone-clima-atual {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.temperatura-atual {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--p-text-color, #0f172a);
+  white-space: nowrap;
+}
+
+/* ========================================
+   MODAL DE PREVISÃO
+======================================== */
+
+.previsao-modal {
+  width: 100%;
+}
+
+.previsao-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 2px 4px 2px 0;
+}
+
+/* Card individual de cada dia */
+
+.previsao-dia {
+  padding: 16px;
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--p-content-background, #ffffff);
+  transition: border-color 0.2s ease;
+}
+
+.previsao-dia:hover {
+  border-color: var(--p-primary-color, #22c55e);
+}
+
+/* Destaque para o dia atual */
+
+.previsao-hoje {
+  border-left: 4px solid var(--p-primary-color, #22c55e);
+  background: var(--p-surface-50, #f8fafc);
+}
+
+/* Cabeçalho de cada previsão */
+
+.previsao-dia-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.previsao-emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* Indicadores meteorológicos */
+
+.previsao-indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.previsao-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--p-surface-100, #f1f5f9);
+  font-size: 12px;
+  color: var(--p-text-muted-color, #64748b);
+}
+
+.previsao-indicador strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p-text-color, #0f172a);
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 768px) {
+  .previsao-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .previsao-dia {
+    padding: 12px;
+  }
+
+  .previsao-emoji {
+    font-size: 26px;
+  }
+
+  .temperatura-atual {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .previsao-dia-cabecalho {
+    align-items: flex-start;
+  }
+
+  .previsao-indicador {
+    padding: 8px;
+  }
+}

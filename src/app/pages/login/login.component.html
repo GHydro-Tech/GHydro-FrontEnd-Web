@@ -1,69 +1,113 @@
-<!-- Fundo da tela ocupando 100% da altura e usando as cores semânticas do seu preset -->
-<div class="flex align-items-center justify-content-center min-h-screen surface-ground">
-    
-    <!-- Card centralizado com PrimeFlex (largura responsiva) -->
-    <p-card styleClass="w-full sm:w-30rem shadow-4 p-3 border-round-xl">
-        
-        <!-- Cabeçalho / Logo -->
-        <div class="text-center mb-5">
-            <div class="text-900 text-3xl font-medium mb-3 border-circle bg-primary text-white inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
-                <i class="pi pi-droplet text-3xl"></i>
-            </div>
-            <div class="text-900 text-3xl font-medium mb-3">Bem-vindo ao GHydro</div>
-            <span class="text-600 font-medium">Faça login para acessar o painel de monitoramento</span>
+
+<!-- Tela de Login GHydro -->
+<div class="login-page">
+
+  <div class="login-container">
+
+    <!-- Card principal -->
+    <div class="login-card">
+
+      <!-- Logo e apresentação -->
+      <div class="login-header">
+
+        <img
+          src="/images/logo-ghydro.png"
+          alt="Logo GHydro"
+          class="login-logo"
+        />
+
+        <h1>Bem-vindo ao GHydro</h1>
+
+        <p>
+          Acesse sua plataforma de monitoramento agrícola
+        </p>
+
+      </div>
+
+      <!-- Formulário de Login -->
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        class="login-form"
+      >
+
+        <!-- E-mail -->
+        <div class="field-group">
+          <label for="email">E-mail*</label>
+
+          <div class="input-wrapper">
+            <i class="pi pi-envelope input-icon"></i>
+
+            <input
+              id="email"
+              type="email"
+              pInputText
+              formControlName="email"
+              placeholder="Digite seu e-mail"
+              autocomplete="username"
+              class="login-input"
+            />
+          </div>
         </div>
 
-        <!-- Formulário Reativo -->
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-column gap-4">
-            
-            <div class="flex flex-column gap-2">
-                <label for="email" class="font-medium text-900">E-mail</label>
-                <input 
-                    id="email" 
-                    type="text" 
-                    pInputText 
-                    formControlName="email" 
-                    placeholder="contato@exemplo.com" 
-                    class="w-full" 
-                />
-            </div>
+        <!-- Senha -->
+        <div class="field-group">
+          <label for="senha">Senha*</label>
 
-            <div class="flex flex-column gap-2">
-                <label for="senha" class="font-medium text-900">Senha</label>
-                <!-- O feedback="false" remove a barra de força de senha, pois no login não precisamos dela -->
-                <p-password 
-                    id="senha" 
-                    formControlName="senha" 
-                    placeholder="Sua senha" 
-                    [toggleMask]="true" 
-                    [feedback]="false"
-                    styleClass="w-full"
-                    inputStyleClass="w-full"
-                ></p-password>
-            </div>
+          <div class="password-wrapper">
+            <i class="pi pi-lock password-icon"></i>
 
-            <!-- Exibição de Erro -->
-            @if(errorMessage) {
-                <p-message severity="error" styleClass="w-full">
-                    {{ errorMessage }}
-                </p-message>
-            }
+            <p-password
+              inputId="senha"
+              formControlName="senha"
+              placeholder="Digite sua senha"
+              [toggleMask]="true"
+              [feedback]="false"
+              [fluid]="true"
+              autocomplete="current-password"
+              styleClass="login-password"
+              inputStyleClass="login-password-input"
+            ></p-password>
+          </div>
+        </div>
 
-            <p-button 
-                label="Entrar" 
-                icon="pi pi-sign-in" 
-                type="submit" 
-                [disabled]="loginForm.invalid || isLoading"
-                [loading]="isLoading"
-                styleClass="w-full mt-3 p-3 text-lg"
-            ></p-button>
+        <!-- Mensagem de erro -->
+        @if (errorMessage) {
+        <p-message
+          severity="error"
+          styleClass="w-full"
+        >
+          {{ errorMessage }}
+        </p-message>
+        }
 
-            <!-- Link amigável para recuperação de senha (mock) -->
-            <div class="text-center mt-3">
-                <a href="#" class="font-medium text-primary hover:text-primary-600 cursor-pointer no-underline">
-                    Esqueceu sua senha?
-                </a>
-            </div>
-        </form>
-    </p-card>
+        <!-- Botão de Login -->
+        <p-button
+          label="Entrar"
+          icon="pi pi-sign-in"
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading"
+          [loading]="isLoading"
+          styleClass="login-button"
+        ></p-button>
+
+        <!-- Recuperação de senha -->
+        <div class="forgot-password">
+          <a href="#" (click)="$event.preventDefault()">
+            Esqueceu sua senha?
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Rodapé -->
+    <div class="login-footer">
+      <span>GHydro © 2026</span>
+      <span>Monitoramento agrícola inteligente</span>
+    </div>
+
+  </div>
+
 </div>

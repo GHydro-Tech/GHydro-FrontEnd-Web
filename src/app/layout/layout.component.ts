@@ -1,38 +1,107 @@
-import { Component, inject } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../service/auth.service';
 
-// PrimeNG
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+
 import { ButtonModule } from 'primeng/button';
 import { AvatarModule } from 'primeng/avatar';
-import { MenuModule } from 'primeng/menu';
+import { TooltipModule } from 'primeng/tooltip';
+import { Popover } from 'primeng/popover';
+
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
   imports: [
+    CommonModule,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
     ButtonModule,
     AvatarModule,
-    MenuModule
+    TooltipModule,
+    Popover
   ],
-  templateUrl: './layout.component.html'
+  templateUrl: './layout.component.html',
+  styleUrl: './layout.component.css'
 })
-export class LayoutComponent {
-  authService = inject(AuthService);
+export class LayoutComponent implements OnInit {
 
-  // Mapeamos o menu com base nos serviços CRUD que você já criou
+  private authService = inject(AuthService);
+
+  nomeCompleto: string = '';
+  primeiroNome: string = '';
+  inicialNome: string = '';
+  roleUsuario: string = '';
+
+
   menuItems = [
-    { label: 'Visão Geral', icon: 'pi pi-home', route: '/admin/dashboard' },
-    { label: 'Proprietários', icon: 'pi pi-users', route: '/admin/proprietarios' },
-    { label: 'Sensores', icon: 'pi pi-wifi', route: '/admin/sensores' },
-    { label: 'Tipos de Solo', icon: 'pi pi-globe', route: '/admin/tipos-solo' },
-    { label: 'Recomendações', icon: 'pi pi-chart-line', route: '/admin/recomendacoes' }
+    {
+      label: 'Funcionários',
+      icon: 'pi pi-users',
+      route: 'funcionarios'
+    },
+    {
+      label: 'Proprietários',
+      icon: 'pi pi-id-card',
+      route: 'proprietarios'
+    },
+    {
+      label: 'Sensores',
+      icon: 'pi pi-wifi',
+      route: 'sensores'
+    },
+    {
+      label: 'Culturas',
+      icon: 'pi pi-sun',
+      route: 'culturas'
+    },
+    {
+      label: 'Tipos de Solo',
+      icon: 'pi pi-box',
+      route: 'tipo-solo'
+    },
+    {
+      label: 'Propriedades',
+      icon: 'pi pi-map-marker',
+      route: 'propriedades'
+    }
   ];
 
-  sair() {
+
+  ngOnInit(): void {
+    this.carregarDadosUsuario();
+  }
+
+  carregarDadosUsuario(): void {
+
+    this.nomeCompleto =
+      this.authService.getNomeUsuarioLogado();
+
+    this.roleUsuario =
+      this.authService.getRoleFormatada();
+
+    if (this.nomeCompleto &&
+        this.nomeCompleto !== 'Usuário') {
+
+      this.primeiroNome =
+        this.nomeCompleto.trim().split(' ')[0];
+
+      this.inicialNome =
+        this.primeiroNome.charAt(0).toUpperCase();
+
+    } else {
+      this.primeiroNome = 'Usuário';
+      this.inicialNome = 'U';
+    }
+  }
+
+  sair(): void {
     this.authService.logout();
   }
 }

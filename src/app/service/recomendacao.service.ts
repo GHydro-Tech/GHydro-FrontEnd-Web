@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Recomendacao } from '../models/recomendacao';
+import { Recomendacao } from '../models/recomendacao.model';
 
 @Injectable({
     providedIn: 'root'
@@ -11,7 +11,7 @@ export class RecomendacaoService {
     private http = inject(HttpClient);
     private readonly API_URL = 'http://localhost:8080/api/recomendacoes';
 
-    listar(): Observable<Recomendacao[]> {
+    listarTodos(): Observable<Recomendacao[]> {
         return this.http.get<Recomendacao[]>(this.API_URL);
     }
 
@@ -19,7 +19,7 @@ export class RecomendacaoService {
         return this.http.get<Recomendacao>(`${this.API_URL}/${id}`);
     }
 
-    criar(recomendacao: Omit<Recomendacao, 'id'>): Observable<Recomendacao> {
+    salvar(recomendacao: Recomendacao): Observable<Recomendacao> {
         return this.http.post<Recomendacao>(this.API_URL, recomendacao);
     }
 

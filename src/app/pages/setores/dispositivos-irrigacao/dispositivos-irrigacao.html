@@ -1,0 +1,384 @@
+
+<div class="dispositivos-container">
+
+  <div class="flex align-items-center gap-3 mb-4">
+    <p-button
+      icon="pi pi-arrow-left"
+      [rounded]="true"
+      [text]="true"
+      severity="secondary"
+      (onClick)="voltar()">
+    </p-button>
+
+    <div class="flex-1">
+      <h2 class="m-0">Dispositivos de Irrigação</h2>
+      <p class="text-600 mt-2 mb-0">
+        @if (nomeSetor) {
+        Setor: {{ nomeSetor }}
+        } @else {
+        Gerenciamento dos dispositivos do setor
+        }
+      </p>
+    </div>
+
+    @if (setorId) {
+    <p-button
+      label="Novo dispositivo"
+      icon="pi pi-plus"
+      (onClick)="abrirCadastro()">
+    </p-button>
+    }
+  </div>
+
+  @if (mensagemSucesso) {
+  <div class="mensagem sucesso mb-3">
+    <i class="pi pi-check-circle mr-2"></i>
+    {{ mensagemSucesso }}
+  </div>
+  }
+
+  @if (mensagemErro && !modalCadastroAberto && !modalStatusAberto) {
+  <div class="mensagem erro mb-3">
+    <i class="pi pi-exclamation-circle mr-2"></i>
+    {{ mensagemErro }}
+  </div>
+  }
+
+  @if (setorId) {
+
+  @if (carregando) {
+  <div class="text-center py-6">
+    <p-progress-spinner
+      [style]="{ width: '40px', height: '40px' }">
+    </p-progress-spinner>
+    <p class="text-600 mt-3">Carregando dispositivos...</p>
+  </div>
+  } @else {
+
+  <div class="flex align-items-center justify-content-between mb-3">
+    <h3 class="m-0">Equipamentos cadastrados</h3>
+    <span class="text-600">
+          {{ dispositivos.length }} dispositivo(s)
+        </span>
+  </div>
+
+  @if (dispositivos.length === 0) {
+  <p-card>
+    <div class="text-center py-6">
+      <i class="pi pi-cog text-5xl text-green-500"></i>
+      <h3>Nenhum dispositivo cadastrado</h3>
+      <p class="text-600">
+        Cadastre o primeiro equipamento de irrigação deste setor.
+      </p>
+      <p-button
+        label="Cadastrar dispositivo"
+        icon="pi pi-plus"
+        (onClick)="abrirCadastro()">
+      </p-button>
+    </div>
+  </p-card>
+  } @else {
+
+  <div class="grid">
+    @for (dispositivo of dispositivos; track dispositivo.id) {
+    <div class="col-12 md:col-6 xl:col-4">
+      <p-card>
+
+        <div class="flex align-items-start justify-content-between gap-2 mb-3">
+          <div class="flex-1">
+            <h3 class="m-0">{{ dispositivo.nome }}</h3>
+            <p class="text-600 mt-2 mb-0">
+              <i class="pi pi-cog mr-1"></i>
+              {{ obterNomeTipo(dispositivo.tipoDispositivo) }}
+            </p>
+          </div>
+
+          <p-tag
+            [value]="dispositivo.ativo ? 'Ativo' : 'Inativo'"
+            [severity]="dispositivo.ativo ? 'success' : 'secondary'">
+          </p-tag>
+        </div>
+
+        <div class="dados-dispositivo">
+          <div>
+            <span>Eficiência</span>
+            <strong>{{ dispositivo.eficienciaIrrigacao }}%</strong>
+          </div>
+          <div>
+            <span>Vazão nominal</span>
+            <strong>{{ dispositivo.vazaoNominal }} m³/h</strong>
+          </div>
+          <div>
+            <span>Potência do motor</span>
+            <strong>{{ dispositivo.potenciaMotor }} kW</strong>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-4 pt-3 border-top-1 surface-border">
+          <p-button
+            label="Editar"
+            icon="pi pi-pencil"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            (onClick)="abrirEdicao(dispositivo)">
+          </p-button>
+
+          <p-button
+            [label]="dispositivo.ativo ? 'Desativar' : 'Reativar'"
+            [icon]="dispositivo.ativo ? 'pi pi-ban' : 'pi pi-check-circle'"
+            [severity]="dispositivo.ativo ? 'danger' : 'success'"
+            [outlined]="true"
+            size="small"
+            (onClick)="abrirAlteracaoStatus(dispositivo)">
+          </p-button>
+
+          <p-button
+            label="Histórico"
+            icon="pi pi-history"
+            severity="secondary"
+            [text]="true"
+            size="small"
+            (onClick)="abrirHistorico(dispositivo)">
+          </p-button>
+        </div>
+
+      </p-card>
+    </div>
+    }
+  </div>
+
+  }
+  }
+
+  } @else {
+  <p-card>
+    <div class="text-center py-5">
+      <i class="pi pi-exclamation-triangle text-orange-500 text-4xl"></i>
+      <p>Não foi possível identificar o setor.</p>
+    </div>
+  </p-card>
+  }
+
+</div>
+
+<!-- MODAL CADASTRO / EDIÇÃO -->
+<p-dialog
+  [header]="dispositivoEditando ? 'Editar dispositivo' : 'Cadastrar dispositivo'"
+  [(visible)]="modalCadastroAberto"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '95vw', maxWidth: '550px' }">
+
+  <div class="flex flex-column gap-3 pt-2">
+
+    <div class="flex flex-column gap-2">
+      <label for="nomeDispositivo">Nome do dispositivo *</label>
+      <input
+        pInputText
+        id="nomeDispositivo"
+        [(ngModel)]="formulario.nome"
+        class="w-full"
+        placeholder="Ex.: Bomba de Irrigação 5 CV" />
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="tipoDispositivo">Tipo de irrigação *</label>
+      <p-select
+        inputId="tipoDispositivo"
+        [options]="tiposDispositivo"
+        [(ngModel)]="formulario.tipoDispositivo"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione o tipo"
+        appendTo="body"
+        styleClass="w-full">
+      </p-select>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="eficiencia">Eficiência de irrigação (%) *</label>
+      <p-inputnumber
+        inputId="eficiencia"
+        [(ngModel)]="formulario.eficienciaIrrigacao"
+        [min]="0"
+        [max]="100"
+        [maxFractionDigits]="2"
+        styleClass="w-full"
+        inputStyleClass="w-full">
+      </p-inputnumber>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="vazao">Vazão nominal (m³/h) *</label>
+      <p-inputnumber
+        inputId="vazao"
+        [(ngModel)]="formulario.vazaoNominal"
+        [min]="0"
+        [maxFractionDigits]="4"
+        styleClass="w-full"
+        inputStyleClass="w-full">
+      </p-inputnumber>
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="potencia">Potência do motor (kW) *</label>
+      <p-inputnumber
+        inputId="potencia"
+        [(ngModel)]="formulario.potenciaMotor"
+        [min]="0"
+        [maxFractionDigits]="4"
+        styleClass="w-full"
+        inputStyleClass="w-full">
+      </p-inputnumber>
+    </div>
+
+    @if (mensagemErro) {
+    <div class="mensagem erro">{{ mensagemErro }}</div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      label="Cancelar"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="salvando"
+      (onClick)="modalCadastroAberto = false">
+    </p-button>
+
+    <p-button
+      [label]="dispositivoEditando ? 'Salvar alterações' : 'Cadastrar'"
+      icon="pi pi-check"
+      [loading]="salvando"
+      (onClick)="salvarDispositivo()">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- MODAL ALTERAÇÃO DE STATUS -->
+<p-dialog
+  [header]="dispositivoSelecionado?.ativo ? 'Desativar dispositivo' : 'Reativar dispositivo'"
+  [(visible)]="modalStatusAberto"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '95vw', maxWidth: '500px' }">
+
+  <div class="flex flex-column gap-3 pt-2">
+    <p class="m-0">
+      Equipamento:
+      <strong>{{ dispositivoSelecionado?.nome }}</strong>
+    </p>
+
+    @if (!dispositivoSelecionado?.ativo && dispositivoAtivo) {
+    <div class="mensagem erro">
+      O setor já possui um dispositivo ativo:
+      <strong>{{ dispositivoAtivo.nome }}</strong>.
+      Será necessário desativá-lo antes de reativar este equipamento.
+    </div>
+    }
+
+    <div class="flex flex-column gap-2">
+      <label for="motivoStatus">Motivo da alteração *</label>
+      <textarea
+        pTextarea
+        id="motivoStatus"
+        [(ngModel)]="motivoStatus"
+        rows="4"
+        class="w-full"
+        placeholder="Informe o motivo da alteração de status">
+      </textarea>
+    </div>
+
+    @if (mensagemErro) {
+    <div class="mensagem erro">{{ mensagemErro }}</div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      label="Cancelar"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="processandoStatus"
+      (onClick)="modalStatusAberto = false">
+    </p-button>
+
+    <p-button
+      [label]="dispositivoSelecionado?.ativo ? 'Confirmar desativação' : 'Confirmar reativação'"
+      [severity]="dispositivoSelecionado?.ativo ? 'danger' : 'success'"
+      [loading]="processandoStatus"
+      [disabled]="!motivoStatus.trim() || (!dispositivoSelecionado?.ativo && !!dispositivoAtivo)"
+      (onClick)="confirmarAlteracaoStatus()">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- MODAL HISTÓRICO -->
+<p-dialog
+  header="Histórico do dispositivo"
+  [(visible)]="modalHistoricoAberto"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '95vw', maxWidth: '850px' }">
+
+  <p class="mt-0 mb-3">
+    Equipamento: <strong>{{ dispositivoSelecionado?.nome }}</strong>
+  </p>
+
+  @if (carregandoHistorico) {
+  <div class="text-center py-5">
+    <p-progress-spinner
+      [style]="{ width: '35px', height: '35px' }">
+    </p-progress-spinner>
+  </div>
+  } @else if (erroHistorico) {
+  <div class="mensagem erro">{{ erroHistorico }}</div>
+  } @else if (historico.length === 0) {
+  <div class="text-center py-5 text-600">
+    Nenhuma alteração de status registrada.
+  </div>
+  } @else {
+  <p-table
+    [value]="historico"
+    [scrollable]="true"
+    scrollHeight="350px"
+    [tableStyle]="{ 'min-width': '650px' }">
+
+    <ng-template #header>
+      <tr>
+        <th>Data</th>
+        <th>Alteração</th>
+        <th>Motivo</th>
+        <th>Responsável</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-registro>
+      <tr>
+        <td>{{ registro.dataAlteracao | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <p-tag
+            [value]="registro.statusNovo ? 'Ativado' : 'Desativado'"
+            [severity]="registro.statusNovo ? 'success' : 'secondary'">
+          </p-tag>
+        </td>
+        <td>{{ registro.motivo }}</td>
+        <td>{{ registro.usuario?.email || 'Não informado' }}</td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+  }
+
+  <ng-template #footer>
+    <p-button
+      label="Fechar"
+      severity="secondary"
+      (onClick)="modalHistoricoAberto = false">
+    </p-button>
+  </ng-template>
+</p-dialog>

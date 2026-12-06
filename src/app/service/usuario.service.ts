@@ -1,0 +1,29 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Usuario, UsuarioAtualizarSenhaDTO } from '../models/usuario.model';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class UsuarioService {
+
+    private http = inject(HttpClient);
+    private readonly API_URL = 'http://localhost:8080/usuario';
+
+    listarTodos(): Observable<Usuario[]> {
+        return this.http.get<Usuario[]>(this.API_URL);
+    }
+
+    buscarPorId(id: number): Observable<Usuario> {
+        return this.http.get<Usuario>(`${this.API_URL}/${id}`);
+    }
+
+    atualizarSenha(id: number, dto: UsuarioAtualizarSenhaDTO): Observable<Usuario> {
+        return this.http.put<Usuario>(`${this.API_URL}/${id}/senha`, dto);
+    }
+
+    deletar(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.API_URL}/${id}`);
+    }
+}

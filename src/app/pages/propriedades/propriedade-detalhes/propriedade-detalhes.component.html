@@ -1,0 +1,626 @@
+
+<p-toast position="top-right"></p-toast>
+
+<div class="surface-ground px-4 py-5 md:px-6 lg:px-8">
+
+  <!-- CABEÇALHO DA PROPRIEDADE -->
+  <div class="flex align-items-start flex-column lg:justify-content-between lg:flex-row mb-4">
+    <div>
+      <div class="font-medium text-3xl text-900 flex align-items-center gap-3">
+        🌾 {{ propriedade?.nome || 'Carregando Fazenda...' }}
+
+        <p-button
+          icon="pi pi-pencil"
+          [rounded]="true"
+          [text]="true"
+          severity="secondary"
+          size="small"
+          (onClick)="abrirModalPropriedade()">
+        </p-button>
+      </div>
+
+      <div class="flex align-items-center text-700 flex-wrap mt-2">
+        <div class="mr-5 flex align-items-center mt-3">
+          <i class="pi pi-map-marker mr-2"></i>
+          <span>{{ propriedade?.localizacao || 'Município não informado' }}</span>
+        </div>
+
+        <div class="flex align-items-center mt-3">
+          <p-chip
+            [label]="propriedade?.proprietario?.nome"
+            icon="pi pi-user">
+          </p-chip>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 lg:mt-0">
+      <p-button
+        label="Voltar"
+        icon="pi pi-arrow-left"
+        severity="secondary"
+        (onClick)="voltar()">
+      </p-button>
+    </div>
+  </div>
+
+  <!-- NAVEGAÇÃO POR ABAS -->
+  <p-tabs [(value)]="abaAtiva">
+
+    <p-tablist>
+      <p-tab value="0">
+        <i class="pi pi-th-large mr-2"></i>
+        Visão Geral
+      </p-tab>
+
+      <p-tab value="1">
+        <i class="pi pi-map mr-2"></i>
+        Setores de Irrigação
+      </p-tab>
+
+      <p-tab value="2">
+        <span style="font-size: 13px; margin-right: 6px;">🌱</span>
+        Safras
+      </p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+
+      <!-- ======================================== -->
+      <!-- ABA 0: VISÃO GERAL -->
+      <!-- ======================================== -->
+      <p-tabpanel value="0">
+
+        <div class="grid mt-2 cards-visao-geral">
+
+          <!-- CARD DE CUSTOS OPERACIONAIS -->
+          <div class="col-12 md:col-6">
+            <p-card styleClass="card-visao-geral">
+
+              <div class="flex justify-content-between align-items-center border-bottom-1 surface-border pb-3 mb-3">
+                <span class="text-xl font-medium text-900">
+                  <i class="pi pi-wallet text-primary mr-2"></i>
+                  Custos Operacionais
+                </span>
+
+                <p-button
+                  icon="pi pi-pencil"
+                  [rounded]="true"
+                  [text]="true"
+                  severity="info"
+                  (onClick)="abrirModalCustos()">
+                </p-button>
+              </div>
+
+              <p class="text-500 text-sm mb-4" style="line-height: 1.5;">
+                Valores base configurados para esta propriedade.
+                Serão utilizados para calcular a estimativa financeira
+                de consumo de água e energia do sistema de irrigação.
+              </p>
+
+              <div *ngIf="custos; else semCustos" class="flex flex-column gap-3">
+                <div class="flex align-items-center gap-2">
+                  <i class="pi pi-bolt text-yellow-500 text-xl"></i>
+                  <span class="text-700">
+                    Energia:
+                    <strong class="text-900">
+                      R$ {{ custos.custoKWh }} / kWh
+                    </strong>
+                  </span>
+                </div>
+
+                <div class="flex align-items-center gap-2">
+                  <span class="text-xl mr-1">💧</span>
+                  <span class="text-700">
+                    Água:
+                    <strong class="text-900">
+                      R$ {{ custos.custoM3Agua }} / m³
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <ng-template #semCustos>
+                <div class="mt-3 text-500 flex flex-column align-items-center py-3">
+                  <i class="pi pi-info-circle text-2xl mb-2"></i>
+                  <span>Nenhum custo configurado.</span>
+                </div>
+              </ng-template>
+
+            </p-card>
+          </div>
+
+          <!-- ======================================== -->
+          <!-- CARD DE ESTAÇÃO METEOROLÓGICA COMPACTO -->
+          <!-- ======================================== -->
+          <div class="col-12 md:col-6">
+
+            <p-card styleClass="card-visao-geral">
+
+              <div class="flex justify-content-between align-items-center border-bottom-1 surface-border pb-3 mb-3">
+
+                <span class="text-xl font-medium text-900">
+                  <i class="pi pi-cloud text-primary mr-2"></i>
+                  Estação Meteorológica
+                </span>
+
+                <p-button
+                  icon="pi pi-pencil"
+                  [rounded]="true"
+                  [text]="true"
+                  severity="info"
+                  (onClick)="abrirModalEstacao()">
+                </p-button>
+
+              </div>
+
+              <p class="text-500 text-sm mb-3" style="line-height: 1.5;">
+                Consulte as condições climáticas atuais e a previsão
+                dos próximos 7 dias para auxiliar no planejamento da irrigação.
+              </p>
+
+              <div *ngIf="estacao; else semEstacao" class="flex flex-column gap-3">
+
+                <div class="flex align-items-center gap-2 flex-wrap">
+                  <p-tag
+                    [value]="estacao.tipo"
+                    severity="info">
+                  </p-tag>
+
+                  <p-tag
+                    *ngIf="estacao.api_source"
+                    [value]="estacao.api_source"
+                    severity="secondary">
+                  </p-tag>
+                </div>
+
+                <div class="text-600 text-sm">
+                  <i class="pi pi-map-marker mr-1"></i>
+                  {{ estacao.latitude }}, {{ estacao.longitude }}
+                </div>
+
+                <!-- RESUMO DO CLIMA ATUAL -->
+                <div *ngIf="climaAtual" class="resumo-clima-atual">
+
+                  <div class="flex justify-content-between align-items-center gap-2 flex-wrap">
+
+                    <div class="flex align-items-center gap-2">
+                      <span class="icone-clima-atual">
+                        {{ climaAtual.is_day ? '☀️' : '🌙' }}
+                      </span>
+
+                      <span class="temperatura-atual">
+                        {{ climaAtual.temperature_2m }}°C
+                      </span>
+                    </div>
+
+                    <div class="flex flex-column gap-1 text-sm text-700">
+                      <span>
+                        🌧️ Chuva:
+                        <strong>{{ chanceChuva }}%</strong>
+                      </span>
+
+                      <span>
+                        💧 Umidade:
+                        <strong>{{ climaAtual.relative_humidity_2m }}%</strong>
+                      </span>
+
+                      <span>
+                        💨 Vento:
+                        <strong>{{ climaAtual.wind_speed_10m }} km/h</strong>
+                      </span>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div *ngIf="!climaAtual && carregandoPrevisao" class="text-sm text-500">
+                  <i class="pi pi-spin pi-spinner mr-2"></i>
+                  Carregando dados climáticos...
+                </div>
+
+                <div *ngIf="!climaAtual && erroPrevisao" class="text-sm text-red-500">
+                  <i class="pi pi-exclamation-triangle mr-2"></i>
+                  Não foi possível consultar o clima.
+                </div>
+
+                <!-- BOTÃO PARA PREVISÃO -->
+                <p-button
+                  label="Ver previsão de 7 dias"
+                  icon="pi pi-calendar"
+                  [outlined]="true"
+                  styleClass="w-full"
+                  (onClick)="abrirModalPrevisao()">
+                </p-button>
+
+              </div>
+
+              <ng-template #semEstacao>
+                <div class="mt-3 text-500 flex flex-column align-items-center py-3">
+                  <i class="pi pi-map-marker text-2xl mb-2"></i>
+                  <span>Nenhuma estação vinculada.</span>
+                </div>
+              </ng-template>
+
+            </p-card>
+
+          </div>
+        </div>
+      </p-tabpanel>
+
+      <!-- ======================================== -->
+      <!-- ABA 1: SETORES -->
+      <!-- ======================================== -->
+      <p-tabpanel value="1">
+        <div class="mt-3">
+          <app-gerenciar-setores
+            [propriedadeId]="propriedadeId">
+          </app-gerenciar-setores>
+        </div>
+      </p-tabpanel>
+
+      <!-- ======================================== -->
+      <!-- ABA 2: SAFRAS -->
+      <!-- ======================================== -->
+      <p-tabpanel value="2">
+        <div class="mt-3">
+          <app-gerenciar-plantios
+            [propriedadeId]="propriedadeId">
+          </app-gerenciar-plantios>
+        </div>
+      </p-tabpanel>
+
+    </p-tabpanels>
+  </p-tabs>
+
+  <!-- ======================================== -->
+  <!-- NOVO MODAL: PREVISÃO DE 7 DIAS -->
+  <!-- ======================================== -->
+  <p-dialog
+    header="Previsão Meteorológica - 7 Dias"
+    [(visible)]="mostrarModalPrevisao"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '95vw', maxWidth: '850px' }"
+    [breakpoints]="{ '768px': '95vw' }"
+    appendTo="body">
+
+    <div class="previsao-modal">
+
+      <div class="flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+
+        <div>
+          <div class="font-semibold text-900">
+            <i class="pi pi-cloud text-primary mr-2"></i>
+            Previsão para a propriedade
+          </div>
+
+          <div class="text-sm text-500 mt-2">
+            <i class="pi pi-map-marker mr-1"></i>
+            {{ estacao?.latitude }}, {{ estacao?.longitude }}
+          </div>
+        </div>
+
+        <p-button
+          label="Atualizar"
+          icon="pi pi-refresh"
+          [outlined]="true"
+          size="small"
+          [loading]="carregandoPrevisao"
+          [disabled]="carregandoPrevisao"
+          (onClick)="atualizarPrevisao()">
+        </p-button>
+
+      </div>
+
+      <div *ngIf="carregandoPrevisao && previsaoSeteDias.length === 0"
+           class="text-center py-6">
+        <i class="pi pi-spin pi-spinner text-primary text-3xl"></i>
+        <p class="text-600">Carregando previsão meteorológica...</p>
+      </div>
+
+      <div *ngIf="erroPrevisao && previsaoSeteDias.length === 0"
+           class="text-center py-5">
+        <i class="pi pi-exclamation-triangle text-red-500 text-3xl"></i>
+        <p class="text-600">
+          Não foi possível carregar a previsão meteorológica.
+        </p>
+      </div>
+
+      <div *ngIf="!carregandoPrevisao && !erroPrevisao && previsaoSeteDias.length === 0"
+           class="text-center py-5">
+        <i class="pi pi-info-circle text-500 text-3xl"></i>
+        <p class="text-600">Nenhuma previsão disponível.</p>
+      </div>
+
+      <!-- LISTA DE PREVISÕES -->
+      <div class="previsao-lista" *ngIf="previsaoSeteDias.length > 0">
+
+        <div
+          *ngFor="let dia of previsaoSeteDias; let i = index"
+          class="previsao-dia"
+          [class.previsao-hoje]="i === 0">
+
+          <div class="previsao-dia-cabecalho">
+            <div class="flex align-items-center gap-3">
+
+              <span class="previsao-emoji">{{ dia.icone }}</span>
+
+              <div>
+                <div class="font-semibold text-900 capitalize">
+                  {{ i === 0 ? 'Hoje' : dia.diaSemana }}
+                </div>
+
+                <div class="text-sm text-500">
+                  {{ dia.dataFormatada }}
+                </div>
+              </div>
+
+            </div>
+
+            <div class="text-right">
+              <div class="font-semibold text-900">
+                <span *ngIf="dia.temperaturaMaxima !== null">
+                  {{ dia.temperaturaMaxima | number:'1.0-1' }}°C
+                </span>
+                <span *ngIf="dia.temperaturaMaxima === null">—</span>
+
+                <span class="text-500 font-normal mx-1">/</span>
+
+                <span class="text-600" *ngIf="dia.temperaturaMinima !== null">
+                  {{ dia.temperaturaMinima | number:'1.0-1' }}°C
+                </span>
+                <span *ngIf="dia.temperaturaMinima === null">—</span>
+              </div>
+
+              <div class="text-xs text-500">
+                Máxima / Mínima
+              </div>
+            </div>
+          </div>
+
+          <div class="text-sm text-600 mb-3">
+            {{ dia.descricao }}
+          </div>
+
+          <div class="previsao-indicadores">
+
+            <div class="previsao-indicador">
+  <span>
+    🌧️ {{ i === 0 ? 'Chuva nesta hora' : 'Chance máxima de chuva' }}
+  </span>
+
+              <strong>
+                @if (i === 0) {
+                {{ chanceChuva !== null ? chanceChuva + '%' : '—' }}
+                } @else {
+                {{ dia.probabilidadeChuva !== null
+                ? dia.probabilidadeChuva + '%'
+                : '—' }}
+                }
+              </strong>
+            </div>
+
+            <div class="previsao-indicador">
+              <span>💦 Precipitação</span>
+              <strong>
+                {{ dia.precipitacao !== null
+                ? dia.precipitacao + ' mm'
+                : '—' }}
+              </strong>
+            </div>
+
+            <div class="previsao-indicador">
+              <span>💧 Umidade média</span>
+              <strong>
+                {{ dia.umidadeMedia !== null
+                ? dia.umidadeMedia + '%'
+                : '—' }}
+              </strong>
+            </div>
+
+            <div class="previsao-indicador">
+              <span>💨 Vento máximo</span>
+              <strong>
+                {{ dia.velocidadeVento !== null
+                ? dia.velocidadeVento + ' km/h'
+                : '—' }}
+              </strong>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <p class="text-xs text-500 mt-4 mb-0">
+        <i class="pi pi-info-circle mr-1"></i>
+        A chance de chuva representa a maior probabilidade prevista
+        durante cada dia, não a probabilidade de chover o dia inteiro.
+        Dados fornecidos pela Open-Meteo.
+      </p>
+
+    </div>
+
+    <ng-template #footer>
+      <p-button
+        label="Fechar"
+        icon="pi pi-times"
+        [text]="true"
+        severity="secondary"
+        (onClick)="fecharModalPrevisao()">
+      </p-button>
+    </ng-template>
+
+  </p-dialog>
+
+  <!-- ======================================== -->
+  <!-- MODAL DE EDIÇÃO DA PROPRIEDADE -->
+  <!-- ORIGINAL -->
+  <!-- ======================================== -->
+  @if (mostrarModalPropriedade) {
+  <p-dialog
+    header="Editar Propriedade"
+    [visible]="true"
+    (onHide)="mostrarModalPropriedade = false"
+    [modal]="true"
+    [style]="{ width: '400px' }">
+
+    <div class="flex flex-column gap-3 mt-3">
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Nome da Propriedade</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="propriedadeEdit.nome"
+          placeholder="Ex: Fazenda Santa Cruz" />
+      </div>
+
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Município</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="propriedadeEdit.localizacao"
+          placeholder="Ex: Goiânia, GO" />
+      </div>
+
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Proprietário</label>
+        <p-select
+          [options]="proprietarios"
+          [(ngModel)]="propriedadeEdit.proprietario"
+          optionLabel="nome"
+          placeholder="Selecione o proprietário"
+          appendTo="body"
+          styleClass="w-full">
+        </p-select>
+      </div>
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+      <p-button
+        label="Cancelar"
+        icon="pi pi-times"
+        [text]="true"
+        severity="secondary"
+        (onClick)="mostrarModalPropriedade = false">
+      </p-button>
+
+      <p-button
+        label="Salvar"
+        icon="pi pi-check"
+        (onClick)="salvarPropriedade()">
+      </p-button>
+    </div>
+
+  </p-dialog>
+  }
+
+  <!-- ======================================== -->
+  <!-- MODAL DE EDIÇÃO DE CUSTOS -->
+  <!-- ORIGINAL -->
+  <!-- ======================================== -->
+  @if (mostrarModalCustos) {
+  <p-dialog
+    header="Editar Custos Operacionais"
+    [visible]="true"
+    (onHide)="mostrarModalCustos = false"
+    [modal]="true"
+    [style]="{ width: '400px' }">
+
+    <div class="flex flex-column gap-3 mt-3">
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Custo Energia (R$ / kWh)</label>
+        <input
+          pInputText
+          type="number"
+          step="0.01"
+          [(ngModel)]="custosEdit.custoKWh"
+          placeholder="Ex: 0.85" />
+      </div>
+
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Custo Água (R$ / m³)</label>
+        <input
+          pInputText
+          type="number"
+          step="0.01"
+          [(ngModel)]="custosEdit.custoM3Agua"
+          placeholder="Ex: 1.50" />
+      </div>
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+      <p-button
+        label="Cancelar"
+        icon="pi pi-times"
+        [text]="true"
+        severity="secondary"
+        (onClick)="mostrarModalCustos = false">
+      </p-button>
+
+      <p-button
+        label="Salvar"
+        icon="pi pi-check"
+        (onClick)="salvarCustos()">
+      </p-button>
+    </div>
+
+  </p-dialog>
+  }
+
+  <!-- ======================================== -->
+  <!-- MODAL DE EDIÇÃO DA ESTAÇÃO -->
+  <!-- ORIGINAL -->
+  <!-- ======================================== -->
+  @if (mostrarModalEstacao) {
+  <p-dialog
+    header="Editar Coordenadas da Estação"
+    [visible]="true"
+    (onHide)="mostrarModalEstacao = false"
+    [modal]="true"
+    [style]="{ width: '400px' }">
+
+    <div class="flex flex-column gap-3 mt-3">
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Latitude</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="estacaoEdit.latitude"
+          placeholder="Ex: -16.6868" />
+      </div>
+
+      <div class="flex flex-column gap-2">
+        <label class="font-medium text-700">Longitude</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="estacaoEdit.longitude"
+          placeholder="Ex: -49.2647" />
+      </div>
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+      <p-button
+        label="Cancelar"
+        icon="pi pi-times"
+        [text]="true"
+        severity="secondary"
+        (onClick)="mostrarModalEstacao = false">
+      </p-button>
+
+      <p-button
+        label="Salvar"
+        icon="pi pi-check"
+        (onClick)="salvarEstacao()">
+      </p-button>
+    </div>
+
+  </p-dialog>
+  }
+
+</div>

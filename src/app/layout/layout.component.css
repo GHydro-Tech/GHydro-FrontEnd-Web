@@ -1,0 +1,309 @@
+
+/* ========================================
+   BARRA LATERAL GHYDRO
+======================================== */
+
+.ghydro-sidebar {
+  width: 270px;
+  min-width: 270px;
+  height: 100%;
+}
+
+/* ========================================
+   LINKS PADRÃO
+======================================== */
+
+.menu-link {
+  color: var(--p-text-color);
+  font-size: 15px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.menu-link:hover {
+  background: var(--p-content-hover-background);
+  color: var(--p-primary-color);
+}
+
+.menu-link-active {
+  background: var(--p-primary-50, #eaf4ff);
+  color: var(--p-primary-color, #0874d1);
+  font-weight: 600;
+}
+
+/* ========================================
+   DIVISORES E SEÇÕES
+======================================== */
+
+.menu-divider {
+  height: 1px;
+  background: var(--p-content-border-color);
+  margin: 22px 0;
+}
+
+.menu-section-label {
+  color: var(--p-text-muted-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin: 0 8px 14px;
+}
+
+/* ========================================
+   RECOMENDAÇÕES INTELIGENTES
+======================================== */
+
+.recomendacoes-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  min-height: 100px;
+
+  padding: 15px 12px;
+
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #0874d1 0%,
+    #0756a5 100%
+  );
+
+  color: #ffffff;
+  text-decoration: none;
+
+  box-shadow: 0 4px 12px rgba(8, 116, 209, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.recomendacoes-link:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 18px rgba(8, 116, 209, 0.28);
+
+  background: linear-gradient(
+    135deg,
+    #0869c8 0%,
+    #054987 100%
+  );
+}
+
+.recomendacoes-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.recomendacoes-icon i {
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.recomendacoes-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.recomendacoes-title {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.recomendacoes-subtitle {
+  color: #dceeff;
+  font-size: 10px;
+  margin-top: 7px;
+  line-height: 1.4;
+}
+
+.recomendacoes-arrow {
+  color: #ffffff;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* ========================================
+   ESTADO ATIVO
+======================================== */
+
+.recomendacoes-active {
+  outline: 2px solid #80c6ff;
+  outline-offset: 3px;
+
+  box-shadow: 0 6px 20px rgba(8, 116, 209, 0.32);
+}
+
+.recomendacoes-active .recomendacoes-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* ========================================
+   ACESSIBILIDADE
+======================================== */
+
+.menu-link:focus-visible,
+.recomendacoes-link:focus-visible {
+  outline: 3px solid #80c6ff;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 1200px) {
+  .ghydro-sidebar {
+    width: 250px;
+    min-width: 250px;
+  }
+
+  .recomendacoes-title {
+    font-size: 13px;
+  }
+}
+
+
+/* ========================================
+   MENU MODERNO - GHYDRO
+======================================== */
+
+.menu-link-modern {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 10px;
+
+  border-radius: 11px;
+
+  color: var(--p-text-color);
+  background: transparent;
+
+  text-decoration: none !important;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Remove sublinhado em qualquer estado */
+.menu-link-modern,
+.menu-link-modern:hover,
+.menu-link-modern:focus,
+.menu-link-modern:visited {
+  text-decoration: none !important;
+}
+
+/* Ícone com fundo suave */
+.menu-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: var(--p-content-hover-background);
+  color: var(--p-text-muted-color);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.menu-icon-box i {
+  font-size: 17px;
+}
+
+/* Texto */
+.menu-link-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none !important;
+}
+
+/* Seta lateral */
+.menu-link-arrow {
+  font-size: 11px;
+  color: var(--p-text-muted-color);
+  opacity: 0;
+  transform: translateX(-4px);
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Hover */
+.menu-link-modern:hover {
+  background: var(--p-content-hover-background);
+  color: var(--p-primary-color);
+  transform: translateX(2px);
+}
+
+.menu-link-modern:hover .menu-icon-box {
+  background: rgba(8, 116, 209, 0.1);
+  color: #0874d1;
+}
+
+.menu-link-modern:hover .menu-link-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Página selecionada */
+.menu-link-modern.menu-link-active {
+  background: rgba(8, 116, 209, 0.09);
+  color: #0874d1;
+  font-weight: 600;
+}
+
+.menu-link-modern.menu-link-active .menu-icon-box {
+  background: rgba(8, 116, 209, 0.13);
+  color: #0874d1;
+}
+
+.menu-link-modern.menu-link-active .menu-link-label {
+  font-weight: 600;
+}
+
+.menu-link-modern.menu-link-active .menu-link-arrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: #0874d1;
+}
+
+/* Remove sublinhado da Visão Geral também */
+.menu-link,
+.menu-link:hover,
+.menu-link:focus,
+.menu-link:visited {
+  text-decoration: none !important;
+}

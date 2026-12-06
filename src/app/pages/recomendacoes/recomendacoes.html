@@ -1,0 +1,174 @@
+
+<div class="recomendacoes-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Recomendações Inteligentes</h1>
+      <p>
+        Acompanhe as condições de umidade dos setores
+        e as análises de irrigação.
+      </p>
+    </div>
+
+    <p-button
+      label="Atualizar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="carregandoRecomendacoes || propriedadeSelecionada === null"
+      (onClick)="carregarRecomendacoes()"
+    />
+  </div>
+
+  <div class="filtro-propriedade">
+    <label for="propriedade">Selecione uma propriedade</label>
+
+    <p-select
+      inputId="propriedade"
+      [options]="propriedades"
+      [(ngModel)]="propriedadeSelecionada"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Selecione uma fazenda"
+      [filter]="true"
+      [showClear]="false"
+      [disabled]="carregandoPropriedades"
+      (onChange)="carregarRecomendacoes()"
+      styleClass="select-propriedade"
+    />
+  </div>
+
+  <div *ngIf="erro" class="mensagem-erro">
+    <i class="pi pi-exclamation-circle"></i>
+    {{ erro }}
+  </div>
+
+  <div
+    *ngIf="carregandoPropriedades || carregandoRecomendacoes"
+    class="carregamento"
+  >
+    <p-progress-spinner
+      strokeWidth="4"
+      [style]="{ width: '42px', height: '42px' }"
+    />
+    <p>Carregando recomendações...</p>
+  </div>
+
+  <ng-container
+    *ngIf="!carregandoPropriedades && !carregandoRecomendacoes"
+  >
+
+    <div class="resumo-grid" *ngIf="propriedadeSelecionada !== null">
+      <div class="resumo-card">
+        <span>Total de setores</span>
+        <strong>{{ totalSetores }}</strong>
+      </div>
+
+      <div class="resumo-card">
+        <span>Umidade adequada</span>
+        <strong class="texto-verde">{{ setoresAdequados }}</strong>
+      </div>
+
+      <div class="resumo-card">
+        <span>Precisam de atenção</span>
+        <strong class="texto-laranja">{{ setoresComAtencao }}</strong>
+      </div>
+
+      <div class="resumo-card">
+        <span>Sem plantio</span>
+        <strong>{{ setoresSemPlantio }}</strong>
+      </div>
+    </div>
+
+    <div class="setores-grid" *ngIf="recomendacoes.length > 0">
+
+      <p-card
+        *ngFor="let recomendacao of recomendacoes"
+        styleClass="setor-card"
+      >
+        <ng-template #title>
+          <div class="setor-header">
+            <span>{{ recomendacao.setorNome }}</span>
+
+            <p-tag
+              [value]="getSituacaoLabel(recomendacao.situacao)"
+              [severity]="getSituacaoSeverity(recomendacao.situacao)"
+            />
+          </div>
+        </ng-template>
+
+        <ng-template #subtitle>
+          {{ recomendacao.culturaNome || 'Sem cultura ativa' }}
+        </ng-template>
+
+        <div
+          *ngIf="recomendacao.umidadeAtual !== null"
+          class="umidade-container"
+        >
+          <span class="umidade-label">Umidade média</span>
+
+          <div class="umidade-valor">
+            {{ recomendacao.umidadeAtual | number:'1.1-2' }}%
+          </div>
+
+          <div class="barra-umidade">
+            <div
+              class="barra-preenchimento"
+              [style.width.%]="recomendacao.umidadeAtual"
+            ></div>
+          </div>
+
+          <div class="limites">
+            <span>
+              Mín: {{ recomendacao.umidadeMinima }}%
+            </span>
+
+            <span>
+              Máx: {{ recomendacao.umidadeMaxima }}%
+            </span>
+          </div>
+
+          <div class="sensores-info">
+            <i class="pi pi-wifi"></i>
+            {{ recomendacao.sensoresUtilizados }}
+            de {{ recomendacao.totalSensores }}
+            sensores com dados válidos
+          </div>
+        </div>
+
+        <div
+          *ngIf="recomendacao.umidadeAtual === null"
+          class="sem-leitura"
+        >
+          <i class="pi pi-info-circle"></i>
+          Sem leitura de umidade disponível
+        </div>
+
+        <div class="mensagem-recomendacao">
+          {{ recomendacao.mensagem }}
+        </div>
+
+        <div class="flex justify-content-end mt-4">
+          <p-button
+            label="Ver detalhes"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            [outlined]="true"
+            (onClick)="verDetalhes(recomendacao)"
+          />
+        </div>
+
+      </p-card>
+
+    </div>
+
+    <div
+      *ngIf="!erro && propriedadeSelecionada !== null && recomendacoes.length === 0"
+      class="estado-vazio"
+    >
+      Nenhum setor encontrado para esta propriedade.
+    </div>
+
+  </ng-container>
+
+</div>

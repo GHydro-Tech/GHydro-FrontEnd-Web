@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EstacaoMeteorologica } from '../models/estacao-meteorologica';
+import { EstacaoMeteorologica } from '../models/estacao-meteorologica.model';
 
 @Injectable({
     providedIn: 'root'
@@ -9,9 +9,9 @@ import { EstacaoMeteorologica } from '../models/estacao-meteorologica';
 export class EstacaoMeteorologicaService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/estacao-meteorologica';
+    private readonly API_URL = 'http://localhost:8080/estacaoMetereologica';
 
-    listar(): Observable<EstacaoMeteorologica[]> {
+    listarTodos(): Observable<EstacaoMeteorologica[]> {
         return this.http.get<EstacaoMeteorologica[]>(this.API_URL);
     }
 
@@ -20,7 +20,7 @@ export class EstacaoMeteorologicaService {
     }
 
     // Omite o ID, pois será gerado pelo BD
-    criar(estacaoMeteorologica: Omit<EstacaoMeteorologica, 'id'>): Observable<EstacaoMeteorologica> {
+    salvar(estacaoMeteorologica: EstacaoMeteorologica): Observable<EstacaoMeteorologica> {
         return this.http.post<EstacaoMeteorologica>(this.API_URL, estacaoMeteorologica);
     }
 
@@ -31,5 +31,9 @@ export class EstacaoMeteorologicaService {
 
     deletar(id: number): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/${id}`);
+    }
+
+    buscarPorPropriedade(propriedadeId: number): Observable<EstacaoMeteorologica> {
+        return this.http.get<EstacaoMeteorologica>(`${this.API_URL}/propriedade/${propriedadeId}`);
     }
 }

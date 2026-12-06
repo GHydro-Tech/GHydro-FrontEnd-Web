@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Plantio } from '../models/plantio';
+import { Plantio } from '../models/plantio.model';
 
 @Injectable({
     providedIn: 'root'
@@ -9,9 +9,9 @@ import { Plantio } from '../models/plantio';
 export class PlantioService {
 
     private http = inject(HttpClient);
-    private readonly API_URL = 'http://localhost:8080/api/plantios';
+    private readonly API_URL = 'http://localhost:8080/plantio';
 
-    listar(): Observable<Plantio[]> {
+    listarTodos(): Observable<Plantio[]> {
         return this.http.get<Plantio[]>(this.API_URL);
     }
 
@@ -20,7 +20,7 @@ export class PlantioService {
     }
 
     // Omite o ID, pois será gerado pelo BD
-    criar(plantio: Omit<Plantio, 'id'>): Observable<Plantio> {
+    salvar(plantio: Plantio): Observable<Plantio> {
         return this.http.post<Plantio>(this.API_URL, plantio);
     }
 

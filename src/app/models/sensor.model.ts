@@ -1,6 +1,6 @@
 import { TipoSensor } from './enums/tipo-sensor.enum';
 import { StatusSensor } from './enums/status-sensor.enum';
-import { Setor } from './setor';
+import { Setor } from './setor.model';
 
 export interface Sensor {
   id?: number;
